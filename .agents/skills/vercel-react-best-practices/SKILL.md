@@ -24,8 +24,8 @@ Reference these guidelines when:
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
-| 1 | Eliminating Waterfalls | CRITICAL | `async-` |
-| 2 | Bundle Size Optimization | CRITICAL | `bundle-` |
+| 1 | Eliminating Waterfalls | Critical | `async-` |
+| 2 | Bundle Size Optimization | Critical | `bundle-` |
 | 3 | Server-Side Performance | HIGH | `server-` |
 | 4 | Client-Side Data Fetching | MEDIUM-HIGH | `client-` |
 | 5 | Re-render Optimization | MEDIUM | `rerender-` |
@@ -35,7 +35,7 @@ Reference these guidelines when:
 
 ## Quick Reference
 
-### 1. Eliminating Waterfalls (CRITICAL)
+### 1. Eliminating Waterfalls (Critical)
 
 - `async-cheap-condition-before-await` - Check cheap sync conditions before awaiting flags or remote values
 - `async-defer-await` - Move await into branches where actually used
@@ -44,7 +44,7 @@ Reference these guidelines when:
 - `async-api-routes` - Start promises early, await late in API routes
 - `async-suspense-boundaries` - Use Suspense to stream content
 
-### 2. Bundle Size Optimization (CRITICAL)
+### 2. Bundle Size Optimization (Critical)
 
 - `bundle-barrel-imports` - Import directly, avoid barrel files
 - `bundle-analyzable-paths` - Prefer statically analyzable import and file-system paths to avoid broad bundles and traces
