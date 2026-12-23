@@ -1,6 +1,12 @@
-# Mixlog Frontend — Agent Instructions
+# src/ — the browser app
 
-Everything in `src/` except `server/`: the SPA the browser runs, in the manifesto's **Blue Hour** language. Functional correctness and aesthetic integrity are equally non-negotiable; this guide is the baseline when a change conflicts with it.
+Everything in `src/` except `server/`: the SPA the browser runs, in the manifesto's **Blue Hour** language. Tests: `tests/unit/` or `tests/integration/`, mirroring this tree.
+
+## Where to go
+
+| Task | Read first |
+| --- | --- |
+| Server functions, `/api` routes, database | `server/AGENTS.md` |
 
 ## Skills
 
@@ -52,6 +58,7 @@ Musician words, never storage words; an artist is *on* a track (main or featured
 
 ## Shared surfaces
 
+- `components/primitives/` holds `BrandMark`, `Button`, `DayInput`, `Dialog`, `DropdownMenu`, `HoverSlide`, `Input`, `Led`, `Meter`, `Progress`, `Scope`, `ScrollArea`, `SearchField`, `SegmentedControl`, `Skeleton`, `Switch`, `Toaster`, `Tooltip`, `Transfer`, `Tuning`; compose these before writing a control.
 - Every page is `layout/Page` (`crumbs` never include the page itself), sets `<title>` via `head` (`Name · Mixlog`), and lands focus on its `h1` on a new path. Unsaved changes use `useLeaveGuard`.
 - Empty is normal: `shared/EmptyState` (scope, readout, title, one next step), never an error.
 - Compact sheets are `shared/UtilitySheet`; dialogs that make or do something are `shared/Composer`; picking from a list is `shared/Picker`; anything viewed full size is `shared/Viewer`. List browse state lives in pure, unit-tested `browse.ts` files.
