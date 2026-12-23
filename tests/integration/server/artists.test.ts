@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { objects, sqlite } from '../../support/cloudflare-workers'
 import { call } from '../../support/start'
@@ -85,4 +85,23 @@ it('turns the live picture on (erasing an upload) and an upload turns it off', a
   await upload()
   expect(await call(getArtist, id)).toMatchObject({ live_picture: false, uploaded: true })
   expect(await call(getArtist, other)).toMatchObject({ uploaded: false, profile_image_url: null }) // only the one artist
+})
+
+describe('an artist’s roles and links', () => {
+  it('keeps supporting roles apart from the main one, and emails as mailto', async () => {
+    const { id } = await call(createArtist, { name: 'Roles', role: 'Producer' })
+    await call(updateArtist, {
+      id,
+      name: 'Roles',
+      role: 'Producer',
+      otherRoles: ['Songwriter', 'Producer', 'Songwriter'],
+      links: ['someone@gmail.com', 'open.spotify.com/artist/x'],
+    })
+    const artist = await call(getArtist, id)
+    expect(artist.other_roles).toEqual(['Songwriter'])
+    expect(artist.links).toEqual(['mailto:someone@gmail.com', 'https://open.spotify.com/artist/x'])
+    await expect(
+      call(updateArtist, { id, name: 'Roles', role: null, otherRoles: [], links: ['javascript:alert(1)'] }),
+    ).rejects.toThrow()
+  })
 })

@@ -14,8 +14,8 @@ short-term loudness wave.
   channels only then).
 - `src/measure.rs`: the one pass. `src/analysis.rs`: the JSON it returns. `meter` and `source` are added by the caller;
   the contract and `METER` live in `src/server/loudness.ts`. Any change that moves a reading bumps `METER`.
-- `tests/calibration.rs`: EBU Tech 3341/3342 signals synthesized in code, at EBU's tolerances, plus DR, phase, low end,
-  clips, the wave, a WAV decode and an Opus decode (`tests/fixtures/`, its ffmpeg command beside the test). `tests/unit/meter/meter.test.ts` measures through the committed `pkg/`.
+- `tests/measure.rs`: EBU Tech 3341/3342 signals synthesized in code, at EBU's tolerances, plus DR, phase, low end,
+  clips, the wave, a WAV decode and an Opus decode (`tests/fixtures/`, its ffmpeg command beside the test). `tests/unit/lib/meter.test.ts` measures through the committed `pkg/`.
 
 **`pkg/` is committed**, so nothing else needs Rust. After changing `src/`: `pnpm meter:test`, then `pnpm meter:build`
 (`scripts/meter-build.sh`: remaps paths so the `.wasm` is byte-identical anywhere; `wasm-opt` is off for the same
