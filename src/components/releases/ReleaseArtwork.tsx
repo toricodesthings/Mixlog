@@ -2,7 +2,7 @@ import { Download, FolderOpen, Image as ImageIcon, type LucideIcon } from 'lucid
 import { useState } from 'react'
 
 import { deviceZone, formatMoment, todayIn } from '../../lib/time'
-import { Scope } from '../primitives'
+import { Scope } from '../primitives/Scope'
 import { MetaLine } from '../shared/MetaLine'
 import { ImageStage, ViewButton, Viewer, ViewerButton, useFullParam } from '../shared/Viewer'
 import { downloadUrl, fileUrl } from '../../lib/files'

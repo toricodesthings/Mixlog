@@ -7,7 +7,7 @@ import 'react-pdf/dist/Page/TextLayer.css'
 
 import type { VersionRow } from '#/server/releases'
 import { downloadUrl, readFile } from '../../lib/files'
-import { Button } from '../primitives'
+import { Button } from '../primitives/Button'
 import { ViewerBar, ViewerDivider, ViewerTool, ZoomTools, useZoom } from '../shared/Viewer'
 import { Reading } from './LicenseControl'
 

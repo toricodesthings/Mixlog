@@ -2,7 +2,8 @@ import { Pause, Play, RotateCcw, RotateCw, Volume1, Volume2, VolumeX } from 'luc
 import type { CSSProperties } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Tip, Transfer } from '../primitives'
+import { Tip } from '../primitives/Tooltip'
+import { Transfer } from '../primitives/Transfer'
 import { formatLength } from '../releases/browse'
 import type { Side } from './ab'
 import { readiness, usePlayer, usePlayhead, useVolume } from './Player'

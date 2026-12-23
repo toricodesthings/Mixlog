@@ -44,7 +44,37 @@
     "jsx-a11y/no-static-element-interactions": "warn",
     "jsx-a11y/no-noninteractive-element-interactions": "warn",
     "jsx-a11y/no-noninteractive-element-to-interactive-role": "warn",
-    "jsx-a11y/no-redundant-roles": "warn"
+    "jsx-a11y/no-redundant-roles": "warn",
+    "eslint/complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "eslint/max-depth": [
+      "error",
+      {
+        "max": 3
+      }
+    ],
+    "eslint/max-params": [
+      "error",
+      {
+        "max": 7
+      }
+    ],
+    "import/no-cycle": [
+      "error",
+      {
+        "ignoreTypes": true
+      }
+    ],
+    "oxc/no-barrel-file": [
+      "error",
+      {
+        "threshold": 0
+      }
+    ]
   },
   "overrides": [
     {
@@ -141,6 +171,56 @@
       "files": ["src/server/log.ts"],
       "rules": {
         "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "src/components/artists/ArtistEditor.tsx",
+        "src/components/artists/ArtistPicker.tsx",
+        "src/components/layout/Page.tsx",
+        "src/components/meter/MeterPage.tsx",
+        "src/components/meters/MeterBridge.tsx",
+        "src/components/meters/MetersPanel.tsx",
+        "src/components/meters/Readings.tsx",
+        "src/components/player/ListeningRoom.tsx",
+        "src/components/player/LoudnessWave.tsx",
+        "src/components/player/Player.tsx",
+        "src/components/primitives/DayInput.tsx",
+        "src/components/primitives/Led.tsx",
+        "src/components/releases/ArtworkButton.tsx",
+        "src/components/releases/Lane.tsx",
+        "src/components/releases/MoveToReleasesDialog.tsx",
+        "src/components/releases/ReleaseArt.tsx",
+        "src/components/releases/ReleaseCanvas.tsx",
+        "src/components/releases/ReleaseDetailsForm.tsx",
+        "src/components/releases/ReleaseLayout.tsx",
+        "src/components/releases/ReleaseList.tsx",
+        "src/components/releases/ReleaseSummary.tsx",
+        "src/components/releases/ReleaseTracks.tsx",
+        "src/components/releases/VersionPicker.tsx",
+        "src/components/releases/VersionRow.tsx",
+        "src/components/releases/stacks.ts",
+        "src/components/scene/generate.ts",
+        "src/components/scene/palette.ts",
+        "src/components/settings/tabs/AccountTab.tsx",
+        "src/components/shared/Composer.tsx",
+        "src/components/shared/UtilitySheet.tsx",
+        "src/components/uploads/NewReleaseDialog.tsx",
+        "src/components/uploads/UploadDialog.tsx",
+        "src/hooks/ui/use-appearance.ts",
+        "src/hooks/ui/use-listening.ts",
+        "src/lib/changelog.ts",
+        "src/lib/files.ts",
+        "src/lib/meter.worker.ts",
+        "src/lib/time.ts",
+        "src/routes/__root.tsx",
+        "src/server/artist-files.ts",
+        "src/server/dev.ts",
+        "src/server/live-picture.ts",
+        "src/server/versions.ts"
+      ],
+      "rules": {
+        "eslint/complexity": "off"
       }
     }
   ]

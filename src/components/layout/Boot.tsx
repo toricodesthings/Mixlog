@@ -1,7 +1,7 @@
 import { Fragment, useEffect, type ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { BrandMark } from '../primitives'
+import { BrandMark } from '../primitives/BrandMark'
 import { sceneOf, ZONES } from '../scene/generate'
 import { TubeBody } from '../scene/Tube'
 

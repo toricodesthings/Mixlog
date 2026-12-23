@@ -1,7 +1,12 @@
 import { RotateCcw, X } from 'lucide-react'
 
 import { cn } from '../../lib/utils'
-import { Button, Led, Progress, Tip, Transfer, Tuning } from '../primitives'
+import { Button } from '../primitives/Button'
+import { Led } from '../primitives/Led'
+import { Progress } from '../primitives/Progress'
+import { Tip } from '../primitives/Tooltip'
+import { Transfer } from '../primitives/Transfer'
+import { Tuning } from '../primitives/Tuning'
 import { sentOf, timeLeft } from './progress'
 import type { Pending, Phase } from './use-lane-upload'
 

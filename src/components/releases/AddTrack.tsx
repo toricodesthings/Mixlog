@@ -4,7 +4,8 @@ import { useState } from 'react'
 
 import { addTrack, type ReleaseRow } from '#/server/releases'
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
-import { Input, Led } from '../primitives'
+import { Input } from '../primitives/Input'
+import { Led } from '../primitives/Led'
 import { Composer } from '../shared/Composer'
 import { sectionOf, trackLink } from './sections'
 

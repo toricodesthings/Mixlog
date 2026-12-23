@@ -1,6 +1,6 @@
 import { ArrowUpDown, type LucideIcon } from 'lucide-react'
 
-import { Button } from '../primitives'
+import { Button } from '../primitives/Button'
 import * as DropdownMenu from '../primitives/DropdownMenu'
 
 export type SortOption<T extends string> = { value: T; label: string; icon: LucideIcon }

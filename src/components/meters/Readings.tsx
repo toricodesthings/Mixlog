@@ -27,7 +27,7 @@ import { siApplemusic, siDeezer, siSpotify, siTidal, siYoutube, type SimpleIcon 
 import { PLATFORMS, normalizationOf, type Delta, type Headline, type Measured } from '#/server/loudness'
 import { SPRINGS, TWEENS } from '../../lib/constants/motion'
 import { cn } from '../../lib/utils'
-import { Tip } from '../primitives'
+import { Tip } from '../primitives/Tooltip'
 import { formatLength } from '../releases/browse'
 import { formatOf } from '../releases/stacks'
 

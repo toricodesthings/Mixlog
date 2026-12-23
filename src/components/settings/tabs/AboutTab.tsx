@@ -14,7 +14,8 @@ import { useState, type ReactNode } from 'react'
 import { siGithub } from 'simple-icons'
 
 import { cn } from '../../../lib/utils'
-import { BrandMark, Button } from '../../primitives'
+import { BrandMark } from '../../primitives/BrandMark'
+import { Button } from '../../primitives/Button'
 import { SettingsSection } from '../SettingsLayout'
 
 const SOURCE_URL = 'https://github.com/toricodesthings/Mixlog'

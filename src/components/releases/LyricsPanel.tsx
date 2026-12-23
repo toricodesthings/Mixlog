@@ -4,7 +4,8 @@ import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 
 import { useLyrics, type LyricsStatus } from '../../hooks/releases/use-lyrics'
 import { cn } from '../../lib/utils'
-import { Led, Tip } from '../primitives'
+import { Led } from '../primitives/Led'
+import { Tip } from '../primitives/Tooltip'
 import { Dialog, DialogStage, DialogTitle } from '../primitives/Dialog'
 import { countOf, isTag, markSection, previewOf, SECTIONS, type Section } from './lyrics'
 

@@ -2,7 +2,7 @@ import { useLocation, useSearch } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
-import { Skeleton } from '../primitives'
+import { Skeleton } from '../primitives/Skeleton'
 import { Page } from '../layout/Page'
 import type { ListSearch } from './browse'
 import { SECTIONS, sectionCrumb, type Section } from './sections'

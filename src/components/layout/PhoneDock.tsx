@@ -8,7 +8,7 @@ import { SPRINGS } from '../../lib/constants/motion'
 import { DESTINATIONS, SETTINGS_ENTRY, type Destination } from '../../lib/nav'
 import { cn } from '../../lib/utils'
 import { MiniPlayer } from '../player/PlayerBar'
-import { Tip } from '../primitives'
+import { Tip } from '../primitives/Tooltip'
 import { useSettingsParam } from '../settings/use-settings-param'
 
 const TABS = [...DESTINATIONS.primary, ...DESTINATIONS.secondary]

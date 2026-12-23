@@ -1,3 +1,4 @@
+import { useMove } from '../../hooks/ui/use-move'
 import { Link, Outlet, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { CalendarClock, Disc3, Images, ListMusic, LogOut, ScrollText, Sparkles, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
@@ -7,7 +8,11 @@ import { moveToUpcoming } from '#/server/releases'
 import { moveBackWindow } from '#/server/shipping'
 import { dayOf, deviceZone, formatDay, todayIn } from '../../lib/time'
 import { cn } from '../../lib/utils'
-import { Button, Led, Tip, Tuning, useHoverSlide } from '../primitives'
+import { Button } from '../primitives/Button'
+import { Led } from '../primitives/Led'
+import { Tip } from '../primitives/Tooltip'
+import { Tuning } from '../primitives/Tuning'
+import { useHoverSlide } from '../primitives/HoverSlide'
 import * as ScrollArea from '../primitives/ScrollArea'
 import { Page } from '../layout/Page'
 import { DOCK } from '../meters/MetersPanel'
@@ -257,9 +262,7 @@ function MoveToReleases({ compact }: { compact?: boolean }) {
 function MoveBack({ release, pruned, keepDays, compact }: ReleaseData & { compact?: boolean }) {
   const navigate = useNavigate()
   const router = useRouter()
-  const [state, setState] = useState<{ status: 'idle' | 'moving' } | { status: 'failed'; message: string }>({
-    status: 'idle',
-  })
+  const { state, run } = useMove()
   const back = release.released_at ? moveBackWindow(release.released_at, keepDays) : null
   if (!back) return null
   const zone = deviceZone()
@@ -270,19 +273,12 @@ function MoveBack({ release, pruned, keepDays, compact }: ReleaseData & { compac
       : back.until
         ? `Until ${formatDay(dayOf(back.until, zone), todayIn(zone))}${pruned ? `, with the ${pruned} older ${pruned === 1 ? 'version' : 'versions'} waiting to be erased` : ''}`
         : `Back to Upcoming as it was${pruned ? `, with the ${pruned} older ${pruned === 1 ? 'version' : 'versions'} set aside` : ''}`
-  const move = async () => {
-    setState({ status: 'moving' })
-    try {
+  const move = () =>
+    run(async () => {
       await moveToUpcoming({ data: release.id })
       await router.invalidate()
       await navigate({ ...releaseLink('upcoming', release.id, 'tracks'), replace: true })
-    } catch (error) {
-      setState({
-        status: 'failed',
-        message: (error instanceof Error && error.message) || 'Couldn’t move it back. Try again.',
-      })
-    }
-  }
+    }, 'Couldn’t move it back. Try again.')
   return (
     <Tip label={tip}>
       <Button

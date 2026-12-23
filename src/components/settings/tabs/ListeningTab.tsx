@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { LUFS_RANGE, STREAMING_LUFS, lufsOf, useListening, type MatchTo } from '../../../hooks/ui/use-listening'
 import { SPRINGS } from '../../../lib/constants/motion'
-import { Input } from '../../primitives'
+import { Input } from '../../primitives/Input'
 import { SegmentedControl } from '../../primitives/SegmentedControl'
 import { SwitchSetting } from '../SettingRows'
 import { SettingsRow, SettingsSection } from '../SettingsLayout'

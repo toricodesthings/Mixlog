@@ -12,7 +12,8 @@ import {
 
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
 import { cn, matchesEvery } from '../../lib/utils'
-import { Skeleton, useHoverSlide } from '../primitives'
+import { Skeleton } from '../primitives/Skeleton'
+import { useHoverSlide } from '../primitives/HoverSlide'
 import { SearchField } from '../primitives/SearchField'
 import { Composer } from './Composer'
 import { EmptyState } from './EmptyState'

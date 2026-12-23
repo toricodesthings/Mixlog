@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 
 import { MeterPage } from '#/components/meter/MeterPage'
-import { Scope } from '#/components/primitives'
+import { Scope } from '#/components/primitives/Scope'
 
 // The public meter: bare (MeterShell), and on its own host it's the whole site (router.tsx). Not in lib/nav.ts.
 export const Route = createFileRoute('/meter')({

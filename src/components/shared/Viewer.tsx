@@ -3,7 +3,8 @@ import { Maximize2, MoveHorizontal, Scan, ZoomIn, ZoomOut, type LucideIcon } fro
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Button, Tip } from '../primitives'
+import { Button } from '../primitives/Button'
+import { Tip } from '../primitives/Tooltip'
 import { Dialog, DialogCloseButton, DialogContent, DialogTitle } from '../primitives/Dialog'
 
 /**

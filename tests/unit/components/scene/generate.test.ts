@@ -279,8 +279,8 @@ describe('sceneOf', () => {
         id,
       ).toBe(true)
       for (const [i, [a, b]] of edges.entries())
-        for (const [c, d] of edges.slice(i + 1))
-          if (new Set([a, b, c, d]).size === 4) expect(cross(stars[a], stars[b], stars[c], stars[d]), id).toBe(false)
+        for (const [c, d] of edges.slice(i + 1).filter(([c, d]) => new Set([a, b, c, d]).size === 4))
+          expect(cross(stars[a], stars[b], stars[c], stars[d]), id).toBe(false)
       for (const [l, t] of stars)
         expect(Math.hypot((l - (moon.x / 1920) * 100) * 1.6, t - (moon.y / 300) * 100), id).toBeGreaterThan(12)
       places.add(stars.map(([l, t]) => `${Math.round(l)},${Math.round(t)}`).join(' '))

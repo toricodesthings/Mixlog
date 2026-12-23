@@ -1,4 +1,4 @@
-import { Switch } from '../primitives'
+import { Switch } from '../primitives/Switch'
 import { SettingsRow } from './SettingsLayout'
 
 export function SwitchSetting({

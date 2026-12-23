@@ -7,7 +7,8 @@ import { useDropTarget } from '../../hooks/ui/use-drop-target'
 import { useObjectFile } from '../../hooks/ui/use-object-url'
 import { uploadArtwork } from '../../lib/files'
 import { cn } from '../../lib/utils'
-import { Tip, Transfer } from '../primitives'
+import { Tip } from '../primitives/Tooltip'
+import { Transfer } from '../primitives/Transfer'
 import { ReleaseArt } from './ReleaseArt'
 
 /** The release's cover (in its page header, or its Summary scene), and the only way to its artwork: click it, or drop a PNG or JPG on it.

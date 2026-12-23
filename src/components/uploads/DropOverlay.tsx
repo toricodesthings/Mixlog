@@ -1,4 +1,5 @@
-import { Led, Meter } from '../primitives'
+import { Led } from '../primitives/Led'
+import { Meter } from '../primitives/Meter'
 
 /** Files hovering Upcoming or Releases: the desk arms its input. Lets the drop through to the window; nothing is saved by dropping. */
 export function DropOverlay({ released }: { released: boolean }) {

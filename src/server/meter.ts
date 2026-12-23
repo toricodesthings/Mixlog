@@ -22,6 +22,18 @@ const meter = () => {
   if (!ready) (initSync({ module: wasm }), (ready = true))
 }
 
+/** Feeds a long file to the meter a range at a time. */
+async function pumped(size: number, hint: string, read: (at: number, length: number) => Promise<Uint8Array>) {
+  const pump = new Pump(hint)
+  try {
+    for (let at = 0; at < size; at += RANGE_BYTES) pump.push(await read(at, Math.min(RANGE_BYTES, size - at)))
+  } catch (error) {
+    pump.free()
+    throw error
+  }
+  return pump.finish()
+}
+
 /** What the meter reads from bytes `read` hands over, stamped with this meter; `unreadable` when it can't decode them. */
 async function reading(
   size: number,
@@ -35,14 +47,7 @@ async function reading(
       const bytes = await read(0, size)
       raw = measure_seekable(bytes.length, (at: number, length: number) => bytes.subarray(at, at + length), hint)
     } else {
-      const pump = new Pump(hint)
-      try {
-        for (let at = 0; at < size; at += RANGE_BYTES) pump.push(await read(at, Math.min(RANGE_BYTES, size - at)))
-      } catch (error) {
-        pump.free()
-        throw error
-      }
-      raw = pump.finish()
+      raw = await pumped(size, hint, read)
     }
     return analysisInput.parse({ ...(raw as object), meter: METER, source: 'worker' })
   } catch (error) {

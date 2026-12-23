@@ -1,15 +1,11 @@
 import { UPLOAD_PART_BYTES, licenseTypeOf, type AudioKind } from '#/server/files'
 import { measure } from './meter'
+import { fileUrl, previewUrl, downloadUrl } from './file-urls'
 import type { Analysis } from '#/server/loudness'
 
 /** File bytes go through the Worker's /api routes, not server functions: the one place the app talks to the Worker directly. */
 
-/** Where a version's file is served: an <img> or <audio> can point straight at it. */
-export const fileUrl = (versionId: string) => `/api/files/${versionId}`
-/** An artwork's small WebP, for covers everywhere but the Artwork part, which shows the original. */
-export const previewUrl = (versionId: string) => `${fileUrl(versionId)}?preview`
-/** The same file, saved under its own filename instead of opened. */
-export const downloadUrl = (versionId: string) => `${fileUrl(versionId)}?download`
+export { fileUrl, previewUrl, downloadUrl }
 
 /** A version's bytes, for a viewer that reads them itself (a license's PDF or Word document). `onProgress` gets the
  *  share arrived (0–1), measured against the `size` it was uploaded at, which is what arrives once any compression is undone. */

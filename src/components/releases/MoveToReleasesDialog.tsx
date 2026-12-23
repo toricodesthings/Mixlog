@@ -1,3 +1,4 @@
+import { useMove } from '../../hooks/ui/use-move'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { CalendarDays, Disc3 } from 'lucide-react'
 import { useState } from 'react'
@@ -6,7 +7,7 @@ import { lanesOf } from '#/server/lanes'
 import { moveToReleases, type TrackRow } from '#/server/releases'
 import { moveBackWindow, prunedOf } from '#/server/shipping'
 import { dayOf, deviceZone, formatDay, todayIn } from '../../lib/time'
-import { DayInput } from '../primitives'
+import { DayInput } from '../primitives/DayInput'
 import { Composer, ComposerRow, ComposerRows } from '../shared/Composer'
 import { Lane, useTrack } from './Lane'
 import type { ReleaseData } from './loaders'
@@ -26,29 +27,20 @@ export function MoveToReleasesDialog(data: ReleaseData) {
   const zone = deviceZone()
   const today = todayIn(zone)
   const [releasedOn, setReleasedOn] = useState(today)
-  const [state, setState] = useState<{ status: 'idle' | 'moving' } | { status: 'failed'; message: string }>({
-    status: 'idle',
-  })
+  const { state, run } = useMove()
   const ready =
     tracks.length > 0 && tracks.every((t) => lanesOf(t.id, versions).final) && releasedOn !== '' && releasedOn <= today
   const pruned = prunedOf(versions).length
   const [now] = useState(() => Date.now())
   const until = moveBackWindow(now, keepDays)?.until
 
-  const move = async () => {
-    setState({ status: 'moving' })
-    try {
+  const move = () =>
+    run(async () => {
       await moveToReleases({ data: { id: release.id, releasedOn, zone } })
       // A list preloaded on hover must not show it still in Upcoming
       await router.invalidate()
       await navigate({ ...releaseLink('released', release.id, 'tracks'), replace: true })
-    } catch (error) {
-      setState({
-        status: 'failed',
-        message: (error instanceof Error && error.message) || 'Couldn’t move it. Nothing changed; try again.',
-      })
-    }
-  }
+    }, 'Couldn’t move it. Nothing changed; try again.')
 
   return (
     <Composer

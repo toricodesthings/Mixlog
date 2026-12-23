@@ -277,13 +277,22 @@ const seed = createServerOnlyFn(async () => {
           releasedAt: ships ? stampNow : null,
           prunedAt: f.aside ? stampNow : null,
         })
-        // The final, and in Releases each shipped alternate, as Move to Releases pins them.
-        if (f.final || (ships && f.kind !== 'master'))
-          await db.insert(currentPins).values({ versionId: id, trackId, kind: f.kind })
+        await pinShipped(f, ships, id, trackId)
       }
     }
   }
 })
+
+/** The final, and in Releases each shipped alternate, pinned as Move to Releases pins them. */
+async function pinShipped(
+  file: { kind: (typeof currentPins.$inferInsert)['kind']; final?: boolean },
+  ships: boolean,
+  versionId: string,
+  trackId: string,
+) {
+  if (file.final || (ships && file.kind !== 'master'))
+    await db.insert(currentPins).values({ versionId, trackId, kind: file.kind })
+}
 
 // Each guard is inline, not a helper: a build reads `import.meta.env.DEV` as false and drops everything after it,
 // samples and fixtures included, so none of this ships in the production Worker.
