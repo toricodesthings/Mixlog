@@ -1,5 +1,5 @@
 # Local-only docs, design and planning (rules in AGENTS.md)
-/docs/
+/developer-docs/
 
 # Dependencies
 node_modules
@@ -30,11 +30,9 @@ npm-debug.log*
 *Zone.Identifier
 
 
-#Ignore vscode AI rules
-.github\instructions\codacy.instructions.md
+# Codacy extension rules
+/.github/instructions/
 
 # Playwright plugin output
 .playwright-mcp/
 
-# Local agent skills (kept on disk, not tracked)
-/.agents/
