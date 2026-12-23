@@ -208,16 +208,14 @@ const seed = createServerOnlyFn(async () => {
   for (const sample of SAMPLES) {
     const releaseId = crypto.randomUUID()
     const out = Boolean(sample.releasedOn)
-    await db
-      .insert(releases)
-      .values({
-        id: releaseId,
-        title: sample.title,
-        format: sample.format,
-        releaseDate: sample.releasedOn ?? null,
-        releasedAt: out ? stampNow : null,
-        createdAt: stamp(20),
-      })
+    await db.insert(releases).values({
+      id: releaseId,
+      title: sample.title,
+      format: sample.format,
+      releaseDate: sample.releasedOn ?? null,
+      releasedAt: out ? stampNow : null,
+      createdAt: stamp(20),
+    })
     if (sample.cover) {
       // Stored as addArtwork stores one; its preview is made the first time it's served.
       const id = crypto.randomUUID()
@@ -228,31 +226,27 @@ const seed = createServerOnlyFn(async () => {
         httpMetadata: { contentType: 'image/png' },
         customMetadata: { release: releaseId, kind: 'artwork', version: '1', filename },
       })
-      await db
-        .insert(versions)
-        .values({
-          id,
-          releaseId,
-          kind: 'artwork',
-          number: 1,
-          r2Key: key,
-          filename,
-          contentType: 'image/png',
-          size: bytes.byteLength,
-        })
+      await db.insert(versions).values({
+        id,
+        releaseId,
+        kind: 'artwork',
+        number: 1,
+        r2Key: key,
+        filename,
+        contentType: 'image/png',
+        size: bytes.byteLength,
+      })
     }
     for (const [i, t] of sample.tracks.entries()) {
       const trackId = crypto.randomUUID()
-      await db
-        .insert(tracks)
-        .values({
-          id: trackId,
-          releaseId,
-          position: i + 1,
-          title: t.title,
-          origin: t.origin ?? 'original',
-          scene: t.scene ?? null,
-        })
+      await db.insert(tracks).values({
+        id: trackId,
+        releaseId,
+        position: i + 1,
+        title: t.title,
+        origin: t.origin ?? 'original',
+        scene: t.scene ?? null,
+      })
       for (const [n, f] of t.files.entries()) {
         const id = crypto.randomUUID()
         const key = fileKey({ releaseId, trackId }, f.kind, id)

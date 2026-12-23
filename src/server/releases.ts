@@ -303,15 +303,13 @@ export const createRelease = createServerFn({ method: 'POST' })
     const artistId = await startingArtist(data.artistId)
     // Already out: its day is the release day, and it's stamped released now.
     await db.batch([
-      db
-        .insert(releases)
-        .values({
-          id,
-          title: data.title,
-          format: data.format,
-          releaseDate: data.releasedOn,
-          releasedAt: data.releasedOn ? stampNow : null,
-        }),
+      db.insert(releases).values({
+        id,
+        title: data.title,
+        format: data.format,
+        releaseDate: data.releasedOn,
+        releasedAt: data.releasedOn ? stampNow : null,
+      }),
       ...data.tracks.map((title, i) =>
         db.insert(tracks).values({ id: trackIds[i], releaseId: id, position: i + 1, title }),
       ),

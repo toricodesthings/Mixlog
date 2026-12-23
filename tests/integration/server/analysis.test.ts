@@ -187,19 +187,17 @@ describe('a song’s night (1.3.0)', () => {
       id: relId,
       trackIds: [trackId],
     } = await call(createRelease, { title: 'Opened', format: 'single', tracks: [] })
-    await db
-      .insert(versions)
-      .values({
-        id: 'open-1',
-        trackId,
-        kind: 'mix',
-        number: 1,
-        r2Key: 'open-k1',
-        filename: 'a.mp3',
-        contentType: 'audio/mpeg',
-        size: 1,
-        analysis: reading({ lufs: -18 }),
-      })
+    await db.insert(versions).values({
+      id: 'open-1',
+      trackId,
+      kind: 'mix',
+      number: 1,
+      r2Key: 'open-k1',
+      filename: 'a.mp3',
+      contentType: 'audio/mpeg',
+      size: 1,
+      analysis: reading({ lufs: -18 }),
+    })
     const opened = await call(getRelease, relId)
     expect(opened.tracks[0].scene?.loud).toBeCloseTo((-18 + 30) / 24, 2)
     expect(opened.release.scene).toEqual(opened.tracks[0].scene)
