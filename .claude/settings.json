@@ -3,7 +3,12 @@
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" queue" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" queue"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -16,6 +21,47 @@
           }
         ]
       }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "toricodesthings": {
+      "source": {
+        "source": "github",
+        "repo": "toricodesthings/toris-design"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "tori-design@toricodesthings": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(.dev.vars*)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .*)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git tag*)",
+      "Bash(pnpm release*)",
+      "Bash(pnpm run deploy*)",
+      "Bash(pnpm deploy*)",
+      "Bash(wrangler deploy*)",
+      "Bash(pnpm exec wrangler*)",
+      "Bash(pnpm db:migrate:remote*)"
     ]
   }
 }
