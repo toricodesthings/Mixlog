@@ -1,39 +1,4 @@
 {
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" queue"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" flush",
-            "statusMessage": "Formatting edited files"
-          }
-        ]
-      }
-    ]
-  },
-  "extraKnownMarketplaces": {
-    "toricodesthings": {
-      "source": {
-        "source": "github",
-        "repo": "toricodesthings/toris-stack"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "tori-stack@toricodesthings": true
-  },
   "permissions": {
     "deny": [
       "Read(.env)",
@@ -63,5 +28,41 @@
       "Bash(pnpm exec wrangler*)",
       "Bash(pnpm db:migrate:remote*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" queue"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" flush",
+            "statusMessage": "Formatting edited files"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "tori-stack@toricodesthings": true,
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "toricodesthings": {
+      "source": {
+        "source": "github",
+        "repo": "toricodesthings/toris-stack"
+      }
+    }
   }
 }

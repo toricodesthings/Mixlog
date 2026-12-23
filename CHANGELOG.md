@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Changed
+
+- Internal work on agent-guiding documents.
+
 ## [1.8.3] - 2026-11-18
 
 ### Added
