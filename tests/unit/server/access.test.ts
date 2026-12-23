@@ -26,13 +26,19 @@ test('refuses everything else', async () => {
   const stranger = (await generateKeyPair('RS256')).privateKey
   expect(await isAllowed(request(), team, aud, keys)).toBe(false)
   expect(await isAllowed(request(await sign({ aud: 'other-app' })), team, aud, keys)).toBe(false)
-  expect(await isAllowed(request(await sign({ iss: 'https://evil.cloudflareaccess.com' })), team, aud, keys)).toBe(false)
+  expect(await isAllowed(request(await sign({ iss: 'https://evil.cloudflareaccess.com' })), team, aud, keys)).toBe(
+    false,
+  )
   expect(await isAllowed(request(await sign({ exp: '-1m' })), team, aud, keys)).toBe(false)
   expect(await isAllowed(request(await sign({}, stranger)), team, aud, keys)).toBe(false)
   expect(await isAllowed(request(await sign()), team, '', keys)).toBe(false)
 })
 
 test('reads the email from a valid token only', async () => {
-  expect((await accessClaims(request(await sign({ email: 'kai@example.com' })), team, aud, keys))?.email).toBe('kai@example.com')
-  expect(await accessClaims(request(await sign({ email: 'kai@example.com', aud: 'other-app' })), team, aud, keys)).toBeNull()
+  expect((await accessClaims(request(await sign({ email: 'kai@example.com' })), team, aud, keys))?.email).toBe(
+    'kai@example.com',
+  )
+  expect(
+    await accessClaims(request(await sign({ email: 'kai@example.com', aud: 'other-app' })), team, aud, keys),
+  ).toBeNull()
 })

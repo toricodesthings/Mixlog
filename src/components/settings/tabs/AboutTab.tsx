@@ -1,5 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, ChevronDown, CircleAlert, Code2, ScrollText, Scale, Tag, EyeOff, type LucideIcon } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  CircleAlert,
+  Code2,
+  ScrollText,
+  Scale,
+  Tag,
+  EyeOff,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { siGithub } from 'simple-icons'
 
@@ -9,7 +19,8 @@ import { SettingsSection } from '../SettingsLayout'
 
 const SOURCE_URL = 'https://github.com/toricodesthings/Mixlog'
 
-const PILL = 'inline-flex items-center gap-1.5 rounded-full border border-line-light bg-white/[0.04] px-3 py-1 readout text-ink-soft'
+const PILL =
+  'inline-flex items-center gap-1.5 rounded-full border border-line-light bg-white/[0.04] px-3 py-1 readout text-ink-soft'
 
 function Pill({ icon: Icon, accent, children }: { icon: LucideIcon; accent?: boolean; children: ReactNode }) {
   return (
@@ -30,7 +41,10 @@ export function AboutTab({ meter = false }: { meter?: boolean }) {
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col items-center gap-4 text-center">
-        <span data-meter-host className="glass-edge glow-accent relative flex h-20 w-20 items-center justify-center rounded-[1.6rem] border border-line-light bg-room-surface">
+        <span
+          data-meter-host
+          className="glass-edge glow-accent relative flex h-20 w-20 items-center justify-center rounded-[1.6rem] border border-line-light bg-room-surface"
+        >
           <BrandMark live className="h-12 w-12" />
         </span>
         <div>
@@ -49,18 +63,31 @@ export function AboutTab({ meter = false }: { meter?: boolean }) {
       <SettingsSection title="Product" className="mb-0">
         <div className="flex flex-col gap-3 rounded-[1.4rem] border border-white/[0.04] bg-white/[0.02] p-5 text-sm leading-6 text-ink-soft">
           <p className={expanded ? undefined : 'line-clamp-3'}>
-            Hey, this is Tori! I made Mixlog because I was tired of digging through chats and folders called final_FINAL_v3 to find the right bounce. I wanted one place for my music in progress: every bounce, master, artwork, Canvas and video, versioned and playable anywhere, so I can open it, tap a track, and just hear the right version.
+            Hey, this is Tori! I made Mixlog because I was tired of digging through chats and folders called
+            final_FINAL_v3 to find the right bounce. I wanted one place for my music in progress: every bounce, master,
+            artwork, Canvas and video, versioned and playable anywhere, so I can open it, tap a track, and just hear the
+            right version.
           </p>
           {/* Opens by sliding its height, never a jump; reduced motion changes it in place. */}
-          <div className={cn('-mt-3 grid transition-[grid-template-rows] duration-(--duration-normal) ease-(--ease-out-expo)', expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')} aria-hidden={!expanded}>
+          <div
+            className={cn(
+              '-mt-3 grid transition-[grid-template-rows] duration-(--duration-normal) ease-(--ease-out-expo)',
+              expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+            )}
+            aria-hidden={!expanded}
+          >
             <div className="min-h-0 overflow-hidden">
               <div className="flex flex-col gap-3 pt-3">
-              <p>
-                I built it open source so you can fork it: your copy runs on your own Cloudflare account, behind your own sign-in, with your files in a private bucket nothing else can reach. I made sure it never overwrites a bounce, and I don’t collect any analytics.
-              </p>
-              <p>
-                Found a bug, or have an idea? I’d love to hear it: the repository is on GitHub. If Mixlog is useful to you, the best way to support me is to star the repository and show it to another artist. Thanks for being here!
-              </p>
+                <p>
+                  I built it open source so you can fork it: your copy runs on your own Cloudflare account, behind your
+                  own sign-in, with your files in a private bucket nothing else can reach. I made sure it never
+                  overwrites a bounce, and I don’t collect any analytics.
+                </p>
+                <p>
+                  Found a bug, or have an idea? I’d love to hear it: the repository is on GitHub. If Mixlog is useful to
+                  you, the best way to support me is to star the repository and show it to another artist. Thanks for
+                  being here!
+                </p>
               </div>
             </div>
           </div>
@@ -71,7 +98,11 @@ export function AboutTab({ meter = false }: { meter?: boolean }) {
             className="inline-flex min-h-11 cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-accent transition-colors hover:text-accent/80 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
           >
             {expanded ? 'Show less' : 'Show more'}
-            <ChevronDown size={14} aria-hidden="true" className={cn('transition-transform', expanded && 'rotate-180')} />
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={cn('transition-transform', expanded && 'rotate-180')}
+            />
           </button>
         </div>
 
@@ -87,12 +118,12 @@ export function AboutTab({ meter = false }: { meter?: boolean }) {
             </a>
           </Button>
           {!meter && (
-          <Button asChild variant="secondary" className={LINK_CARD}>
-            <Link to="/changelog">
-              <ScrollText size={20} className="text-accent" aria-hidden="true" />
-              Changelog
-            </Link>
-          </Button>
+            <Button asChild variant="secondary" className={LINK_CARD}>
+              <Link to="/changelog">
+                <ScrollText size={20} className="text-accent" aria-hidden="true" />
+                Changelog
+              </Link>
+            </Button>
           )}
           <Button asChild variant="secondary" className={LINK_CARD}>
             <a href={`${SOURCE_URL}/issues`} target="_blank" rel="noreferrer">

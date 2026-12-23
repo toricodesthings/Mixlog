@@ -7,8 +7,11 @@ import { expect, it } from 'vitest'
 it('keeps current pins and notes through table rebuilds, as D1 runs them', () => {
   const db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys = ON')
-  const files = readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()
-  const apply = (file: string) => db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, ''))
+  const files = readdirSync('migrations')
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+  const apply = (file: string) =>
+    db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, ''))
   const seeded = files.indexOf('0003_track_origin.sql')
   files.slice(0, seeded + 1).forEach(apply)
   db.exec(`
@@ -31,11 +34,22 @@ it('keeps current pins and notes through table rebuilds, as D1 runs them', () =>
 it('renumbers mixes and masters as one song, pins 1.0.0’s finals, and sets aside what a release didn’t ship', () => {
   const db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys = ON')
-  const files = readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()
-  const apply = (file: string) => db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, ''))
+  const files = readdirSync('migrations')
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+  const apply = (file: string) =>
+    db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, ''))
   const at = files.indexOf('0007_final_lanes.sql')
   files.slice(0, at).forEach(apply)
-  const row = (id: string, track: string, kind: string, number: number, type: string, day: number, more = 'NULL, NULL') =>
+  const row = (
+    id: string,
+    track: string,
+    kind: string,
+    number: number,
+    type: string,
+    day: number,
+    more = 'NULL, NULL',
+  ) =>
     `('${id}', '${track}', '${kind}', ${number}, 'k-${id}', '${id}', '${type}', 1, '2026-01-0${day}T00:00:00.000Z', ${more})`
   db.exec(`
     INSERT INTO releases (id, title, released_at) VALUES ('up', 'Up', NULL), ('out', 'Out', '2026-02-01T00:00:00.000Z');
@@ -50,18 +64,38 @@ it('renumbers mixes and masters as one song, pins 1.0.0’s finals, and sets asi
   `)
   files.slice(at).forEach(apply)
 
-  const all = (query: string) => db.prepare(query).all().map((r) => Object.values(r).join(' '))
-  expect(all("SELECT id, number FROM versions WHERE kind IN ('mix', 'master') ORDER BY id")).toEqual(['am1 2', 'am2 3', 'ax1 1', 'bm1 1', 'bm2 2', 'cm1 2', 'cx1 1'])
+  const all = (query: string) =>
+    db
+      .prepare(query)
+      .all()
+      .map((r) => Object.values(r).join(' '))
+  expect(all("SELECT id, number FROM versions WHERE kind IN ('mix', 'master') ORDER BY id")).toEqual([
+    'am1 2',
+    'am2 3',
+    'ax1 1',
+    'bm1 1',
+    'bm2 2',
+    'cm1 2',
+    'cx1 1',
+  ])
   expect(all('SELECT version_id FROM current_pins ORDER BY version_id')).toEqual(['am2', 'cm1']) // bm2 was a pinned test
   expect(all('SELECT id FROM versions WHERE pruned_at IS NOT NULL')).toEqual(['cx1'])
-  expect(() => db.exec("INSERT INTO versions (id, track_id, kind, number, r2_key, filename, content_type, size) VALUES ('dup', 'a', 'mix', 3, 'k-dup', 'd', 'audio/mpeg', 1)")).toThrow(/UNIQUE/)
+  expect(() =>
+    db.exec(
+      "INSERT INTO versions (id, track_id, kind, number, r2_key, filename, content_type, size) VALUES ('dup', 'a', 'mix', 3, 'k-dup', 'd', 'audio/mpeg', 1)",
+    ),
+  ).toThrow(/UNIQUE/)
 })
 
 it('links artists to many tracks and distinguishes featured artists', () => {
   const db = new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys = ON')
-  const files = readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()
-  files.forEach((file) => db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, '')))
+  const files = readdirSync('migrations')
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+  files.forEach((file) =>
+    db.exec(readFileSync(`migrations/${file}`, 'utf8').replace(/PRAGMA foreign_keys=(ON|OFF);/g, '')),
+  )
 
   db.exec(`
     INSERT INTO artists (id, name) VALUES ('a1', 'Artist One'), ('a2', 'Artist Two');
@@ -71,7 +105,9 @@ it('links artists to many tracks and distinguishes featured artists', () => {
       ('t1', 'a1', 'artist', 1), ('t1', 'a2', 'featured', 2), ('t2', 'a1', 'artist', 1);
   `)
 
-  expect(db.prepare('SELECT artist_id, role FROM track_artists WHERE track_id = ? ORDER BY position').all('t1')).toEqual([
+  expect(
+    db.prepare('SELECT artist_id, role FROM track_artists WHERE track_id = ? ORDER BY position').all('t1'),
+  ).toEqual([
     { artist_id: 'a1', role: 'artist' },
     { artist_id: 'a2', role: 'featured' },
   ])
@@ -79,6 +115,10 @@ it('links artists to many tracks and distinguishes featured artists', () => {
     { track_id: 't1' },
     { track_id: 't2' },
   ])
-  expect(() => db.exec("INSERT INTO track_artists (track_id, artist_id, role, position) VALUES ('t1', 'a1', 'featured', 3)")).toThrow(/UNIQUE/)
-  expect(() => db.exec("INSERT INTO track_artists (track_id, artist_id, role, position) VALUES ('t1', 'a2', 'guest', 3)")).toThrow(/CHECK/)
+  expect(() =>
+    db.exec("INSERT INTO track_artists (track_id, artist_id, role, position) VALUES ('t1', 'a1', 'featured', 3)"),
+  ).toThrow(/UNIQUE/)
+  expect(() =>
+    db.exec("INSERT INTO track_artists (track_id, artist_id, role, position) VALUES ('t1', 'a2', 'guest', 3)"),
+  ).toThrow(/CHECK/)
 })

@@ -12,7 +12,10 @@ const MOTION_KEY = 'mixlog.motion'
  */
 function applyAppearance() {
   // The public meter follows the system until someone chooses; the app is Blue Hour until then.
-  let theme = typeof __METER_HOST__ === 'string' && __METER_HOST__ && location.hostname === __METER_HOST__ ? 'system' : 'blue-hour'
+  let theme =
+    typeof __METER_HOST__ === 'string' && __METER_HOST__ && location.hostname === __METER_HOST__
+      ? 'system'
+      : 'blue-hour'
   let motion = 'system'
   try {
     theme = localStorage.getItem('mixlog.theme') ?? theme
@@ -64,7 +67,10 @@ function save(key: string, value: string) {
 }
 
 // Another tab changed a choice: the boot script re-applied it; tell the hooks.
-if (typeof window !== 'undefined') window.addEventListener('storage', () => { for (const listener of listeners) listener() })
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', () => {
+    for (const listener of listeners) listener()
+  })
 
 const themeOf = () => (read(THEME_KEY) ?? 'blue-hour') as ThemeChoice
 const reducedOf = () => read(MOTION_KEY) === 'reduced'

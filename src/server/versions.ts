@@ -5,8 +5,22 @@ import { z } from 'zod'
 
 import { allowed } from '#/server/access'
 import {
-  AUDIO_KINDS, MAX_ARTWORK_BYTES, MAX_AUDIO_BYTES, MAX_CANVAS_BYTES, MAX_LICENSE_BYTES, UPLOAD_PART_BYTES,
-  artworkProblem, audioProblem, canvasProblem, contentRange, fileKey, isFinal, isMp4, licenseProblem, startsLike, type AudioKind,
+  AUDIO_KINDS,
+  MAX_ARTWORK_BYTES,
+  MAX_AUDIO_BYTES,
+  MAX_CANVAS_BYTES,
+  MAX_LICENSE_BYTES,
+  UPLOAD_PART_BYTES,
+  artworkProblem,
+  audioProblem,
+  canvasProblem,
+  contentRange,
+  fileKey,
+  isFinal,
+  isMp4,
+  licenseProblem,
+  startsLike,
+  type AudioKind,
 } from '#/server/files'
 import { db } from '#/server/db'
 import { Id, isId } from '#/server/input'
@@ -18,14 +32,23 @@ import { keepDays } from '#/server/settings'
 
 // Server routes, not server functions: bytes stream through without a JSON round trip, and an <img> or
 // <audio> can point at them. They don't get `access` from start.ts, so each checks the token itself.
-const text = (status: number, body: string) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+const text = (status: number, body: string) =>
+  new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } })
 
 /** GET /api/files/$versionId: the file exactly as uploaded, with range requests for playback. `?download` saves it
  *  under its own filename instead; `?preview`, for artwork, is its small WebP (the original if it can't be made). */
 export async function serveFile(request: Request, versionId: string): Promise<Response> {
   if (!(await allowed(request))) return text(403, 'Forbidden')
   if (!isId(versionId)) return text(404, 'Not found')
-  const [version] = await db.select({ r2Key: versions.r2Key, kind: versions.kind, contentType: versions.contentType, filename: versions.filename }).from(versions).where(eq(versions.id, versionId))
+  const [version] = await db
+    .select({
+      r2Key: versions.r2Key,
+      kind: versions.kind,
+      contentType: versions.contentType,
+      filename: versions.filename,
+    })
+    .from(versions)
+    .where(eq(versions.id, versionId))
   if (!version) return text(404, 'Not found')
   const params = new URL(request.url).searchParams
   const preview = params.has('preview') && version.kind === 'artwork' ? await previewOf(version.r2Key) : null
@@ -44,7 +67,10 @@ export async function serveFile(request: Request, versionId: string): Promise<Re
     'content-security-policy': "default-src 'none'; sandbox",
   })
   if (params.has('download')) {
-    headers.set('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(version.filename).replace(/'/g, '%27')}`)
+    headers.set(
+      'content-disposition',
+      `attachment; filename*=UTF-8''${encodeURIComponent(version.filename).replace(/'/g, '%27')}`,
+    )
   }
   if (ranged && object.range) {
     headers.set('content-range', contentRange(object.range, object.size))
@@ -64,9 +90,14 @@ async function makePreview(key: string) {
   const original = await env.FILES.get(key)
   if (!original) return
   try {
-    const result = await env.IMAGES.input(original.body).transform({ width: 1024, fit: 'scale-down' }).output({ format: PREVIEW_TYPE, quality: 60 })
+    const result = await env.IMAGES.input(original.body)
+      .transform({ width: 1024, fit: 'scale-down' })
+      .output({ format: PREVIEW_TYPE, quality: 60 })
     // Whole, not streamed: R2 needs a body's length, and a preview is small.
-    await env.FILES.put(previewKey(key), await result.response().arrayBuffer(), { httpMetadata: { contentType: PREVIEW_TYPE }, customMetadata: { preview: key } })
+    await env.FILES.put(previewKey(key), await result.response().arrayBuffer(), {
+      httpMetadata: { contentType: PREVIEW_TYPE },
+      customMetadata: { preview: key },
+    })
   } catch (error) {
     report('warn', 'artwork preview failed', error, { key })
   }
@@ -92,7 +123,10 @@ export async function addArtwork(request: Request, releaseId: string): Promise<R
   const [release] = await db.select({ id: releases.id }).from(releases).where(eq(releases.id, releaseId))
   if (!release) return text(404, 'Not found')
   const artworkOf = and(eq(versions.releaseId, releaseId), eq(versions.kind, 'artwork'))
-  const [{ next }] = await db.select({ next: sql<number>`COALESCE(MAX(${versions.number}), 0) + 1` }).from(versions).where(artworkOf)
+  const [{ next }] = await db
+    .select({ next: sql<number>`COALESCE(MAX(${versions.number}), 0) + 1` })
+    .from(versions)
+    .where(artworkOf)
   const id = crypto.randomUUID()
   const filename = (request.headers.get('x-filename') ?? '').slice(0, 255) || 'artwork'
   // The key and metadata carry release, kind and version, so the file can be matched up without D1.
@@ -102,13 +136,18 @@ export async function addArtwork(request: Request, releaseId: string): Promise<R
     customMetadata: { release: releaseId, kind: 'artwork', version: String(next), filename },
   })
   try {
-    await db.insert(versions).values({ id, releaseId, kind: 'artwork', number: next, r2Key: key, filename, contentType: contentType!, size })
+    await db
+      .insert(versions)
+      .values({ id, releaseId, kind: 'artwork', number: next, r2Key: key, filename, contentType: contentType!, size })
   } catch (error) {
     await env.FILES.delete(key) // no file without its row
     throw error
   }
   // Only after the new one is safe. Its pin, if any, goes with the row.
-  const old = await db.delete(versions).where(and(artworkOf, ne(versions.id, id))).returning({ r2Key: versions.r2Key })
+  const old = await db
+    .delete(versions)
+    .where(and(artworkOf, ne(versions.id, id)))
+    .returning({ r2Key: versions.r2Key })
   if (old.length) await env.FILES.delete(old.flatMap((v) => [v.r2Key, previewKey(v.r2Key)]))
   await makePreview(key) // before answering, so the covers that load next find it
   return Response.json({ id, number: next }, { status: 201 })
@@ -121,7 +160,14 @@ const json = async (request: Request) => request.json().catch(() => null)
 /** How an upload is filed: `final` pins it as the track's final (a lossless master); `replaces` names the file it
  *  overwrites in Releases (the track's final, or a shipped alternate of its kind). */
 const Filing = { final: z.boolean().optional().catch(undefined), replaces: Id().optional().catch(undefined) }
-const Start = z.object({ trackId: Id(), kind: z.unknown(), filename: z.string().optional().catch(undefined), contentType: z.unknown(), size: z.unknown(), ...Filing })
+const Start = z.object({
+  trackId: Id(),
+  kind: z.unknown(),
+  filename: z.string().optional().catch(undefined),
+  contentType: z.unknown(),
+  size: z.unknown(),
+  ...Filing,
+})
 const Upload = z.object({ trackId: Id(), kind: z.enum(AUDIO_KINDS), id: Id(), uploadId: z.string().min(1) })
 const Finish = Upload.extend({
   parts: z.array(z.object({ partNumber: z.int().min(1).max(10_000), etag: z.string() })).min(1),
@@ -138,16 +184,41 @@ const SLOT = 'Releases keep one file per slot: replace it, or move the release b
 /** Where an audio upload lands on its track, or why it can't. Upcoming takes any bounce, and never replaces. A released
  *  release takes only a final for a track without one (which ships it), or a replacement for a file that shipped. */
 async function filingOf(trackId: string, kind: string, contentType: string, final?: boolean, replaces?: string) {
-  if (final && (kind !== 'master' || !isFinal(contentType))) return { problem: 'A final is a WAV, AIFF or FLAC master.' }
-  const [track] = await db.select({ releaseId: tracks.releaseId, released: releases.releasedAt }).from(tracks).innerJoin(releases, eq(releases.id, tracks.releaseId)).where(eq(tracks.id, trackId))
+  if (final && (kind !== 'master' || !isFinal(contentType)))
+    return { problem: 'A final is a WAV, AIFF or FLAC master.' }
+  const [track] = await db
+    .select({ releaseId: tracks.releaseId, released: releases.releasedAt })
+    .from(tracks)
+    .innerJoin(releases, eq(releases.id, tracks.releaseId))
+    .where(eq(tracks.id, trackId))
   if (!track) return { problem: 'Not found' }
   const { releaseId } = track
-  if (!track.released) return replaces ? { problem: 'Upcoming keeps every version: nothing is replaced.' } : { releaseId, released: false, old: null }
-  if (!replaces) return !final ? { problem: SLOT } : (await hasFinal(trackId)) ? { problem: 'This track has its final. Replace it instead.' } : { releaseId, released: true, old: null }
+  if (!track.released)
+    return replaces
+      ? { problem: 'Upcoming keeps every version: nothing is replaced.' }
+      : { releaseId, released: false, old: null }
+  if (!replaces)
+    return !final
+      ? { problem: SLOT }
+      : (await hasFinal(trackId))
+        ? { problem: 'This track has its final. Replace it instead.' }
+        : { releaseId, released: true, old: null }
   const [old] = await db
-    .select({ id: versions.id, r2Key: versions.r2Key, kind: versions.kind, final: sql<number>`EXISTS (SELECT 1 FROM ${currentPins} p WHERE p.version_id = ${versions.id} AND p.kind = 'master')` })
+    .select({
+      id: versions.id,
+      r2Key: versions.r2Key,
+      kind: versions.kind,
+      final: sql<number>`EXISTS (SELECT 1 FROM ${currentPins} p WHERE p.version_id = ${versions.id} AND p.kind = 'master')`,
+    })
     .from(versions)
-    .where(and(eq(versions.id, replaces), eq(versions.trackId, trackId), isNotNull(versions.releasedAt), isNull(versions.prunedAt)))
+    .where(
+      and(
+        eq(versions.id, replaces),
+        eq(versions.trackId, trackId),
+        isNotNull(versions.releasedAt),
+        isNull(versions.prunedAt),
+      ),
+    )
   const fits = old && (old.final ? final : !final && old.kind === kind)
   return fits ? { releaseId, released: true, old } : { problem: 'That file isn’t this slot’s to replace.' }
 }
@@ -193,10 +264,13 @@ export async function startUpload(request: Request): Promise<Response> {
 
   const id = crypto.randomUUID()
   const name = filename?.slice(0, 255) || 'bounce'
-  const upload = await env.FILES.createMultipartUpload(fileKey({ releaseId: track.releaseId, trackId }, kind as AudioKind, id), {
-    httpMetadata: { contentType: contentType as string },
-    customMetadata: { release: track.releaseId, track: trackId, kind: kind as string, filename: name },
-  })
+  const upload = await env.FILES.createMultipartUpload(
+    fileKey({ releaseId: track.releaseId, trackId }, kind as AudioKind, id),
+    {
+      httpMetadata: { contentType: contentType as string },
+      customMetadata: { release: track.releaseId, track: trackId, kind: kind as string, filename: name },
+    },
+  )
   return Response.json({ id, uploadId: upload.uploadId }, { status: 201 })
 }
 
@@ -210,7 +284,9 @@ export async function putUploadPart(request: Request): Promise<Response> {
   if (!upload || !Number.isInteger(part) || part < 1 || part > 10_000) return text(400, 'Not a part of an upload')
   if (!request.body || !(size > 0 && size <= UPLOAD_PART_BYTES)) return text(400, 'A part is 10 MB at most')
   try {
-    return Response.json(await env.FILES.resumeMultipartUpload(upload.key, upload.uploadId).uploadPart(part, request.body))
+    return Response.json(
+      await env.FILES.resumeMultipartUpload(upload.key, upload.uploadId).uploadPart(part, request.body),
+    )
   } catch (error) {
     report('warn', 'upload part refused', error, { key: upload.key, part })
     return text(404, 'This upload has gone; start it again.')
@@ -245,7 +321,19 @@ export async function completeUpload(request: Request): Promise<Response> {
   }
   const { released, old } = filing
   const number = await stack(
-    { id, trackId, kind, key, size: object.size, durationMs: duration ?? null, note: note || null, filename: object.customMetadata?.filename ?? 'bounce', contentType, released, analysis },
+    {
+      id,
+      trackId,
+      kind,
+      key,
+      size: object.size,
+      durationMs: duration ?? null,
+      note: note || null,
+      filename: object.customMetadata?.filename ?? 'bounce',
+      contentType,
+      released,
+      analysis,
+    },
     [
       ...(final || old ? pin(trackId, kind, id) : []),
       ...(released && !old ? [setAsideRest(trackId, id)] : []),
@@ -261,18 +349,42 @@ export async function completeUpload(request: Request): Promise<Response> {
  *  one; mixes and masters count together, pruned versions included, so a number is never reused. If the batch fails,
  *  the file goes too: never a half-version. */
 async function stack(
-  v: { id: string; trackId: string; kind: string; key: string; filename: string; contentType: string; size: number; durationMs: number | null; note?: string | null; released?: boolean; analysis?: Analysis | null },
+  v: {
+    id: string
+    trackId: string
+    kind: string
+    key: string
+    filename: string
+    contentType: string
+    size: number
+    durationMs: number | null
+    note?: string | null
+    released?: boolean
+    analysis?: Analysis | null
+  },
   then: BatchItem<'sqlite'>[] = [],
 ) {
   const sequence = v.kind === 'mix' || v.kind === 'master' ? sql`n.kind IN ('mix', 'master')` : sql`n.kind = ${v.kind}`
   let number: number
   try {
     ;[[{ number }]] = await db.batch([
-      db.insert(versions).values({
-        id: v.id, trackId: v.trackId, kind: v.kind as AudioKind | 'license' | 'canvas', r2Key: v.key, filename: v.filename, contentType: v.contentType, size: v.size,
-        durationMs: v.durationMs, note: v.note ?? null, releasedAt: v.released ? stampNow : null, analysis: v.analysis ?? null,
-        number: sql`(SELECT COALESCE(MAX(n.number), 0) + 1 FROM ${versions} n WHERE n.track_id = ${v.trackId} AND ${sequence})`,
-      }).returning({ number: versions.number }),
+      db
+        .insert(versions)
+        .values({
+          id: v.id,
+          trackId: v.trackId,
+          kind: v.kind as AudioKind | 'license' | 'canvas',
+          r2Key: v.key,
+          filename: v.filename,
+          contentType: v.contentType,
+          size: v.size,
+          durationMs: v.durationMs,
+          note: v.note ?? null,
+          releasedAt: v.released ? stampNow : null,
+          analysis: v.analysis ?? null,
+          number: sql`(SELECT COALESCE(MAX(n.number), 0) + 1 FROM ${versions} n WHERE n.track_id = ${v.trackId} AND ${sequence})`,
+        })
+        .returning({ number: versions.number }),
       ...then,
     ])
   } catch (error) {
@@ -305,7 +417,8 @@ export async function addLicense(request: Request, trackId: string): Promise<Res
 
   // Read whole (20 MB at most, checked above) so its first bytes can be checked against the type it claims.
   const bytes = new Uint8Array(await request.arrayBuffer())
-  if (bytes.byteLength !== size || !startsLike(contentType!, bytes)) return text(400, 'That file isn’t the PDF or Word document its name says.')
+  if (bytes.byteLength !== size || !startsLike(contentType!, bytes))
+    return text(400, 'That file isn’t the PDF or Word document its name says.')
   const id = crypto.randomUUID()
   const filename = (request.headers.get('x-filename') ?? '').slice(0, 255) || 'license'
   const key = fileKey({ releaseId: track.releaseId, trackId }, 'license', id)
@@ -313,7 +426,16 @@ export async function addLicense(request: Request, trackId: string): Promise<Res
     httpMetadata: { contentType: contentType! },
     customMetadata: { release: track.releaseId, track: trackId, kind: 'license', filename },
   })
-  const number = await stack({ id, trackId, kind: 'license', key, filename, contentType: contentType!, size, durationMs: null })
+  const number = await stack({
+    id,
+    trackId,
+    kind: 'license',
+    key,
+    filename,
+    contentType: contentType!,
+    size,
+    durationMs: null,
+  })
   return Response.json({ id, number }, { status: 201 })
 }
 
@@ -327,16 +449,34 @@ export async function addCanvas(request: Request, trackId: string): Promise<Resp
   const size = Number(request.headers.get('content-length'))
   const problem = canvasProblem(contentType, size)
   if (problem) return text(size > MAX_CANVAS_BYTES ? 413 : 400, problem)
-  const [track] = await db.select({ releaseId: tracks.releaseId, released: releases.releasedAt }).from(tracks).innerJoin(releases, eq(releases.id, tracks.releaseId)).where(eq(tracks.id, trackId))
+  const [track] = await db
+    .select({ releaseId: tracks.releaseId, released: releases.releasedAt })
+    .from(tracks)
+    .innerJoin(releases, eq(releases.id, tracks.releaseId))
+    .where(eq(tracks.id, trackId))
   if (!track?.releaseId) return text(404, 'Not found')
 
   const replaces = request.headers.get('x-replaces')
   const released = track.released !== null
   const [shipped] = released
-    ? await db.select({ id: versions.id, r2Key: versions.r2Key }).from(versions).where(and(eq(versions.trackId, trackId), eq(versions.kind, 'canvas'), isNotNull(versions.releasedAt), isNull(versions.prunedAt)))
+    ? await db
+        .select({ id: versions.id, r2Key: versions.r2Key })
+        .from(versions)
+        .where(
+          and(
+            eq(versions.trackId, trackId),
+            eq(versions.kind, 'canvas'),
+            isNotNull(versions.releasedAt),
+            isNull(versions.prunedAt),
+          ),
+        )
     : []
   if (!released && replaces) return text(400, 'Upcoming keeps every version: nothing is replaced.')
-  if (released && (shipped?.id ?? null) !== (replaces || null)) return text(400, shipped ? 'This track has its Canvas. Replace it instead.' : 'That file isn’t this slot’s to replace.')
+  if (released && (shipped?.id ?? null) !== (replaces || null))
+    return text(
+      400,
+      shipped ? 'This track has its Canvas. Replace it instead.' : 'That file isn’t this slot’s to replace.',
+    )
 
   // Read whole (32 MB at most, checked above) so its first bytes can be checked against the type it claims.
   const bytes = new Uint8Array(await request.arrayBuffer())
@@ -350,7 +490,9 @@ export async function addCanvas(request: Request, trackId: string): Promise<Resp
   })
   const number = await stack(
     { id, trackId, kind: 'canvas', key, filename, contentType: contentType!, size, durationMs: null, released },
-    released ? [...pin(trackId, 'canvas', id), ...(shipped ? [db.delete(versions).where(eq(versions.id, shipped.id))] : [])] : [],
+    released
+      ? [...pin(trackId, 'canvas', id), ...(shipped ? [db.delete(versions).where(eq(versions.id, shipped.id))] : [])]
+      : [],
   )
   if (shipped) await env.FILES.delete(shipped.r2Key) // only once the new one is safe
   return Response.json({ id, number }, { status: 201 })
@@ -361,7 +503,9 @@ export async function abortUpload(request: Request): Promise<Response> {
   if (!(await allowed(request))) return text(403, 'Forbidden')
   const upload = await ongoing(query(request))
   if (!upload) return text(400, 'Not an upload')
-  await env.FILES.resumeMultipartUpload(upload.key, upload.uploadId).abort().catch((error) => report('warn', 'upload abort failed', error, { key: upload.key }))
+  await env.FILES.resumeMultipartUpload(upload.key, upload.uploadId)
+    .abort()
+    .catch((error) => report('warn', 'upload abort failed', error, { key: upload.key }))
   return new Response(null, { status: 204 })
 }
 
@@ -374,10 +518,19 @@ export async function erasePruned(): Promise<number> {
   const before = stamp(days)
   let erased = 0
   for (;;) {
-    const due = await db.select({ id: versions.id, r2Key: versions.r2Key }).from(versions).where(lt(versions.prunedAt, before)).limit(90)
+    const due = await db
+      .select({ id: versions.id, r2Key: versions.r2Key })
+      .from(versions)
+      .where(lt(versions.prunedAt, before))
+      .limit(90)
     if (!due.length) return erased
     await env.FILES.delete(due.map((v) => v.r2Key))
-    await db.delete(versions).where(inArray(versions.id, due.map((v) => v.id)))
+    await db.delete(versions).where(
+      inArray(
+        versions.id,
+        due.map((v) => v.id),
+      ),
+    )
     erased += due.length
   }
 }

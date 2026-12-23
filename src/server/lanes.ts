@@ -9,7 +9,15 @@ export type Lane = (typeof LANES)[number]
 const ALTERNATES = ['instrumental', 'acapella', 'stems'] as const
 
 /** A version as the rules read it: `is_final` is 1 when it's its track's pinned master. */
-export type LaneRow = { id: string; track_id: string | null; kind: string; number: number; content_type: string; is_final: number; is_current: number }
+export type LaneRow = {
+  id: string
+  track_id: string | null
+  kind: string
+  number: number
+  content_type: string
+  is_final: number
+  is_current: number
+}
 
 /** The lane a version is filed in, or null for an alternate (or anything else on the track). */
 export const laneOf = (v: Pick<LaneRow, 'kind' | 'is_final'>): Lane | null =>
@@ -37,7 +45,11 @@ export function lanesOf<T extends LaneRow>(trackId: string, rows: T[]) {
 export function moved<T extends LaneRow>(rows: T[], id: string, to: Lane): T[] {
   const track = rows.find((v) => v.id === id)?.track_id
   return rows.map((v) =>
-    v.id === id ? { ...v, kind: to === 'mix' ? 'mix' : 'master', is_final: to === 'final' ? 1 : 0 } : to === 'final' && v.track_id === track && v.kind === 'master' ? { ...v, is_final: 0 } : v,
+    v.id === id
+      ? { ...v, kind: to === 'mix' ? 'mix' : 'master', is_final: to === 'final' ? 1 : 0 }
+      : to === 'final' && v.track_id === track && v.kind === 'master'
+        ? { ...v, is_final: 0 }
+        : v,
   )
 }
 
@@ -48,9 +60,14 @@ export function playOf<T extends LaneRow>(trackId: string, rows: T[]): T | null 
 }
 
 /** Why `version` can't be filed in `to`, or null when it can. In Releases the only move is giving a track its final. */
-export function moveProblem(version: Pick<LaneRow, 'kind' | 'content_type' | 'is_final'>, to: Lane, section: 'upcoming' | 'released'): string | null {
+export function moveProblem(
+  version: Pick<LaneRow, 'kind' | 'content_type' | 'is_final'>,
+  to: Lane,
+  section: 'upcoming' | 'released',
+): string | null {
   if (laneOf(version) === null) return 'Only mixes and masters move between lanes.'
-  if (section === 'released' && to !== 'final') return 'Releases keep one file per slot: replace it, or move the release back to Upcoming.'
+  if (section === 'released' && to !== 'final')
+    return 'Releases keep one file per slot: replace it, or move the release back to Upcoming.'
   if (to === 'final' && !isFinal(version.content_type)) return 'A test can’t be the final. Send its WAV.'
   return null
 }

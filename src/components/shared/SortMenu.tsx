@@ -6,7 +6,15 @@ import * as DropdownMenu from '../primitives/DropdownMenu'
 export type SortOption<T extends string> = { value: T; label: string; icon: LucideIcon }
 
 /** A list's order: one button naming the current one, a menu of the rest (Upcoming, Releases, Artists). */
-export function SortMenu<T extends string>({ options, sort, onSort }: { options: SortOption<T>[]; sort: T; onSort: (sort: T) => void }) {
+export function SortMenu<T extends string>({
+  options,
+  sort,
+  onSort,
+}: {
+  options: SortOption<T>[]
+  sort: T
+  onSort: (sort: T) => void
+}) {
   const current = options.find((s) => s.value === sort)!
   return (
     <DropdownMenu.Root>

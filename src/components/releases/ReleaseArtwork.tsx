@@ -22,21 +22,48 @@ export function ReleaseArtwork(data: ReleaseData) {
   const full = useFullParam()
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(18rem,32rem)_minmax(0,1fr)]">
-      <section aria-labelledby="artwork" className="surface-card glass-edge flex flex-col gap-4 rounded-[2rem] p-4" data-meter-host>
+      <section
+        aria-labelledby="artwork"
+        className="surface-card glass-edge flex flex-col gap-4 rounded-[2rem] p-4"
+        data-meter-host
+      >
         <div className="flex items-baseline justify-between gap-3 px-1">
-          <h2 id="artwork" className="font-display text-xl font-semibold tracking-tight">Artwork</h2>
+          <h2 id="artwork" className="font-display text-xl font-semibold tracking-tight">
+            Artwork
+          </h2>
           <p className="readout text-ink-muted">PNG or JPG · one per release</p>
         </div>
         <div className="relative">
-          <ArtworkButton releaseId={release.id} title={release.title} artworkId={release.artwork_id} onFailure={setFailure} size="panel" />
-          {artwork && <ViewButton label="View the artwork" onClick={() => void full.show()} className="absolute top-3 right-3" />}
+          <ArtworkButton
+            releaseId={release.id}
+            title={release.title}
+            artworkId={release.artwork_id}
+            onFailure={setFailure}
+            size="panel"
+          />
+          {artwork && (
+            <ViewButton label="View the artwork" onClick={() => void full.show()} className="absolute top-3 right-3" />
+          )}
         </div>
         {failure ? (
-          <p role="alert" className="px-1 text-sm text-feedback-error">{failure} Try the cover again.</p>
+          <p role="alert" className="px-1 text-sm text-feedback-error">
+            {failure} Try the cover again.
+          </p>
         ) : artwork ? (
-          <MetaLine wrap className="px-1" facts={[formatOf(artwork.filename), `${(artwork.size / 1024 ** 2).toFixed(1)} MB`, `Added ${formatMoment(artwork.created_at, zone, todayIn(zone))}`, artwork.filename]} />
+          <MetaLine
+            wrap
+            className="px-1"
+            facts={[
+              formatOf(artwork.filename),
+              `${(artwork.size / 1024 ** 2).toFixed(1)} MB`,
+              `Added ${formatMoment(artwork.created_at, zone, todayIn(zone))}`,
+              artwork.filename,
+            ]}
+          />
         ) : (
-          <p className="px-1 text-sm text-ink-muted">No artwork yet: click the cover or drop a PNG or JPG on it. A new one replaces it.</p>
+          <p className="px-1 text-sm text-ink-muted">
+            No artwork yet: click the cover or drop a PNG or JPG on it. A new one replaces it.
+          </p>
         )}
       </section>
       {full.open && artwork && <ArtworkViewer release={release} artwork={artwork} onClose={() => void full.close()} />}
@@ -51,7 +78,17 @@ export function ReleaseArtwork(data: ReleaseData) {
 }
 
 /** A place held for something not built yet: a flat scope, no signal, and a plain line about what's coming. */
-function Later({ icon: Icon, title, readout, children }: { icon: LucideIcon; title: string; readout: string; children: string }) {
+function Later({
+  icon: Icon,
+  title,
+  readout,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  readout: string
+  children: string
+}) {
   return (
     <section className="surface-card flex flex-1 flex-col gap-3 rounded-[2rem] p-5">
       <div className="flex items-center gap-3">
@@ -70,7 +107,15 @@ function Later({ icon: Icon, title, readout, children }: { icon: LucideIcon; tit
 }
 
 /** The cover full size (`?full`), with what's measured of it: format, size, and its pixels once it's here. */
-function ArtworkViewer({ release, artwork, onClose }: { release: ReleaseData['release']; artwork: VersionRow; onClose: () => void }) {
+function ArtworkViewer({
+  release,
+  artwork,
+  onClose,
+}: {
+  release: ReleaseData['release']
+  artwork: VersionRow
+  onClose: () => void
+}) {
   const [pixels, setPixels] = useState<string | null>(null)
   const zone = deviceZone()
   return (
@@ -81,13 +126,29 @@ function ArtworkViewer({ release, artwork, onClose }: { release: ReleaseData['re
       onClose={onClose}
       readout={
         <>
-          {formatOf(artwork.filename)}{pixels && ` · ${pixels}`}
-          <span className="max-sm:hidden"> · {(artwork.size / 1024 ** 2).toFixed(1)} MB · Added {formatMoment(artwork.created_at, zone, todayIn(zone))}</span>
+          {formatOf(artwork.filename)}
+          {pixels && ` · ${pixels}`}
+          <span className="max-sm:hidden">
+            {' '}
+            · {(artwork.size / 1024 ** 2).toFixed(1)} MB · Added {formatMoment(artwork.created_at, zone, todayIn(zone))}
+          </span>
         </>
       }
-      actions={<ViewerButton icon={Download} label="Download" name={`Download ${artwork.filename}`} href={downloadUrl(artwork.id)} download={artwork.filename} />}
+      actions={
+        <ViewerButton
+          icon={Download}
+          label="Download"
+          name={`Download ${artwork.filename}`}
+          href={downloadUrl(artwork.id)}
+          download={artwork.filename}
+        />
+      }
     >
-      <ImageStage src={fileUrl(artwork.id)} alt={`${release.title}’s artwork`} onMeasured={({ width, height }) => setPixels(`${width}×${height}`)} />
+      <ImageStage
+        src={fileUrl(artwork.id)}
+        alt={`${release.title}’s artwork`}
+        onMeasured={({ width, height }) => setPixels(`${width}×${height}`)}
+      />
     </Viewer>
   )
 }

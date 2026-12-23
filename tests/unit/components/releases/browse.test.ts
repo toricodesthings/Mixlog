@@ -21,9 +21,22 @@ const release = (over: Partial<ReleaseRow>): ReleaseRow => ({
 })
 
 const rows = [
-  release({ id: 'a', title: 'Blue Hour EP', format: 'ep', created_at: '2026-03-01T00:00:00Z', released_at: '2026-06-01T00:00:00Z' }),
+  release({
+    id: 'a',
+    title: 'Blue Hour EP',
+    format: 'ep',
+    created_at: '2026-03-01T00:00:00Z',
+    released_at: '2026-06-01T00:00:00Z',
+  }),
   release({ id: 'b', title: 'untitled sketch 7', created_at: '2026-05-01T00:00:00Z', release_date: '2026-12-01' }),
-  release({ id: 'c', title: 'Afterglow', format: 'album', created_at: '2026-01-01T00:00:00Z', released_at: '2026-11-02T03:00:00Z', release_date: '2026-11-01' }),
+  release({
+    id: 'c',
+    title: 'Afterglow',
+    format: 'album',
+    created_at: '2026-01-01T00:00:00Z',
+    released_at: '2026-11-02T03:00:00Z',
+    release_date: '2026-11-01',
+  }),
 ]
 const ids = (r: ReleaseRow[]) => r.map((x) => x.id)
 
@@ -35,7 +48,16 @@ describe('browse', () => {
 
   it('ignores accents and apostrophes', () => {
     const named = (title: string) => [{ ...rows[0], id: 'n', title }]
-    expect(ids(browse('upcoming', named('Beyoncé’s Don’t'), { query: 'beyonces dont', format: 'all', sort: 'newest', zone: Z }))).toEqual(['n'])
+    expect(
+      ids(
+        browse('upcoming', named('Beyoncé’s Don’t'), {
+          query: 'beyonces dont',
+          format: 'all',
+          sort: 'newest',
+          zone: Z,
+        }),
+      ),
+    ).toEqual(['n'])
   })
 
   it('filters by format', () => {
@@ -43,14 +65,22 @@ describe('browse', () => {
   })
 
   it('orders Upcoming by the day it was started and Releases by the day it went out', () => {
-    expect(ids(browse('upcoming', rows, { query: '', format: 'all', sort: 'newest', zone: Z }))).toEqual(['b', 'a', 'c'])
+    expect(ids(browse('upcoming', rows, { query: '', format: 'all', sort: 'newest', zone: Z }))).toEqual([
+      'b',
+      'a',
+      'c',
+    ])
     const out = rows.filter((r) => r.released_at)
     expect(ids(browse('released', out, { query: '', format: 'all', sort: 'newest', zone: Z }))).toEqual(['c', 'a'])
     expect(ids(browse('released', out, { query: '', format: 'all', sort: 'oldest', zone: Z }))).toEqual(['a', 'c'])
   })
 
   it('puts planned dates first, soonest on top, then the undated', () => {
-    expect(ids(browse('upcoming', rows, { query: '', format: 'all', sort: 'planned', zone: Z }))).toEqual(['c', 'b', 'a'])
+    expect(ids(browse('upcoming', rows, { query: '', format: 'all', sort: 'planned', zone: Z }))).toEqual([
+      'c',
+      'b',
+      'a',
+    ])
   })
 
   it('sorts titles ignoring case', () => {
@@ -86,12 +116,22 @@ describe('formatting', () => {
   })
 
   it('lists a release’s facts, skipping what is not known', () => {
-    expect(releaseFacts(release({ format: 'ep', track_count: 4, duration_ms: 872_000 }), 'EP')).toEqual(['EP', '4 tracks', '14:32'])
+    expect(releaseFacts(release({ format: 'ep', track_count: 4, duration_ms: 872_000 }), 'EP')).toEqual([
+      'EP',
+      '4 tracks',
+      '14:32',
+    ])
     expect(releaseFacts(release({}), 'Single')).toEqual(['Single'])
   })
 
   it('reads the list’s URL, dropping defaults and anything unreadable', () => {
-    expect(listSearch({ q: 'night', sort: 'title', view: 'list', upload: true, format: 'ep' })).toEqual({ q: 'night', sort: 'title', view: 'list', upload: true, format: 'ep' })
+    expect(listSearch({ q: 'night', sort: 'title', view: 'list', upload: true, format: 'ep' })).toEqual({
+      q: 'night',
+      sort: 'title',
+      view: 'list',
+      upload: true,
+      format: 'ep',
+    })
     expect(listSearch({ q: '', sort: 'newest', view: 'card', format: 'mixtape', settings: 'appearance' })).toEqual({})
   })
 })

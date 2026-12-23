@@ -1,6 +1,18 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, BadgePlus, ChevronRight, Download, ImagePlus, ListMusic, Plus, Radio, Save, UserRound, X } from 'lucide-react'
+import {
+  BadgeCheck,
+  BadgePlus,
+  ChevronRight,
+  Download,
+  ImagePlus,
+  ListMusic,
+  Plus,
+  Radio,
+  Save,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { updateArtist, type ArtistProfile } from '#/server/artists'
@@ -48,7 +60,14 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
   const erases = live && !savedLive && artist.uploaded
   const slide = useHoverSlide()
   const full = useFullParam()
-  const dirty = name.trim() !== shownName || role !== (artist.role ?? '') || otherRoles.join() !== savedRoles.join() || profile !== null || live !== savedLive || links.join() !== artist.links.join() || draft.trim() !== ''
+  const dirty =
+    name.trim() !== shownName ||
+    role !== (artist.role ?? '') ||
+    otherRoles.join() !== savedRoles.join() ||
+    profile !== null ||
+    live !== savedLive ||
+    links.join() !== artist.links.join() ||
+    draft.trim() !== ''
 
   const { guard, allow } = useLeaveGuard(dirty && !busy, shownName)
 
@@ -85,7 +104,16 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
     setSavedRoles(otherRoles)
     setSavedLive(live)
     allow()
-    updateArtist({ data: { id: artist.id, name, role: role || null, otherRoles, links: next, ...(live !== liveBefore && { livePicture: live }) } })
+    updateArtist({
+      data: {
+        id: artist.id,
+        name,
+        role: role || null,
+        otherRoles,
+        links: next,
+        ...(live !== liveBefore && { livePicture: live }),
+      },
+    })
       .then(async () => {
         if (!picture) return
         setBusy(true)
@@ -128,8 +156,19 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
               >
                 <span aria-hidden="true" className="absolute -inset-3 rounded-full border border-line-light" />
                 <span aria-hidden="true" className="absolute -inset-6 rounded-full border border-line/50" />
-                <ArtistAvatar id={artist.id} name={shownName} src={preview ?? artist.profile_image_url} size="profile" className="glow-accent" />
-                <span className={cn('absolute inset-0 flex items-center justify-center rounded-full bg-room-void/60 text-ink transition-opacity duration-(--duration-normal)', drop.over ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')}>
+                <ArtistAvatar
+                  id={artist.id}
+                  name={shownName}
+                  src={preview ?? artist.profile_image_url}
+                  size="profile"
+                  className="glow-accent"
+                />
+                <span
+                  className={cn(
+                    'absolute inset-0 flex items-center justify-center rounded-full bg-room-void/60 text-ink transition-opacity duration-(--duration-normal)',
+                    drop.over ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+                  )}
+                >
                   <ImagePlus size={24} aria-hidden="true" />
                 </span>
                 {busy && profile && (
@@ -138,26 +177,70 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
                   </span>
                 )}
               </button>
-              {artist.profile_image_url && !preview && <ViewButton label="View the picture" onClick={() => void full.show()} className="absolute right-1 bottom-1" />}
+              {artist.profile_image_url && !preview && (
+                <ViewButton
+                  label="View the picture"
+                  onClick={() => void full.show()}
+                  className="absolute right-1 bottom-1"
+                />
+              )}
             </span>
-            <p className="readout mt-3 text-ink-muted">{preview ? 'New picture · saved with Save' : erases ? 'Uploaded picture · erased with Save' : live && source ? `Live from ${source.name}` : 'PNG or JPG · click or drop'}</p>
-            <input ref={input} type="file" accept={ARTWORK_ACCEPT} hidden onChange={(event) => (pick(event.target.files?.[0]), (event.target.value = ''))} />
+            <p className="readout mt-3 text-ink-muted">
+              {preview
+                ? 'New picture · saved with Save'
+                : erases
+                  ? 'Uploaded picture · erased with Save'
+                  : live && source
+                    ? `Live from ${source.name}`
+                    : 'PNG or JPG · click or drop'}
+            </p>
+            <input
+              ref={input}
+              type="file"
+              accept={ARTWORK_ACCEPT}
+              hidden
+              onChange={(event) => (pick(event.target.files?.[0]), (event.target.value = ''))}
+            />
           </div>
 
           <label className="flex flex-col gap-2">
             <span className="readout text-ink-muted">Name</span>
-            <Input value={name} maxLength={200} onChange={(event) => (setName(event.target.value), setSaved(false))} className="font-display text-base font-semibold" />
+            <Input
+              value={name}
+              maxLength={200}
+              onChange={(event) => (setName(event.target.value), setSaved(false))}
+              className="font-display text-base font-semibold"
+            />
           </label>
           <ComposerRows>
             <ComposerRow icon={BadgeCheck} label="Role">
-              <ValueSelect label="Role" value={role || 'none'} onChange={(next) => (setRole(next === 'none' ? '' : next), setOtherRoles((all) => all.filter((r) => r !== next)), setSaved(false))} options={ROLE_OPTIONS} />
+              <ValueSelect
+                label="Role"
+                value={role || 'none'}
+                onChange={(next) => (
+                  setRole(next === 'none' ? '' : next),
+                  setOtherRoles((all) => all.filter((r) => r !== next)),
+                  setSaved(false)
+                )}
+                options={ROLE_OPTIONS}
+              />
             </ComposerRow>
             <ComposerRow icon={BadgePlus} label="Also">
-              <ValuesSelect label="Supporting roles" values={otherRoles} empty="None" options={ROLES.filter((r) => r !== role)} onChange={(next) => (setOtherRoles(next), setSaved(false))} />
+              <ValuesSelect
+                label="Supporting roles"
+                values={otherRoles}
+                empty="None"
+                options={ROLES.filter((r) => r !== role)}
+                onChange={(next) => (setOtherRoles(next), setSaved(false))}
+              />
             </ComposerRow>
             {source && (
               <ComposerRow icon={Radio} label={`Picture from ${source.name}`}>
-                <Switch checked={live} aria-label={`Use the picture from ${source.name}`} onCheckedChange={(on) => (setLive(on), on && setProfile(null), setSaved(false))} />
+                <Switch
+                  checked={live}
+                  aria-label={`Use the picture from ${source.name}`}
+                  onCheckedChange={(on) => (setLive(on), on && setProfile(null), setSaved(false))}
+                />
               </ComposerRow>
             )}
           </ComposerRows>
@@ -177,7 +260,15 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
                       transition={SPRINGS.GLIDE}
                       className="group relative"
                     >
-                      <Tip side="top" label={<span className="flex flex-col"><span className="font-semibold">{name}</span><span className="text-ink-muted">{linkLabel(url)}</span></span>}>
+                      <Tip
+                        side="top"
+                        label={
+                          <span className="flex flex-col">
+                            <span className="font-semibold">{name}</span>
+                            <span className="text-ink-muted">{linkLabel(url)}</span>
+                          </span>
+                        }
+                      >
                         <a
                           href={url}
                           target="_blank"
@@ -252,9 +343,12 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
             </div>
           </div>
           {problem ? (
-            <p role="alert" className="text-sm text-feedback-error">{problem}</p>
+            <p role="alert" className="text-sm text-feedback-error">
+              {problem}
+            </p>
           ) : (
-            saved && !dirty && (
+            saved &&
+            !dirty && (
               <p className="readout flex items-center gap-2 text-ink-muted" aria-live="polite">
                 <Led />
                 Saved
@@ -263,15 +357,22 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
           )}
         </section>
 
-        <section aria-labelledby="artist-tracks" className="surface-card flex min-w-0 flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
+        <section
+          aria-labelledby="artist-tracks"
+          className="surface-card flex min-w-0 flex-col gap-3 rounded-[2rem] p-3 sm:p-4"
+        >
           <div className="flex items-baseline justify-between gap-3 px-3 pt-2">
-            <h2 id="artist-tracks" className="font-display text-xl font-semibold tracking-tight">Tracks</h2>
+            <h2 id="artist-tracks" className="font-display text-xl font-semibold tracking-tight">
+              Tracks
+            </h2>
             <p className="readout text-ink-muted">{tracksOf(artist.tracks.length)}</p>
           </div>
           {artist.tracks.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-6 pt-4 pb-8 text-center">
               <Scope flat className="opacity-70" />
-              <p className="max-w-xs text-sm leading-relaxed text-ink-soft">Not on a track yet. Add them from a track’s Details, under its title.</p>
+              <p className="max-w-xs text-sm leading-relaxed text-ink-soft">
+                Not on a track yet. Add them from a track’s Details, under its title.
+              </p>
             </div>
           ) : (
             <ol className="relative flex flex-col gap-0.5" {...slide.group}>
@@ -280,7 +381,13 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
                 const body = (
                   <>
                     {track.artwork_id ? (
-                      <ReleaseArt title={track.release_title ?? track.title} id={track.release_id ?? undefined} artworkId={track.artwork_id} size="row" className="size-11 rounded-xl" />
+                      <ReleaseArt
+                        title={track.release_title ?? track.title}
+                        id={track.release_id ?? undefined}
+                        artworkId={track.artwork_id}
+                        size="row"
+                        className="size-11 rounded-xl"
+                      />
                     ) : (
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-accent">
                         <ListMusic size={18} aria-hidden="true" />
@@ -288,17 +395,37 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
                     )}
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate font-display font-semibold text-ink">{track.title}</span>
-                      <MetaLine facts={[track.release_format === 'single' ? 'Single' : track.release_title, track.released_at ? 'Released' : 'Upcoming']} className="text-[0.8125rem]" />
+                      <MetaLine
+                        facts={[
+                          track.release_format === 'single' ? 'Single' : track.release_title,
+                          track.released_at ? 'Released' : 'Upcoming',
+                        ]}
+                        className="text-[0.8125rem]"
+                      />
                     </span>
-                    <span className={cn('readout shrink-0', track.role === 'featured' ? 'text-accent-tertiary' : 'text-accent')}>{track.role === 'featured' ? 'Feat.' : 'Main'}</span>
+                    <span
+                      className={cn(
+                        'readout shrink-0',
+                        track.role === 'featured' ? 'text-accent-tertiary' : 'text-accent',
+                      )}
+                    >
+                      {track.role === 'featured' ? 'Feat.' : 'Main'}
+                    </span>
                   </>
                 )
                 return (
                   <li key={track.id} className="relative" {...slide.row}>
                     {track.release_id ? (
-                      <Link {...trackLink(sectionOf(track), track.release_id, track.id)} className="group playhead-sweep press flex min-h-16 items-center gap-3 rounded-[1.25rem] px-3 py-2 sm:rounded-2xl">
+                      <Link
+                        {...trackLink(sectionOf(track), track.release_id, track.id)}
+                        className="group playhead-sweep press flex min-h-16 items-center gap-3 rounded-[1.25rem] px-3 py-2 sm:rounded-2xl"
+                      >
                         {body}
-                        <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent" />
+                        <ChevronRight
+                          size={16}
+                          aria-hidden="true"
+                          className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent"
+                        />
                       </Link>
                     ) : (
                       <div className="flex min-h-16 items-center gap-3 px-3 py-2">{body}</div>
@@ -311,7 +438,9 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
         </section>
       </div>
       {guard}
-      {full.open && artist.profile_image_url && <PictureViewer name={shownName} src={artist.profile_image_url} onClose={() => void full.close()} />}
+      {full.open && artist.profile_image_url && (
+        <PictureViewer name={shownName} src={artist.profile_image_url} onClose={() => void full.close()} />
+      )}
     </Page>
   )
 }
@@ -320,7 +449,16 @@ export function ArtistEditor({ artist }: { artist: ArtistProfile }) {
 function PictureViewer({ name, src, onClose }: { name: string; src: string; onClose: () => void }) {
   const [pixels, setPixels] = useState<string | null>(null)
   return (
-    <Viewer kind="Picture" name={name} icon={UserRound} onClose={onClose} readout={pixels ?? 'Picture'} actions={<ViewerButton icon={Download} label="Download" name={`Download ${name}’s picture`} href={src} download="" />}>
+    <Viewer
+      kind="Picture"
+      name={name}
+      icon={UserRound}
+      onClose={onClose}
+      readout={pixels ?? 'Picture'}
+      actions={
+        <ViewerButton icon={Download} label="Download" name={`Download ${name}’s picture`} href={src} download="" />
+      }
+    >
       <ImageStage src={src} alt={name} onMeasured={({ width, height }) => setPixels(`${width}×${height}`)} />
     </Viewer>
   )

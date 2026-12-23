@@ -6,9 +6,13 @@ import { isId } from '#/server/input'
 
 export const Route = createFileRoute('/upcoming/$releaseId/tracks/$trackId')({
   // `?meters=<versionId>` opens a version's meters.
-  validateSearch: (search: Record<string, unknown>): { meters?: string } => (isId(search.meters) ? { meters: search.meters } : {}),
-  loader: async ({ params, parentMatchPromise }) => loadTrack('upcoming', (await parentMatchPromise).loaderData!, params.trackId),
-  head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.track.title ?? 'Track'} · ${loaderData?.release.title ?? 'Release'} · Mixlog` }] }),
+  validateSearch: (search: Record<string, unknown>): { meters?: string } =>
+    isId(search.meters) ? { meters: search.meters } : {},
+  loader: async ({ params, parentMatchPromise }) =>
+    loadTrack('upcoming', (await parentMatchPromise).loaderData!, params.trackId),
+  head: ({ loaderData }) => ({
+    meta: [{ title: `${loaderData?.track.title ?? 'Track'} · ${loaderData?.release.title ?? 'Release'} · Mixlog` }],
+  }),
   component: Track,
 })
 

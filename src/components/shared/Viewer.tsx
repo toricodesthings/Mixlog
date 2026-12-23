@@ -11,7 +11,17 @@ import { Dialog, DialogCloseButton, DialogContent, DialogTitle } from '../primit
  * Photos viewer: the thing edge to edge, its controls floating glass over it, the top fading into it as it scrolls
  * under, the title (its `name`) dead centre. Wider, it's a framed panel like Settings, with a plain header.
  */
-export function Viewer({ kind, name, icon: Icon, readout, band, status, actions, onClose, children }: {
+export function Viewer({
+  kind,
+  name,
+  icon: Icon,
+  readout,
+  band,
+  status,
+  actions,
+  onClose,
+  children,
+}: {
   /** What it is ("License"): before the name on a wide screen, said to a screen reader on a phone. */
   kind: string
   name?: string
@@ -37,7 +47,10 @@ export function Viewer({ kind, name, icon: Icon, readout, band, status, actions,
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:items-center max-sm:text-center">
             <DialogTitle className="max-w-full truncate font-display text-lg font-semibold tracking-tight max-sm:text-base">
-              <span className={name ? 'max-sm:sr-only' : undefined}>{kind}{name ? ' · ' : ''}</span>
+              <span className={name ? 'max-sm:sr-only' : undefined}>
+                {kind}
+                {name ? ' · ' : ''}
+              </span>
               {name}
             </DialogTitle>
             <p className="readout max-w-full truncate text-ink-muted">{readout}</p>
@@ -50,15 +63,23 @@ export function Viewer({ kind, name, icon: Icon, readout, band, status, actions,
           {status}
           {/* A phone's sides are the same width, so the title sits dead centre between them. */}
           <span className="flex shrink-0 items-center justify-end gap-2 max-sm:w-24">
-            <span className="flex items-center gap-2 max-sm:surface-floating max-sm:gap-0 max-sm:rounded-full max-sm:p-0.5">{actions}</span>
+            <span className="flex items-center gap-2 max-sm:surface-floating max-sm:gap-0 max-sm:rounded-full max-sm:p-0.5">
+              {actions}
+            </span>
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-line-light max-sm:hidden" />
           </span>
           <span className="flex shrink-0 max-sm:order-first max-sm:w-24">
-            <DialogCloseButton aria-label={`Close the ${kind.toLowerCase()}`} className="rounded-full border border-line-light opacity-100 max-sm:surface-floating max-sm:size-[3.125rem] max-sm:text-ink" />
+            <DialogCloseButton
+              aria-label={`Close the ${kind.toLowerCase()}`}
+              className="rounded-full border border-line-light opacity-100 max-sm:surface-floating max-sm:size-[3.125rem] max-sm:text-ink"
+            />
           </span>
         </header>
         {/* `--chrome`: how far a phone's floating header reaches down, for content that starts below it. */}
-        <div className="relative min-h-0 flex-1 bg-room-void" style={{ '--chrome': band ? '7.75rem' : '4.75rem' } as CSSProperties}>
+        <div
+          className="relative min-h-0 flex-1 bg-room-void"
+          style={{ '--chrome': band ? '7.75rem' : '4.75rem' } as CSSProperties}
+        >
           {children}
         </div>
       </DialogContent>
@@ -67,7 +88,16 @@ export function Viewer({ kind, name, icon: Icon, readout, band, status, actions,
 }
 
 /** One of a viewer's actions: a word and its icon wide, the icon alone (named) narrower; a link when it has `href`. */
-export function ViewerButton({ icon: Icon, label, name = label, href, download, variant = 'secondary', className, ...props }: {
+export function ViewerButton({
+  icon: Icon,
+  label,
+  name = label,
+  href,
+  download,
+  variant = 'secondary',
+  className,
+  ...props
+}: {
   icon: LucideIcon
   label: string
   /** The full name, when the label is short for it ("Download" for "Download cover.png"). */
@@ -83,13 +113,20 @@ export function ViewerButton({ icon: Icon, label, name = label, href, download, 
       <span className="max-md:hidden">{label}</span>
     </>
   )
-  const look = cn('gap-1.5 max-md:w-11 max-md:px-0 max-sm:rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:shadow-none', className)
+  const look = cn(
+    'gap-1.5 max-md:w-11 max-md:px-0 max-sm:rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:shadow-none',
+    className,
+  )
   return href ? (
     <Button asChild variant={variant} className={look}>
-      <a href={href} download={download} aria-label={name}>{body}</a>
+      <a href={href} download={download} aria-label={name}>
+        {body}
+      </a>
     </Button>
   ) : (
-    <Button type="button" variant={variant} aria-label={name} className={look} {...props}>{body}</Button>
+    <Button type="button" variant={variant} aria-label={name} className={look} {...props}>
+      {body}
+    </Button>
   )
 }
 
@@ -97,7 +134,15 @@ export function ViewerButton({ icon: Icon, label, name = label, href, download, 
 export function ViewButton({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
   return (
     <Tip label={label}>
-      <button type="button" onClick={onClick} aria-label={label} className={cn('press surface-floating flex size-9 cursor-pointer items-center justify-center rounded-full text-ink pointer-coarse:size-11', className)}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        className={cn(
+          'press surface-floating flex size-9 cursor-pointer items-center justify-center rounded-full text-ink pointer-coarse:size-11',
+          className,
+        )}
+      >
         <Maximize2 size={15} aria-hidden="true" />
       </button>
     </Tip>
@@ -114,7 +159,8 @@ export function useFullParam() {
     close: () => navigate({ to: '.', search: ({ full: _, ...rest }: Search) => rest, resetScroll: false }),
   }
 }
-export const fullSearch = (search: Record<string, unknown>): { full?: true } => (search.full === true ? { full: true } : {})
+export const fullSearch = (search: Record<string, unknown>): { full?: true } =>
+  search.full === true ? { full: true } : {}
 
 /** Zoom stops, as a share of the thing's own size. */
 const STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]
@@ -125,12 +171,22 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
  * a picture, never past its own pixels). `unit` is the scale said as 100%. −/+ step through the stops, as do
  * ⌘/Ctrl −, + and 0 (the viewer's, not the app's) and a trackpad pinch, and zooming holds what's mid-view in place.
  */
-export function useZoom(scroller: RefObject<HTMLDivElement | null>, size: { width: number; height: number } | null, fit: 'width' | 'contain', unit = 1) {
+export function useZoom(
+  scroller: RefObject<HTMLDivElement | null>,
+  size: { width: number; height: number } | null,
+  fit: 'width' | 'contain',
+  unit = 1,
+) {
   const [room, setRoom] = useState({ width: 0, height: 0 }) // the view, less its margins
   const [zoom, setZoom] = useState<number | 'fit'>('fit')
   const anchor = useRef<{ x: number; y: number } | null>(null)
 
-  const fitted = !size || !room.width ? 0 : fit === 'width' ? room.width / size.width : Math.min(room.width / size.width, room.height / size.height, unit)
+  const fitted =
+    !size || !room.width
+      ? 0
+      : fit === 'width'
+        ? room.width / size.width
+        : Math.min(room.width / size.width, room.height / size.height, unit)
   const scale = zoom === 'fit' ? fitted : zoom * unit
   const shown = scale / unit
 
@@ -146,15 +202,24 @@ export function useZoom(scroller: RefObject<HTMLDivElement | null>, size: { widt
 
   const zoomTo = (next: number | 'fit') => {
     const el = scroller.current!
-    anchor.current = { x: (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth, y: (el.scrollTop + el.clientHeight / 2) / el.scrollHeight }
+    anchor.current = {
+      x: (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth,
+      y: (el.scrollTop + el.clientHeight / 2) / el.scrollHeight,
+    }
     setZoom(next === 'fit' ? next : Math.min(STOPS.at(-1)!, Math.max(STOPS[0], next)))
   }
-  const step = (way: 1 | -1) => zoomTo((way > 0 ? STOPS.find((s) => s > shown + 0.01) : [...STOPS].reverse().find((s) => s < shown - 0.01)) ?? shown)
+  const step = (way: 1 | -1) =>
+    zoomTo(
+      (way > 0 ? STOPS.find((s) => s > shown + 0.01) : [...STOPS].reverse().find((s) => s < shown - 0.01)) ?? shown,
+    )
 
   useLayoutEffect(() => {
     const el = scroller.current
     if (!el || !anchor.current) return
-    el.scrollTo(anchor.current.x * el.scrollWidth - el.clientWidth / 2, anchor.current.y * el.scrollHeight - el.clientHeight / 2)
+    el.scrollTo(
+      anchor.current.x * el.scrollWidth - el.clientWidth / 2,
+      anchor.current.y * el.scrollHeight - el.clientHeight / 2,
+    )
     anchor.current = null
   }, [scale, scroller])
 
@@ -180,23 +245,59 @@ export function useZoom(scroller: RefObject<HTMLDivElement | null>, size: { widt
     return () => (window.removeEventListener('keydown', key), el.removeEventListener('wheel', wheel))
   }, [scroller])
 
-  return { scale, shown, fitted: zoom === 'fit', step, zoomTo, fitLabel: fit === 'width' ? 'Fit to width' : 'Fit to screen' }
+  return {
+    scale,
+    shown,
+    fitted: zoom === 'fit',
+    step,
+    zoomTo,
+    fitLabel: fit === 'width' ? 'Fit to width' : 'Fit to screen',
+  }
 }
 
 /** The floating glass bar at the foot of a viewer: its tools, shown once there's something to use them on. */
 export function ViewerBar({ shown = true, children }: { shown?: boolean; children: ReactNode }) {
   return (
-    <div role="toolbar" aria-label="View" className={cn('surface-floating absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full p-1 transition-opacity duration-(--duration-normal)', shown ? 'opacity-100' : 'pointer-events-none opacity-0')}>
+    <div
+      role="toolbar"
+      aria-label="View"
+      className={cn(
+        'surface-floating absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full p-1 transition-opacity duration-(--duration-normal)',
+        shown ? 'opacity-100' : 'pointer-events-none opacity-0',
+      )}
+    >
       {children}
     </div>
   )
 }
 
 /** One of the bar's round buttons, its name in a tip with its shortcut. */
-export function ViewerTool({ label, keys, pressed, children, ...props }: { label: string; keys?: string; pressed?: boolean; children: ReactNode; onClick: () => void; disabled?: boolean }) {
+export function ViewerTool({
+  label,
+  keys,
+  pressed,
+  children,
+  ...props
+}: {
+  label: string
+  keys?: string
+  pressed?: boolean
+  children: ReactNode
+  onClick: () => void
+  disabled?: boolean
+}) {
   return (
     <Tip label={keys ? `${label} · ${MOD}${keys}` : label} side="top">
-      <button type="button" aria-label={label} aria-pressed={pressed} {...props} className={cn('flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white/[0.08] hover:text-ink disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent pointer-coarse:size-11', pressed && 'text-accent hover:text-accent')}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={pressed}
+        {...props}
+        className={cn(
+          'flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white/[0.08] hover:text-ink disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent pointer-coarse:size-11',
+          pressed && 'text-accent hover:text-accent',
+        )}
+      >
         {children}
       </button>
     </Tip>
@@ -209,12 +310,24 @@ export const ViewerDivider = () => <span aria-hidden="true" className="mx-1 h-5 
 export function ZoomTools({ zoom }: { zoom: ReturnType<typeof useZoom> }) {
   return (
     <>
-      <ViewerTool label="Zoom out" keys="−" onClick={() => zoom.step(-1)} disabled={zoom.shown <= STOPS[0] + 0.001}><ZoomOut size={16} /></ViewerTool>
-      <button type="button" onClick={() => zoom.zoomTo(1)} aria-label="Actual size" data-numeric className="readout min-h-9 min-w-14 cursor-pointer rounded-full px-1 text-center text-ink-soft transition-colors hover:bg-white/[0.08] hover:text-ink pointer-coarse:min-h-11">
+      <ViewerTool label="Zoom out" keys="−" onClick={() => zoom.step(-1)} disabled={zoom.shown <= STOPS[0] + 0.001}>
+        <ZoomOut size={16} />
+      </ViewerTool>
+      <button
+        type="button"
+        onClick={() => zoom.zoomTo(1)}
+        aria-label="Actual size"
+        data-numeric
+        className="readout min-h-9 min-w-14 cursor-pointer rounded-full px-1 text-center text-ink-soft transition-colors hover:bg-white/[0.08] hover:text-ink pointer-coarse:min-h-11"
+      >
         {Math.round(zoom.shown * 100)}%
       </button>
-      <ViewerTool label="Zoom in" keys="+" onClick={() => zoom.step(1)} disabled={zoom.shown >= STOPS.at(-1)! - 0.001}><ZoomIn size={16} /></ViewerTool>
-      <ViewerTool label={zoom.fitLabel} keys="0" onClick={() => zoom.zoomTo('fit')} pressed={zoom.fitted}>{zoom.fitLabel === 'Fit to width' ? <MoveHorizontal size={16} /> : <Scan size={16} />}</ViewerTool>
+      <ViewerTool label="Zoom in" keys="+" onClick={() => zoom.step(1)} disabled={zoom.shown >= STOPS.at(-1)! - 0.001}>
+        <ZoomIn size={16} />
+      </ViewerTool>
+      <ViewerTool label={zoom.fitLabel} keys="0" onClick={() => zoom.zoomTo('fit')} pressed={zoom.fitted}>
+        {zoom.fitLabel === 'Fit to width' ? <MoveHorizontal size={16} /> : <Scan size={16} />}
+      </ViewerTool>
     </>
   )
 }
@@ -223,7 +336,15 @@ export function ZoomTools({ zoom }: { zoom: ReturnType<typeof useZoom> }) {
  * A picture full size: fitted to the screen (never past its own pixels), centred on the desk, zoomable. It fades in
  * once loaded, and `onMeasured` gets its real size for the readout.
  */
-export function ImageStage({ src, alt, onMeasured }: { src: string; alt: string; onMeasured?: (size: { width: number; height: number }) => void }) {
+export function ImageStage({
+  src,
+  alt,
+  onMeasured,
+}: {
+  src: string
+  alt: string
+  onMeasured?: (size: { width: number; height: number }) => void
+}) {
   const scroller = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const zoom = useZoom(scroller, size, 'contain')
@@ -240,8 +361,15 @@ export function ImageStage({ src, alt, onMeasured }: { src: string; alt: string;
               setSize(next)
               onMeasured?.(next)
             }}
-            style={size ? { width: Math.round(size.width * zoom.scale), height: Math.round(size.height * zoom.scale) } : { width: 1, height: 1 }}
-            className={cn('block max-w-none shrink-0 rounded-md shadow-[0_18px_44px_-18px_rgb(0_0_0/0.6)] transition-opacity duration-(--duration-smooth)', size && zoom.scale ? 'opacity-100' : 'opacity-0')}
+            style={
+              size
+                ? { width: Math.round(size.width * zoom.scale), height: Math.round(size.height * zoom.scale) }
+                : { width: 1, height: 1 }
+            }
+            className={cn(
+              'block max-w-none shrink-0 rounded-md shadow-[0_18px_44px_-18px_rgb(0_0_0/0.6)] transition-opacity duration-(--duration-smooth)',
+              size && zoom.scale ? 'opacity-100' : 'opacity-0',
+            )}
           />
         </div>
       </div>

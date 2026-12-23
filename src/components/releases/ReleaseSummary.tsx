@@ -50,7 +50,11 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
   const isLive = (playable: Playable | null) => Boolean(playable && playable.versionId === player.item?.versionId)
   const ownsPlayer = rows.some((r) => isLive(r.playable))
   const day =
-    section === 'released' ? dateLabel(section, release, zone) : release.release_date ? `Out ${formatDay(release.release_date, today)}` : null
+    section === 'released'
+      ? dateLabel(section, release, zone)
+      : release.release_date
+        ? `Out ${formatDay(release.release_date, today)}`
+        : null
 
   const stations = stationsOf(section, release, tracks, versions)
   // A single's Summary and its listening room share one night: its own track's. An EP or album keeps the release's.
@@ -60,13 +64,25 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
 
   return (
     <>
-      <section ref={sceneRef} aria-labelledby="release-title" className={cn('art-scene @container relative isolate flex shrink-0 flex-col overflow-hidden', isCompact ? 'min-h-full' : release.format === 'single' ? 'h-full min-h-[42.25rem]' : 'h-full min-h-[43.5rem]')}>
+      <section
+        ref={sceneRef}
+        aria-labelledby="release-title"
+        className={cn(
+          'art-scene @container relative isolate flex shrink-0 flex-col overflow-hidden',
+          isCompact ? 'min-h-full' : release.format === 'single' ? 'h-full min-h-[42.25rem]' : 'h-full min-h-[43.5rem]',
+        )}
+      >
         {/* Upper left when the signal path sits right; under it, above the ridges, when it spans the sky */}
         <Sky sceneId={sceneId} fp={scene} zone={moonZone} frame={frame} />
 
         {/* The signal path floats in the sky on its own glass, so it reads the same over any artwork (under the part tabs, when they float here). */}
         {/* Clear of the header (and the part tabs on compact) floating over the top of the sky */}
-        <div className={cn('shrink-0', isCompact ? 'h-[calc(var(--shell-header-h)+env(safe-area-inset-top)+3.5rem)]' : 'h-(--shell-header-h)')} />
+        <div
+          className={cn(
+            'shrink-0',
+            isCompact ? 'h-[calc(var(--shell-header-h)+env(safe-area-inset-top)+3.5rem)]' : 'h-(--shell-header-h)',
+          )}
+        />
         <div className="min-h-2 flex-[0.5]" />
         <SignalPath section={section} releaseId={release.id} stations={stations} />
 
@@ -74,8 +90,20 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
         {/* The land grows with a tall screen, so the sky never outweighs it; on desktop its box gives way (the peaks
             then rise behind the signal path's glass, never cropped) before the page would scroll, so a scene that fits never scrolls, player bar or not. Below the scene at its
             smallest (42.25rem, 43.5rem with an EP's strip) it stops giving way and scrolls instead */}
-        <div className={cn('scene-horizon relative', isCompact ? 'h-[max(15.625cqw,30dvh)] shrink-0' : 'h-[max(15.625cqw,24dvh)] min-h-28 shrink')}>
-          <Land sceneId={sceneId} fp={scene} zone={moonZone} frame={frame} seat className="relative block h-full w-full" />
+        <div
+          className={cn(
+            'scene-horizon relative',
+            isCompact ? 'h-[max(15.625cqw,30dvh)] shrink-0' : 'h-[max(15.625cqw,24dvh)] min-h-28 shrink',
+          )}
+        >
+          <Land
+            sceneId={sceneId}
+            fp={scene}
+            zone={moonZone}
+            frame={frame}
+            seat
+            className="relative block h-full w-full"
+          />
         </div>
 
         {/* Now playing: the cover, the title, its facts once, Play, and (for an EP or album) a strip with a segment per
@@ -83,11 +111,24 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
             runs taller, so its cover is centred on them). A lit horizon line (its glow's x from the land's hamlet) joins the
             land to the ground with no seam. */}
         <div
-          className={cn('scene-ground relative -mt-px flex items-stretch gap-4 px-4 sm:gap-8 sm:px-10', isCompact ? 'py-8' : 'py-10')}
-          style={{ '--scene-glow-x': `${(sceneOf(sceneId, scene, moonZone, frame).land.glowX / frame) * 100}%` } as CSSProperties}
+          className={cn(
+            'scene-ground relative -mt-px flex items-stretch gap-4 px-4 sm:gap-8 sm:px-10',
+            isCompact ? 'py-8' : 'py-10',
+          )}
+          style={
+            {
+              '--scene-glow-x': `${(sceneOf(sceneId, scene, moonZone, frame).land.glowX / frame) * 100}%`,
+            } as CSSProperties
+          }
         >
           <div className="flex shrink-0 items-center">
-            <ArtworkButton releaseId={release.id} title={release.title} artworkId={release.artwork_id} onFailure={setArtFailure} size="stage" />
+            <ArtworkButton
+              releaseId={release.id}
+              title={release.title}
+              artworkId={release.artwork_id}
+              onFailure={setArtFailure}
+              size="stage"
+            />
           </div>
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:gap-4">
             <div className="min-w-0">
@@ -97,7 +138,11 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
                   {artFailure} Tap the cover to try again.
                 </p>
               ) : (
-                <MetaLine wrap facts={[...releaseFacts(release, FORMAT_LABEL[release.format]), day]} className="mt-2 text-sm text-ink-soft" />
+                <MetaLine
+                  wrap
+                  facts={[...releaseFacts(release, FORMAT_LABEL[release.format]), day]}
+                  className="mt-2 text-sm text-ink-soft"
+                />
               )}
             </div>
             <div className="flex min-w-0 items-center gap-3">
@@ -109,12 +154,24 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
                     aria-label={ownsPlayer && player.playing ? 'Pause' : `Play ${first.title}, ${first.label}`}
                     className="accent-fill press flex size-12 shrink-0 items-center justify-center rounded-full sm:size-14"
                   >
-                    {ownsPlayer && player.loading ? <Fetching className="size-[88%] text-current" /> : ownsPlayer && player.playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" className="translate-x-0.5" />}
+                    {ownsPlayer && player.loading ? (
+                      <Fetching className="size-[88%] text-current" />
+                    ) : ownsPlayer && player.playing ? (
+                      <Pause size={20} aria-hidden="true" />
+                    ) : (
+                      <Play size={20} aria-hidden="true" className="translate-x-0.5" />
+                    )}
                   </button>
                   <span className="min-w-0">
                     {/* A single's track is the release, already named above */}
-                    {release.format !== 'single' && <span className="block truncate text-sm font-medium text-ink">{ownsPlayer && player.item ? player.item.title : first.title}</span>}
-                    <span className="readout block truncate text-ink-muted @6xl:text-xs">{ownsPlayer && player.item ? player.item.label : first.label}</span>
+                    {release.format !== 'single' && (
+                      <span className="block truncate text-sm font-medium text-ink">
+                        {ownsPlayer && player.item ? player.item.title : first.title}
+                      </span>
+                    )}
+                    <span className="readout block truncate text-ink-muted @6xl:text-xs">
+                      {ownsPlayer && player.item ? player.item.label : first.label}
+                    </span>
                   </span>
                   <Meter live={ownsPlayer && player.playing} bars={5} className="ml-1 shrink-0" />
                 </>
@@ -131,14 +188,17 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
                       type="button"
                       disabled={!playable}
                       onClick={() => playable && player.play(playable)}
-                      aria-label={playable ? `Play ${track.title}, ${playable.label}` : `${track.title}: nothing to play yet`}
+                      aria-label={
+                        playable ? `Play ${track.title}, ${playable.label}` : `${track.title}: nothing to play yet`
+                      }
                       className="group flex w-full rounded-md py-2 disabled:cursor-default"
                     >
-                      <span aria-hidden="true" className="relative h-1.5 w-full overflow-hidden rounded-full bg-line-strong group-enabled:group-hover:bg-ink-muted/40">
+                      <span
+                        aria-hidden="true"
+                        className="relative h-1.5 w-full overflow-hidden rounded-full bg-line-strong group-enabled:group-hover:bg-ink-muted/40"
+                      >
                         {version && <span className="absolute inset-0 bg-accent/45" />}
-                        {isLive(playable) && (
-                          <SegmentLit />
-                        )}
+                        {isLive(playable) && <SegmentLit />}
                       </span>
                     </button>
                   </li>
@@ -152,7 +212,9 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
       {/* A single's release is its track, so it has no tracklist: Play above is all of it */}
       {release.format !== 'single' && (
         <section aria-labelledby="tracklist" className={cn('px-2 pt-6 sm:px-8', isCompact ? 'pb-6' : 'pb-12')}>
-          <h2 id="tracklist" className="readout px-2 pb-2 text-ink-muted">Tracklist</h2>
+          <h2 id="tracklist" className="readout px-2 pb-2 text-ink-muted">
+            Tracklist
+          </h2>
           {rows.length === 0 ? (
             <p className="px-2 pb-4 text-sm text-ink-muted">No tracks yet.</p>
           ) : (
@@ -161,30 +223,63 @@ export function ReleaseSummary({ release, tracks, versions }: ReleaseData) {
               {rows.map(({ track, version, playable }, i) => {
                 const live = isLive(playable)
                 return (
-                  <li key={track.id} className="group playhead-sweep flex min-h-14 items-center gap-1 rounded-2xl pr-3" {...rowSlide.row}>
+                  <li
+                    key={track.id}
+                    className="group playhead-sweep flex min-h-14 items-center gap-1 rounded-2xl pr-3"
+                    {...rowSlide.row}
+                  >
                     {/* The number until you point at it, then Play; the button says what plays. */}
                     <button
                       type="button"
                       disabled={!playable}
                       onClick={() => playable && player.play(playable)}
-                      aria-label={playable ? (live && player.playing ? `Pause ${track.title}` : `Play ${track.title}, ${playable.label}`) : `${track.title}: nothing to play yet`}
+                      aria-label={
+                        playable
+                          ? live && player.playing
+                            ? `Pause ${track.title}`
+                            : `Play ${track.title}, ${playable.label}`
+                          : `${track.title}: nothing to play yet`
+                      }
                       className="press relative flex size-11 shrink-0 items-center justify-center rounded-full text-accent disabled:cursor-default"
                     >
                       {live ? (
-                        player.loading ? <Fetching className="size-7" /> : player.playing ? <Meter live bars={3} /> : <Play size={16} aria-hidden="true" />
+                        player.loading ? (
+                          <Fetching className="size-7" />
+                        ) : player.playing ? (
+                          <Meter live bars={3} />
+                        ) : (
+                          <Play size={16} aria-hidden="true" />
+                        )
                       ) : (
                         <>
-                          <span className={cn('readout', playable && 'group-hover:opacity-0 group-focus-within:opacity-0')}>{String(i + 1).padStart(2, '0')}</span>
-                          {playable && <Play size={16} aria-hidden="true" className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />}
+                          <span
+                            className={cn('readout', playable && 'group-hover:opacity-0 group-focus-within:opacity-0')}
+                          >
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          {playable && (
+                            <Play
+                              size={16}
+                              aria-hidden="true"
+                              className="absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                            />
+                          )}
                         </>
                       )}
                     </button>
                     <Link
-                      {...(release.format === 'single' ? releaseLink(section, release.id, 'tracks') : trackLink(section, release.id, track.id))}
+                      {...(release.format === 'single'
+                        ? releaseLink(section, release.id, 'tracks')
+                        : trackLink(section, release.id, track.id))}
                       className="press flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl"
                     >
-                      <span className={cn('min-w-0 shrink truncate font-medium', live && 'text-accent')}>{track.title}</span>
-                      <span aria-hidden="true" className="min-w-6 flex-1 self-center border-b border-dotted border-line-strong" />
+                      <span className={cn('min-w-0 shrink truncate font-medium', live && 'text-accent')}>
+                        {track.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="min-w-6 flex-1 self-center border-b border-dotted border-line-strong"
+                      />
                       <span className="readout shrink-0 text-ink-muted">
                         {!version
                           ? 'Nothing yet'
@@ -219,27 +314,50 @@ function SignalPath({ section, releaseId, stations }: { section: Section; releas
   const inset = `${50 / stations.length}%`
   return (
     <nav aria-labelledby="signal-path" className="px-3 sm:px-10">
-      <div className={cn('scene-glass glass-edge mx-auto w-full rounded-3xl px-2 pt-4 pb-3 sm:px-5 sm:pt-5', stations.length > 3 ? 'max-w-[44rem] @6xl:max-w-[52rem]' : 'max-w-[28rem] @6xl:max-w-[32rem]')}>
-        <h2 id="signal-path" className="readout mb-3 px-2 text-ink-soft sm:px-1 @6xl:text-xs">Signal path</h2>
-        <ol className="relative grid gap-x-1 sm:gap-x-3" style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }} {...slide.group}>
+      <div
+        className={cn(
+          'scene-glass glass-edge mx-auto w-full rounded-3xl px-2 pt-4 pb-3 sm:px-5 sm:pt-5',
+          stations.length > 3 ? 'max-w-[44rem] @6xl:max-w-[52rem]' : 'max-w-[28rem] @6xl:max-w-[32rem]',
+        )}
+      >
+        <h2 id="signal-path" className="readout mb-3 px-2 text-ink-soft sm:px-1 @6xl:text-xs">
+          Signal path
+        </h2>
+        <ol
+          className="relative grid gap-x-1 sm:gap-x-3"
+          style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }}
+          {...slide.group}
+        >
           {slide.light}
           <span aria-hidden="true" className="absolute top-6 h-px bg-line-strong" style={{ left: inset, right: inset }}>
-            <span className="absolute inset-y-0 left-0 bg-accent shadow-[0_0_8px_var(--accent)]" style={{ width: `${(reached / (stations.length - 1)) * 100}%` }} />
+            <span
+              className="absolute inset-y-0 left-0 bg-accent shadow-[0_0_8px_var(--accent)]"
+              style={{ width: `${(reached / (stations.length - 1)) * 100}%` }}
+            />
           </span>
           {stations.map(({ part, icon: Icon, label, fact, lit }) => (
             <li key={label} className="relative min-w-0" {...slide.row}>
-              <Link {...releaseLink(section, releaseId, part)} className="group press flex flex-col items-center gap-1.5 rounded-2xl px-1 pt-1 pb-2 text-center">
+              <Link
+                {...releaseLink(section, releaseId, part)}
+                className="group press flex flex-col items-center gap-1.5 rounded-2xl px-1 pt-1 pb-2 text-center"
+              >
                 <span
                   className={cn(
                     'relative flex size-10 items-center justify-center rounded-full border bg-room-surface transition-colors',
-                    lit ? 'border-accent/60 text-accent glow-accent' : 'border-line-strong text-ink-muted group-hover:border-accent/40 group-hover:text-ink-soft',
+                    lit
+                      ? 'border-accent/60 text-accent glow-accent'
+                      : 'border-line-strong text-ink-muted group-hover:border-accent/40 group-hover:text-ink-soft',
                   )}
                 >
                   <Icon size={17} aria-hidden="true" />
                   <Led lit={lit} className="absolute -top-1 left-1/2 -translate-x-1/2" />
                 </span>
-                <span className="font-display text-xs font-semibold text-ink sm:text-sm @6xl:text-[0.9375rem]">{label}</span>
-                <span className="text-[0.71875rem] leading-tight text-balance text-ink-soft sm:text-[0.78125rem] @6xl:text-sm">{fact}</span>
+                <span className="font-display text-xs font-semibold text-ink sm:text-sm @6xl:text-[0.9375rem]">
+                  {label}
+                </span>
+                <span className="text-[0.71875rem] leading-tight text-balance text-ink-soft sm:text-[0.78125rem] @6xl:text-sm">
+                  {fact}
+                </span>
               </Link>
             </li>
           ))}
@@ -328,7 +446,11 @@ function MarqueeTitle({ title }: { title: string }) {
     if (!moving || event.pointerType !== 'mouse') return
     // Still on its way back: let it land, then start the cycle, so nothing jumps
     const back = run.current
-    if (back && back.playState === 'running' && back.effect?.getTiming().iterations === 1) void back.finished.then(() => run.current === back && loop(), () => {})
+    if (back && back.playState === 'running' && back.effect?.getTiming().iterations === 1)
+      void back.finished.then(
+        () => run.current === back && loop(),
+        () => {},
+      )
     else loop()
   }
   return (

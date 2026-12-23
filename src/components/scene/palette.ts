@@ -16,7 +16,11 @@ function oklch(r: number, g: number, b: number): [number, number, number] {
   const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B)
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
   const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360]
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    Math.hypot(a, bb),
+    ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360,
+  ]
 }
 
 const ring = (i: number) => (i + BINS) % BINS
@@ -107,13 +111,19 @@ export function paletteOf(pixels: Uint8ClampedArray): Record<string, string> {
   const peaks: number[] = []
   for (const i of smooth.map((_, i) => i).sort((a, b) => smooth[b] - smooth[a])) {
     if (peaks.length === 5 || smooth[i] < Math.max(mean * 1.5, smooth[top] * 0.25)) break
-    if (smooth[i] >= smooth[ring(i - 1)] && smooth[i] >= smooth[ring(i + 1)] && peaks.every((p) => gap(p, i) >= 40)) peaks.push(i)
+    if (smooth[i] >= smooth[ring(i - 1)] && smooth[i] >= smooth[ring(i + 1)] && peaks.every((p) => gap(p, i) >= 40))
+      peaks.push(i)
   }
   // A few clear tones (red and green, five swatches) can cancel out like a rainbow, but most of the colour sits in them
   const held = peaks.reduce((sum, p) => sum + weight[ring(p - 1)] + weight[p] + weight[ring(p + 1)], 0)
   const tonal = peaks.length >= 2 && held >= total * 0.6
   // Hues all the way round (noise, a rainbow) cancel out; two strong ones don't, they stand far above the mean.
-  const spread = mean ? Math.hypot(x.reduce((a, b) => a + b, 0), y.reduce((a, b) => a + b, 0)) / total : 0
+  const spread = mean
+    ? Math.hypot(
+        x.reduce((a, b) => a + b, 0),
+        y.reduce((a, b) => a + b, 0),
+      ) / total
+    : 0
   const noDominant = !mean || (!tonal && (smooth[top] < mean * 1.5 || (spread < 0.2 && smooth[top] < mean * 2.5)))
 
   const withSpot = (props: Record<string, string>, k: number) =>
@@ -144,7 +154,10 @@ export function paletteOf(pixels: Uint8ClampedArray): Record<string, string> {
     const far = smooth.map((_, i) => i).filter((i) => gap(i, top) >= 90)
     const minor = far.length ? far.reduce((a, b) => (share3(b) > share3(a) ? b : a)) : -1
     const props = { ...base, '--art-h2': ((h + 340) % 360).toFixed(1) }
-    return withSpot(minor >= 0 && share3(minor) >= 0.01 ? { ...props, '--art-light-h': hueAround(minor).toFixed(1) } : props, k)
+    return withSpot(
+      minor >= 0 && share3(minor) >= 0.01 ? { ...props, '--art-light-h': hueAround(minor).toFixed(1) } : props,
+      k,
+    )
   }
 
   // The other tones, nearest the accent's hue first. The big quiet areas take the near ones, so the sky and hills drift

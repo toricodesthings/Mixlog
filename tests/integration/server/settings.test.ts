@@ -9,14 +9,21 @@ import { erasePruned } from '#/server/versions'
 
 // How long what didn't ship is kept, from Settings through Move to Releases, Move back and the cleanup cron.
 async function releaseWithTwoMasters() {
-  const { id, trackIds: [t] } = await call(createRelease, { title: crypto.randomUUID(), format: 'single', tracks: [] })
+  const {
+    id,
+    trackIds: [t],
+  } = await call(createRelease, { title: crypto.randomUUID(), format: 'single', tracks: [] })
   sqlite.exec(`INSERT INTO versions (id, track_id, kind, number, r2_key, filename, content_type, size) VALUES
     ('${t}-1', '${t}', 'master', 1, 'k-${t}-1', 'a.mp3', 'audio/mpeg', 1), ('${t}-2', '${t}', 'master', 2, 'k-${t}-2', 'a.wav', 'audio/wav', 1);
     INSERT INTO current_pins (version_id, track_id, kind) VALUES ('${t}-2', '${t}', 'master')`)
   return { id, old: `${t}-1` }
 }
-const pruned = (id: string) => sqlite.prepare('SELECT pruned_at FROM versions WHERE id = ?').get(id) as { pruned_at: string | null } | undefined
-const age = (id: string, days: number) => sqlite.exec(`UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-${days} days') WHERE id = '${id}'`)
+const pruned = (id: string) =>
+  sqlite.prepare('SELECT pruned_at FROM versions WHERE id = ?').get(id) as { pruned_at: string | null } | undefined
+const age = (id: string, days: number) =>
+  sqlite.exec(
+    `UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-${days} days') WHERE id = '${id}'`,
+  )
 const DAY = 86_400_000
 
 describe('keep after release', () => {
@@ -57,7 +64,10 @@ describe('profile', () => {
     await call(saveDisplayName, '  Kai Lark ')
     const { id } = await call(createArtist, { name: 'Kai', role: null })
     await call(saveDefaultArtist, id)
-    expect(await call(getProfile)).toMatchObject({ name: 'Kai Lark', face: { id, name: 'Kai', profile_image_url: null } })
+    expect(await call(getProfile)).toMatchObject({
+      name: 'Kai Lark',
+      face: { id, name: 'Kai', profile_image_url: null },
+    })
     await call(saveDisplayName, '   ')
     expect((await call(getProfile)).name).toBeNull()
     await expect(call(saveDisplayName, 'x'.repeat(101))).rejects.toThrow('100 characters')

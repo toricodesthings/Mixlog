@@ -25,18 +25,26 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: '/brand/mixlog-mark-180.png' },
       // Access sits in front of everything, so the manifest is fetched with the session's cookie. A bare (public) page
       // isn't the installable app.
-      ...(matches.some((m) => m.staticData?.bare) ? [] : [{ rel: 'manifest', href: '/site.webmanifest', crossOrigin: 'use-credentials' as const }]),
+      ...(matches.some((m) => m.staticData?.bare)
+        ? []
+        : [{ rel: 'manifest', href: '/site.webmanifest', crossOrigin: 'use-credentials' as const }]),
     ],
     // Before first paint, so a Daylight device never flashes Blue Hour.
     scripts: [{ children: APPEARANCE_BOOT }],
   }),
   // `?settings=<tab>` opens Settings over any page; `?listen` the listening room over it, `&b=` split for A/B (with
   // that version on B), `&pick=a|b` its picker.
-  validateSearch: (search: Record<string, unknown>): { settings?: string; listen?: true; b?: string | true; pick?: 'a' | 'b' } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { settings?: string; listen?: true; b?: string | true; pick?: 'a' | 'b' } => ({
     ...(typeof search.settings === 'string' ? { settings: search.settings } : {}),
     ...(search.listen === true ? { listen: true as const } : {}),
-    ...(search.listen === true && (search.b === true || (typeof search.b === 'string' && search.b)) ? { b: search.b as string | true } : {}),
-    ...(search.listen === true && search.b !== undefined && (search.pick === 'a' || search.pick === 'b') ? { pick: search.pick } : {}),
+    ...(search.listen === true && (search.b === true || (typeof search.b === 'string' && search.b))
+      ? { b: search.b as string | true }
+      : {}),
+    ...(search.listen === true && search.b !== undefined && (search.pick === 'a' || search.pick === 'b')
+      ? { pick: search.pick }
+      : {}),
   }),
   shellComponent: RootDocument,
   component: Shell,

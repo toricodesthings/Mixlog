@@ -19,7 +19,8 @@ export function useUploadParam() {
   const navigate = useNavigate()
   return {
     open: useSearch({ strict: false }).upload === true,
-    show: () => navigate({ to: '.', search: (prev: Search) => ({ ...prev, upload: true as const }), resetScroll: false }),
+    show: () =>
+      navigate({ to: '.', search: (prev: Search) => ({ ...prev, upload: true as const }), resetScroll: false }),
     close: () => navigate({ to: '.', search: ({ upload: _, ...rest }: Search) => rest, resetScroll: false }),
   }
 }
@@ -70,71 +71,111 @@ export function UploadDialog({ t }: { t: TrackState }) {
     <Composer
       onClose={() => void close()}
       title={`Upload to ${t.track.title}`}
-      eyebrow={<><Led lit={Boolean(drop.over)} /> Input armed · {label}</>}
+      eyebrow={
+        <>
+          <Led lit={Boolean(drop.over)} /> Input armed · {label}
+        </>
+      }
       className="gap-5 sm:max-w-2xl [&>*]:min-w-0"
     >
-        {isCompact ? (
-          <LaneMenu title="Upload as" value={target} options={TARGETS.map((o) => o.target)} onChange={choose} align="start">
-            <Button variant="secondary" className="w-full justify-start gap-2.5">
-              <Icon size={16} aria-hidden="true" className="text-accent" />
-              <span className="flex-1 text-left">{label}</span>
-              <ChevronDown size={16} aria-hidden="true" className="text-ink-muted" />
-            </Button>
-          </LaneMenu>
-        ) : (
-          <fieldset>
-            <legend className="readout mb-2 text-ink-muted">Upload as</legend>
-            <div className="grid grid-cols-5 gap-2">
-              {TARGETS.map(({ target: option, hint }) => {
-                const OptionIcon = TARGET_ICON[option]
-                return (
-                  <label
-                    key={option}
-                    className={cn(
-                      'surface-item group relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-line/40 px-2 py-4 text-center transition-[border-color,background-color,box-shadow] duration-200 hover:border-line',
-                      'has-checked:border-accent/60 has-checked:bg-accent/[0.07] has-checked:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_14%,transparent)]',
-                      'has-focus-visible:ring-2 has-focus-visible:ring-accent/50',
-                    )}
-                  >
-                    <input type="radio" name="upload-as" value={option} checked={target === option} onChange={() => choose(option)} className="sr-only" />
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-white/[0.05] text-ink-muted transition-colors duration-200 group-has-checked:bg-accent group-has-checked:text-room-void">
-                      <OptionIcon size={18} aria-hidden="true" />
-                    </span>
-                    <span className="font-display text-[0.9375rem] font-semibold text-ink-soft group-has-checked:text-ink">{TARGET_LABEL(option)}</span>
-                    <span className="text-xs text-ink-muted">{hint}</span>
-                    <Check size={14} strokeWidth={3} aria-hidden="true" className="absolute top-2.5 right-2.5 hidden size-[18px] rounded-full bg-accent p-0.5 text-room-void group-has-checked:block" />
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <button
-          type="button"
-          {...drop.props}
-          data-meter-host
-          data-over={drop.over ? '' : undefined}
-          onClick={() => input.current?.click()}
-          className={cn('drop-slot press flex min-h-44 flex-col items-center justify-center gap-3 rounded-3xl px-6 py-8 text-center', drop.over && 'meter-live')}
+      {isCompact ? (
+        <LaneMenu
+          title="Upload as"
+          value={target}
+          options={TARGETS.map((o) => o.target)}
+          onChange={choose}
+          align="start"
         >
-          <Meter className="h-6" />
-          <span className="font-display text-lg font-semibold text-ink">{drop.over ? 'Let go to add them' : isTouch ? `Choose ${target === 'final' ? 'the final' : 'files'}` : `Drop ${target === 'final' ? 'the final' : 'files'} here`}</span>
-          <span className="text-sm text-ink-soft">{target === 'final' ? 'A WAV, AIFF or FLAC' : 'MP3s, WAVs, any audio'}{isTouch ? '' : ', or click to choose'}</span>
-        </button>
-        {note && <p role="status" className="-mt-2 text-[0.8125rem] text-ink-soft">{note}</p>}
-        <input
-          ref={input}
-          type="file"
-          hidden
-          multiple
-          accept={target === 'final' ? FINAL_ACCEPT : AUDIO_ACCEPT}
-          onChange={(e) => {
-            const files = [...(e.target.files ?? [])]
-            e.target.value = ''
-            if (files.length) take(files)
-          }}
-        />
+          <Button variant="secondary" className="w-full justify-start gap-2.5">
+            <Icon size={16} aria-hidden="true" className="text-accent" />
+            <span className="flex-1 text-left">{label}</span>
+            <ChevronDown size={16} aria-hidden="true" className="text-ink-muted" />
+          </Button>
+        </LaneMenu>
+      ) : (
+        <fieldset>
+          <legend className="readout mb-2 text-ink-muted">Upload as</legend>
+          <div className="grid grid-cols-5 gap-2">
+            {TARGETS.map(({ target: option, hint }) => {
+              const OptionIcon = TARGET_ICON[option]
+              return (
+                <label
+                  key={option}
+                  className={cn(
+                    'surface-item group relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-line/40 px-2 py-4 text-center transition-[border-color,background-color,box-shadow] duration-200 hover:border-line',
+                    'has-checked:border-accent/60 has-checked:bg-accent/[0.07] has-checked:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_14%,transparent)]',
+                    'has-focus-visible:ring-2 has-focus-visible:ring-accent/50',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="upload-as"
+                    value={option}
+                    checked={target === option}
+                    onChange={() => choose(option)}
+                    className="sr-only"
+                  />
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-white/[0.05] text-ink-muted transition-colors duration-200 group-has-checked:bg-accent group-has-checked:text-room-void">
+                    <OptionIcon size={18} aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-[0.9375rem] font-semibold text-ink-soft group-has-checked:text-ink">
+                    {TARGET_LABEL(option)}
+                  </span>
+                  <span className="text-xs text-ink-muted">{hint}</span>
+                  <Check
+                    size={14}
+                    strokeWidth={3}
+                    aria-hidden="true"
+                    className="absolute top-2.5 right-2.5 hidden size-[18px] rounded-full bg-accent p-0.5 text-room-void group-has-checked:block"
+                  />
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      <button
+        type="button"
+        {...drop.props}
+        data-meter-host
+        data-over={drop.over ? '' : undefined}
+        onClick={() => input.current?.click()}
+        className={cn(
+          'drop-slot press flex min-h-44 flex-col items-center justify-center gap-3 rounded-3xl px-6 py-8 text-center',
+          drop.over && 'meter-live',
+        )}
+      >
+        <Meter className="h-6" />
+        <span className="font-display text-lg font-semibold text-ink">
+          {drop.over
+            ? 'Let go to add them'
+            : isTouch
+              ? `Choose ${target === 'final' ? 'the final' : 'files'}`
+              : `Drop ${target === 'final' ? 'the final' : 'files'} here`}
+        </span>
+        <span className="text-sm text-ink-soft">
+          {target === 'final' ? 'A WAV, AIFF or FLAC' : 'MP3s, WAVs, any audio'}
+          {isTouch ? '' : ', or click to choose'}
+        </span>
+      </button>
+      {note && (
+        <p role="status" className="-mt-2 text-[0.8125rem] text-ink-soft">
+          {note}
+        </p>
+      )}
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple
+        accept={target === 'final' ? FINAL_ACCEPT : AUDIO_ACCEPT}
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])]
+          e.target.value = ''
+          if (files.length) take(files)
+        }}
+      />
     </Composer>
   )
 }

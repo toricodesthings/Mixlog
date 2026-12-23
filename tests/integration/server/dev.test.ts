@@ -18,7 +18,15 @@ it('seeds every lane: tests, a master waiting to be picked, alternates, and Rele
         return tracks.map((t) => {
           const l = lanesOf(t.id, versions)
           const name = (v: { number: number; filename: string }) => `v${v.number} ${v.filename.split('.').pop()}`
-          return [t.title, { final: l.final && name(l.final), master: l.master.map(name), mix: l.mix.map(name), alternates: l.alternates.map((a) => a.kind) }]
+          return [
+            t.title,
+            {
+              final: l.final && name(l.final),
+              master: l.master.map(name),
+              mix: l.mix.map(name),
+              alternates: l.alternates.map((a) => a.kind),
+            },
+          ]
         })
       }),
     ).then((all) => all.flat()),
@@ -44,5 +52,7 @@ it('seeds every lane: tests, a master waiting to be picked, alternates, and Rele
   expect([...inflateSync(idat).subarray(0, 4)]).toEqual([0, 64, 150, 170])
   const harbour = await call(getRelease, releases.find((r) => r.title === 'Harbour Lights')!.id)
   expect([harbour.pruned, harbour.versions.every((v) => v.released_at)]).toEqual([2, true])
-  expect([...objects.values()].filter((o) => o.httpMetadata?.contentType === 'audio/mpeg')[0].bytes.slice(0, 3)).toEqual(new Uint8Array([0x49, 0x44, 0x33]))
+  expect(
+    [...objects.values()].filter((o) => o.httpMetadata?.contentType === 'audio/mpeg')[0].bytes.slice(0, 3),
+  ).toEqual(new Uint8Array([0x49, 0x44, 0x33]))
 })

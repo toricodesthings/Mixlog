@@ -43,7 +43,12 @@ export function SettingsDialog() {
           {/* Left Sidebar */}
           <div className="hidden w-[280px] shrink-0 flex-col gap-6 overflow-y-auto border-r border-line/70 bg-room-surface-muted/70 px-4 py-10 md:flex">
             <div className="px-2">
-              <SearchField placeholder="Search settings" aria-label="Search settings" value={searchQuery} onValueChange={setSearchQuery} />
+              <SearchField
+                placeholder="Search settings"
+                aria-label="Search settings"
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+              />
             </div>
 
             <nav className="relative flex flex-col gap-1 pr-2" {...slide.group}>
@@ -55,7 +60,10 @@ export function SettingsDialog() {
                 if ('isHeader' in item) {
                   if (needle) return null
                   return (
-                    <div key={`header-${i}`} className="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
+                    <div
+                      key={`header-${i}`}
+                      className="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft"
+                    >
                       {item.label}
                     </div>
                   )
@@ -77,7 +85,10 @@ export function SettingsDialog() {
                         : 'text-ink-soft hover:text-ink',
                     )}
                   >
-                    <Icon aria-hidden="true" className={cn('h-4 w-4', isActive ? 'h-5 w-5 text-accent' : 'text-ink-muted')} />
+                    <Icon
+                      aria-hidden="true"
+                      className={cn('h-4 w-4', isActive ? 'h-5 w-5 text-accent' : 'text-ink-muted')}
+                    />
                     {item.label}
                   </button>
                 )
@@ -87,7 +98,12 @@ export function SettingsDialog() {
 
           {/* Main Content Area */}
           <div className="settings-content-bg relative flex min-w-0 flex-1 flex-col items-stretch overflow-y-auto">
-            <button type="button" className="group absolute right-6 top-6 z-10 flex cursor-pointer flex-col items-center gap-2" onClick={() => void close()} aria-label="Close settings">
+            <button
+              type="button"
+              className="group absolute right-6 top-6 z-10 flex cursor-pointer flex-col items-center gap-2"
+              onClick={() => void close()}
+              aria-label="Close settings"
+            >
               <div className="btn-icon rounded-full border border-line-light text-ink-soft group-hover:bg-white/[0.06] group-hover:text-ink">
                 <X className="h-5 w-5" aria-hidden="true" />
               </div>

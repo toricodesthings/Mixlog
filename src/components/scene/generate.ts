@@ -72,21 +72,31 @@ function simplify(points: readonly Pt[], tol = 0.15): readonly Pt[] {
 }
 function polyline(points: readonly Pt[]) {
   // A bad number would otherwise vanish in `simplify` (a NaN distance is never "far") and draw a slab
-  if (import.meta.env?.DEV && points.some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y))) throw new Error('scene: a non-finite point')
-  return simplify(points).map(([x, y], i) => `${i ? 'L' : 'M'}${pt(x, y)}`).join('')
+  if (import.meta.env?.DEV && points.some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y)))
+    throw new Error('scene: a non-finite point')
+  return simplify(points)
+    .map(([x, y], i) => `${i ? 'L' : 'M'}${pt(x, y)}`)
+    .join('')
 }
 const polygon = (points: readonly Pt[]) => `${polyline(points)}Z`
 
 /** A ridge through `keys` (x rising): a centripetal Catmull–Rom curve, sampled every `step` units. */
 function curve(keys: readonly Pt[], step = 10): Pt[] {
   const [first, second, last, before] = [keys[0], keys[1], keys[keys.length - 1], keys[keys.length - 2]]
-  const pad: Pt[] = [[2 * first[0] - second[0], 2 * first[1] - second[1]], ...keys, [2 * last[0] - before[0], 2 * last[1] - before[1]]]
+  const pad: Pt[] = [
+    [2 * first[0] - second[0], 2 * first[1] - second[1]],
+    ...keys,
+    [2 * last[0] - before[0], 2 * last[1] - before[1]],
+  ]
   const out: Pt[] = [first]
   for (let i = 1; i < pad.length - 2; i++) {
     const [p0, p1, p2, p3] = [pad[i - 1], pad[i], pad[i + 1], pad[i + 2]]
     const knot = (a: Pt, b: Pt) => Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1e-6
     const [t1, t2, t3] = [knot(p0, p1), knot(p0, p1) + knot(p1, p2), knot(p0, p1) + knot(p1, p2) + knot(p2, p3)]
-    const mix = (a: Pt, b: Pt, ta: number, tb: number, t: number): Pt => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)]
+    const mix = (a: Pt, b: Pt, ta: number, tb: number, t: number): Pt => [
+      ((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta),
+      ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta),
+    ]
     const steps = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step))
     for (let k = 1; k <= steps; k++) {
       const t = t1 + ((t2 - t1) * k) / steps
@@ -98,10 +108,20 @@ function curve(keys: readonly Pt[], step = 10): Pt[] {
 }
 
 /** Natural, rounded unevenness on a ridge: seeded value noise with a quintic fade, its finest octave capped. */
-function roughen(line: readonly Pt[], octaves: readonly (readonly [number, number])[], seed: number, cap: number): Pt[] {
+function roughen(
+  line: readonly Pt[],
+  octaves: readonly (readonly [number, number])[],
+  seed: number,
+  cap: number,
+): Pt[] {
   const rand = rng(seed)
-  const capped = octaves.map(([wavelength, amplitude], i) => [wavelength, i === octaves.length - 1 ? Math.min(amplitude, cap) : amplitude] as const)
-  const lattices = capped.map(([wavelength]) => Array.from({ length: Math.ceil((W + 200) / wavelength) + 2 }, () => rand() * 2 - 1))
+  const capped = octaves.map(
+    ([wavelength, amplitude], i) =>
+      [wavelength, i === octaves.length - 1 ? Math.min(amplitude, cap) : amplitude] as const,
+  )
+  const lattices = capped.map(([wavelength]) =>
+    Array.from({ length: Math.ceil((W + 200) / wavelength) + 2 }, () => rand() * 2 - 1),
+  )
   const quintic = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
   const noise = (x: number) =>
     capped.reduce((sum, [wavelength, amplitude], o) => {
@@ -158,7 +178,13 @@ function rising(keys: readonly Pt[], gap = 20) {
 }
 
 /** A hill line: through its keys (summits rounded, valleys flattened, flanks eased), then roughened. */
-const ridge = (keys: readonly Pt[], octaves: readonly (readonly [number, number])[], seed: number, cap = 6, step = 10) => roughen(curve(ease(shoulder(rising(keys, 0))), step), octaves, seed, cap)
+const ridge = (
+  keys: readonly Pt[],
+  octaves: readonly (readonly [number, number])[],
+  seed: number,
+  cap = 6,
+  step = 10,
+) => roughen(curve(ease(shoulder(rising(keys, 0))), step), octaves, seed, cap)
 
 /** y on a ridge at x. */
 function yAt(line: readonly Pt[], x: number) {
@@ -172,7 +198,8 @@ function yAt(line: readonly Pt[], x: number) {
 const fill = (line: readonly Pt[]) => `${polyline(line)}L${W + 40},${FLOOR}L-40,${FLOOR}Z`
 
 /** A disc, drawn clockwise like every other shape here, so overlaps union instead of cutting holes. */
-const disc = (cx: number, cy: number, r: number) => `M${pt(cx - r, cy)}a${n1(r)},${n1(r)} 0 1,1 ${n1(2 * r)},0a${n1(r)},${n1(r)} 0 1,1 ${n1(-2 * r)},0Z`
+const disc = (cx: number, cy: number, r: number) =>
+  `M${pt(cx - r, cy)}a${n1(r)},${n1(r)} 0 1,1 ${n1(2 * r)},0a${n1(r)},${n1(r)} 0 1,1 ${n1(-2 * r)},0Z`
 
 /** A soft spruce: two gentle bulges and a rounded tip. */
 const spruce = (x: number, b: number, h: number, w: number) =>
@@ -191,7 +218,10 @@ function grove(line: readonly Pt[], cx: number, count: number, spread: number, h
   const rand = rng(seed)
   const [x0, x1] = [cx - spread * 0.6, cx + spread * 0.6]
   const under = line.filter(([x]) => x > x0 && x < x1).reverse()
-  let d = `M${pt(x0, yAt(line, x0) + 6)}Q${pt(cx, yAt(line, cx) - hMax * 0.6)} ${pt(x1, yAt(line, x1) + 6)}` + under.map(([x, y]) => `L${pt(x, y + 6)}`).join('') + 'Z'
+  let d =
+    `M${pt(x0, yAt(line, x0) + 6)}Q${pt(cx, yAt(line, cx) - hMax * 0.6)} ${pt(x1, yAt(line, x1) + 6)}` +
+    under.map(([x, y]) => `L${pt(x, y + 6)}`).join('') +
+    'Z'
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5) / count - 0.5 + (rand() - 0.5) * 0.18
     const x = cx + u * spread
@@ -223,7 +253,10 @@ function litEdges(points: readonly Pt[], side: -1 | 1, dy = 0) {
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]]
     if (side === -1 ? b[1] < a[1] - 0.4 : b[1] > a[1] + 0.4) {
-      const [a2, b2]: Pt[] = [[a[0], a[1] + dy], [b[0], b[1] + dy]]
+      const [a2, b2]: Pt[] = [
+        [a[0], a[1] + dy],
+        [b[0], b[1] + dy],
+      ]
       if (open) runs[runs.length - 1].push(b2)
       else runs.push([a2, b2])
       open = true
@@ -235,8 +268,15 @@ function litEdges(points: readonly Pt[], side: -1 | 1, dy = 0) {
 /** A wisp of mist lying along a valley, x0→x1: a soft, uneven top over a flatter base, thickest in the middle. */
 function ribbon(x0: number, x1: number, y: number, thick: number, rand: () => number) {
   const n = Math.max(4, Math.round((x1 - x0) / 90))
-  const top = Array.from({ length: n + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / n, y - thick * Math.sin((Math.PI * i) / n) * (0.55 + rand() * 0.5)] as Pt)
-  const base = Array.from({ length: n + 1 }, (_, i) => [x1 - ((x1 - x0) * i) / n, y + thick * 0.3 * Math.sin((Math.PI * (n - i)) / n) * (0.6 + rand() * 0.6)] as Pt)
+  const top = Array.from(
+    { length: n + 1 },
+    (_, i) => [x0 + ((x1 - x0) * i) / n, y - thick * Math.sin((Math.PI * i) / n) * (0.55 + rand() * 0.5)] as Pt,
+  )
+  const base = Array.from(
+    { length: n + 1 },
+    (_, i) =>
+      [x1 - ((x1 - x0) * i) / n, y + thick * 0.3 * Math.sin((Math.PI * (n - i)) / n) * (0.6 + rand() * 0.6)] as Pt,
+  )
   return polygon([...curve(top, 24), ...curve(base, 24)])
 }
 
@@ -294,30 +334,66 @@ function cosyTree(tx: number, lean: -1 | 1, moon: -1 | 1, rand: () => number) {
   const lobes = Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 + (rand() - 0.5) * 0.35
     const under = Math.sin(a) > 0.35
-    return { a, x: cx + Math.cos(a) * R * 0.95, y: cy + Math.sin(a) * R * (under ? 0.5 : 0.62), r: R * (0.34 + rand() * 0.12) * (under ? 0.85 : 1), under }
+    return {
+      a,
+      x: cx + Math.cos(a) * R * 0.95,
+      y: cy + Math.sin(a) * R * (under ? 0.5 : 0.62),
+      r: R * (0.34 + rand() * 0.12) * (under ? 0.85 : 1),
+      under,
+    }
   })
-  const middle = [[-0.3, -0.05], [0.3, 0], [0, -0.25], [0, 0.15]].map(([u, v]) => ({ x: cx + u * R, y: cy + v * R, r: R * 0.55 }))
+  const middle = [
+    [-0.3, -0.05],
+    [0.3, 0],
+    [0, -0.25],
+    [0, 0.15],
+  ].map(([u, v]) => ({ x: cx + u * R, y: cy + v * R, r: R * 0.55 }))
   // The bough and its clump
   const [bx, by] = [tx + lean * R * 1.55, cy + R * 0.55]
   const bough = limb(tx + lean * 4, 214, bx, by, 4.5, 1.6, -lean * 6)
-  const clump = Array.from({ length: 5 }, () => ({ x: bx + lean * (rand() - 0.3) * 22, y: by - 4 - rand() * 10, r: R * (0.2 + rand() * 0.1) }))
+  const clump = Array.from({ length: 5 }, () => ({
+    x: bx + lean * (rand() - 0.3) * 22,
+    y: by - 4 - rand() * 10,
+    r: R * (0.2 + rand() * 0.1),
+  }))
   const all = [...middle, ...lobes, ...clump]
   const tree = trunk + all.map(({ x, y, r }) => disc(x, y, r)).join('')
-  const treeRim = [...lobes.filter((l) => !l.under), ...clump].map(({ x, y, r }) => disc(x + moon * 2.5, y - 2, r)).join('')
+  const treeRim = [...lobes.filter((l) => !l.under), ...clump]
+    .map(({ x, y, r }) => disc(x + moon * 2.5, y - 2, r))
+    .join('')
   // Inside: the upper lobes pulled in toward the middle and up, a tone lighter, leaving a dark rim and underside
-  const inner = lobes.filter((l) => !l.under).map((l) => ({ x: l.x + (cx - l.x) * 0.24 + moon * l.r * 0.12, y: l.y + (cy - l.y) * 0.24 - l.r * 0.16, r: l.r * 0.72, l }))
-  const treeLeaves = [...inner, ...clump.slice(0, 3).map((c) => ({ x: c.x, y: c.y - c.r * 0.2, r: c.r * 0.6 }))].map(({ x, y, r }) => disc(x, y, r)).join('')
-  const treeLit = inner.filter(({ l }) => Math.sin(l.a) < -0.2 && Math.cos(l.a) * moon > -0.3).map(({ x, y, r }) => disc(x + moon * r * 0.25, y - r * 0.3, r * 0.42)).join('')
+  const inner = lobes
+    .filter((l) => !l.under)
+    .map((l) => ({
+      x: l.x + (cx - l.x) * 0.24 + moon * l.r * 0.12,
+      y: l.y + (cy - l.y) * 0.24 - l.r * 0.16,
+      r: l.r * 0.72,
+      l,
+    }))
+  const treeLeaves = [...inner, ...clump.slice(0, 3).map((c) => ({ x: c.x, y: c.y - c.r * 0.2, r: c.r * 0.6 }))]
+    .map(({ x, y, r }) => disc(x, y, r))
+    .join('')
+  const treeLit = inner
+    .filter(({ l }) => Math.sin(l.a) < -0.2 && Math.cos(l.a) * moon > -0.3)
+    .map(({ x, y, r }) => disc(x + moon * r * 0.25, y - r * 0.3, r * 0.42))
+    .join('')
   // Limbs reaching up from the fork into the leaves, dark against the lighter canopy
   const [fx, fy] = [cx, base + 4]
-  let treeLimbs = bough + [-0.55, 0.05, 0.5].map((u, i) => limb(fx, fy, cx + u * R, cy - (i === 1 ? 0.3 : 0.02) * R, 3.4, 0.8, (u || 0.2) * 5)).join('')
+  let treeLimbs =
+    bough +
+    [-0.55, 0.05, 0.5]
+      .map((u, i) => limb(fx, fy, cx + u * R, cy - (i === 1 ? 0.3 : 0.02) * R, 3.4, 0.8, (u || 0.2) * 5))
+      .join('')
   // A rope swing from the bough, on some nights: two ropes and a plank, wound as the limbs are
   if (rand() < 0.55) {
     const sx = tx + lean * R * 0.62
     const ropeTop = 214 + (by - 214) * ((sx - tx) / (bx - tx)) + 1
     const seat = 240 + rand() * 8
     const rect = (x0: number, y0: number, x1: number, y1: number) => `M${pt(x0, y0)}V${n1(y1)}H${n1(x1)}V${n1(y0)}Z`
-    treeLimbs += rect(sx - 7.5, ropeTop, sx - 6.7, seat) + rect(sx + 6.7, ropeTop, sx + 7.5, seat) + rect(sx - 10, seat, sx + 10, seat + 2.6)
+    treeLimbs +=
+      rect(sx - 7.5, ropeTop, sx - 6.7, seat) +
+      rect(sx + 6.7, ropeTop, sx + 7.5, seat) +
+      rect(sx - 10, seat, sx + 10, seat + 2.6)
   }
   return { tree, treeRim, treeLeaves, treeLimbs, treeLit }
 }
@@ -348,7 +424,13 @@ export function constellationOf(rand: () => number, moonLeft: number, moonTop: n
   })
   const edges: [number, number][] = stars.map((_, i) => [i, (i + 1) % n])
   if (rand() < 0.5) {
-    const far = stars.reduce((b, s, i) => (Math.hypot((s[0] - cx) / rx, (s[1] - cy) / ry) > Math.hypot((stars[b][0] - cx) / rx, (stars[b][1] - cy) / ry) ? i : b), 0)
+    const far = stars.reduce(
+      (b, s, i) =>
+        Math.hypot((s[0] - cx) / rx, (s[1] - cy) / ry) > Math.hypot((stars[b][0] - cx) / rx, (stars[b][1] - cy) / ry)
+          ? i
+          : b,
+      0,
+    )
     let [x, y] = stars[far]
     let a = Math.atan2((y - cy) / ry, (x - cx) / rx)
     for (let t = 0, from = far, len = 1 + Math.round(rand()); t < len; t++) {
@@ -364,14 +446,32 @@ export function constellationOf(rand: () => number, moonLeft: number, moonTop: n
 }
 
 /** A cloud in the sky, in % of the scene (left, top, width), its shape in its own `w × h` box. */
-export type Cloud = { left: number; top: number; width: number; w: number; h: number; d: string; drift: number; near: boolean }
+export type Cloud = {
+  left: number
+  top: number
+  width: number
+  w: number
+  h: number
+  d: string
+  drift: number
+  near: boolean
+}
 export type Cirrus = { left: number; top: number; width: number; height: number; angle: number; opacity: number }
 export type Lantern = { x: number; delay: number; duration: number }
 export type Firefly = { x: number; y: number; delay: number }
 export type Star = readonly [left: number, top: number, size: number, warm: boolean, sparkle: boolean, twinkle: boolean]
 export type Moon = { x: number; y: number; side: -1 | 1; phase: 'full' | 'gibbous' | 'crescent'; ring: boolean }
 export type Fall = { x: number; top: number; bottom: number; width: number }
-export type Meteor = { left: number; top: number; angle: number; length: number; depth: Depth; every: number; delay: number; duration: number }
+export type Meteor = {
+  left: number
+  top: number
+  angle: number
+  length: number
+  depth: Depth
+  every: number
+  delay: number
+  duration: number
+}
 
 export type SceneModel = {
   frame: number
@@ -457,7 +557,8 @@ export const ZONES = {
 }
 
 /** The frame a shell mode draws at: the envelope always spans it, so a phone sees the whole song, recomposed. */
-export const frameOf = (mode: 'wide' | 'laptop' | 'tablet' | 'phone'): Frame => (mode === 'wide' ? 1920 : mode === 'phone' ? 840 : 1280)
+export const frameOf = (mode: 'wide' | 'laptop' | 'tablet' | 'phone'): Frame =>
+  mode === 'wide' ? 1920 : mode === 'phone' ? 840 : 1280
 
 /** What the song reads as: anything not a valid fingerprint (an old row, a hand edit) draws the default night. */
 function read(fp: unknown): Fingerprint {
@@ -536,9 +637,11 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
     const [amp, f, phi] = [big() * 60, 0.5 + big() * 1.5, big() * Math.PI * 2]
     const xOf = (i: number) => {
       const x = (i / (b.length - 1)) * W
-      return x + Math.min(amp, W / (2 * Math.PI * f) * 0.9) * Math.sin((2 * Math.PI * f * x) / W + phi) + shift
+      return x + Math.min(amp, (W / (2 * Math.PI * f)) * 0.9) * Math.sin((2 * Math.PI * f * x) / W + phi) + shift
     }
-    const maxima = b.map((_, i) => i).filter((i) => (i === 0 || b[i] >= b[i - 1]) && (i === b.length - 1 || b[i] >= b[i + 1]))
+    const maxima = b
+      .map((_, i) => i)
+      .filter((i) => (i === 0 || b[i] >= b[i - 1]) && (i === b.length - 1 || b[i] >= b[i + 1]))
     const kept: number[] = []
     for (const i of [...maxima].sort((p, q) => b[q] - b[p])) {
       if (kept.length >= count) break
@@ -548,7 +651,7 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
     }
     // A flat song still gets its massifs: evenly spread, at its own level there
     for (let n = 0; kept.length < Math.min(3, count) && n < 12; n++) {
-      const i = Math.round(((n % 6) + 0.5 + big() * 0.4) / 6 * (b.length - 1))
+      const i = Math.round((((n % 6) + 0.5 + big() * 0.4) / 6) * (b.length - 1))
       if (kept.every((j) => Math.abs(xOf(j) - xOf(i)) >= spacing)) kept.push(i)
     }
     kept.sort((p, q) => p - q)
@@ -574,8 +677,21 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
     return ease(rising(keys)).map(([x, y]) => [x, softFloor(y, TOP + 16)] as Pt)
   }
   const shiftBack = (big() < 0.5 ? -1 : 1) * (0.04 + big() * 0.04) * W
-  const BACK = roughen(curve(range(4, peakCount + 1, 30, archetype === 'highlands' ? 1.2 : 1.05, shiftBack)), [[120, 2 * rough]], seed ^ 0x52, 2 * rough).map(([x, y]) => [x, softFloor(y, TOP + 12, 8)] as Pt)
-  const DISTANT = roughen(curve(range(1.5, peakCount, 20, 1, 0)), [[110, 2.5 * rough], [36, 0.6 * rough]], seed ^ 0x51, 0.6 * rough).map(([x, y]) => [x, softFloor(y, TOP + 12, 8)] as Pt)
+  const BACK = roughen(
+    curve(range(4, peakCount + 1, 30, archetype === 'highlands' ? 1.2 : 1.05, shiftBack)),
+    [[120, 2 * rough]],
+    seed ^ 0x52,
+    2 * rough,
+  ).map(([x, y]) => [x, softFloor(y, TOP + 12, 8)] as Pt)
+  const DISTANT = roughen(
+    curve(range(1.5, peakCount, 20, 1, 0)),
+    [
+      [110, 2.5 * rough],
+      [36, 0.6 * rough],
+    ],
+    seed ^ 0x51,
+    0.6 * rough,
+  ).map(([x, y]) => [x, softFloor(y, TOP + 12, 8)] as Pt)
 
   // Snow: only a range whose tallest summit passes y −40 earns it (highlands always), above a ragged seeded line
   const snowOn = (line: readonly Pt[], force: boolean) => {
@@ -591,7 +707,10 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
         open = true
       } else open = false
     }
-    return runs.filter((r) => r.length > 2).map((r) => polygon([...r, ...[...r].reverse().map(([x]) => [x, lineAt(x)] as Pt)])).join('')
+    return runs
+      .filter((r) => r.length > 2)
+      .map((r) => polygon([...r, ...[...r].reverse().map(([x]) => [x, lineAt(x)] as Pt)]))
+      .join('')
   }
   const snow = snowOn(BACK, archetype === 'highlands')
 
@@ -603,7 +722,10 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   let drop = 0
   for (let i = 1; i < diff.length; i++) if (diff[i] < diff[drop]) drop = i
   const dropX = (drop / (diff.length - 1)) * W
-  const fallX = Math.abs(dropX - beaconX) > 160 && dropX > 120 && dropX < W - 120 ? dropX : W / 2 - beaconSide * (130 + rand() * 110) * k
+  const fallX =
+    Math.abs(dropX - beaconX) > 160 && dropX > 120 && dropX < W - 120
+      ? dropX
+      : W / 2 - beaconSide * (130 + rand() * 110) * k
   const hasFall = diff[drop] < -0.02 || big() < 0.6
   const farKeyCount = Math.max(5, Math.round((7 + length * 4) * (W / 1920)) + 2)
   const dScale = 1 / (Math.max(...diff.map(Math.abs)) || 1)
@@ -614,10 +736,19 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   }).filter(([x]) => !hasFall || Math.abs(x - fallX) > 140)
   if (hasFall) farKeys.push([fallX - 110, 110], [fallX, 100 + rand() * 6], [fallX + 110, 112])
   farKeys.sort((a, b) => a[0] - b[0])
-  const FAR = ridge(farKeys, [[160, 2.5], [55, 0.8]], seed ^ 0x9e, 0.8)
+  const FAR = ridge(
+    farKeys,
+    [
+      [160, 2.5],
+      [55, 0.8],
+    ],
+    seed ^ 0x9e,
+    0.8,
+  )
 
   // U3. One landmark per night, by the song: the coast's lighthouse, else a mast, an observatory, a windmill or a bridge
-  const landmark: Landmark = archetype === 'coast' ? 'lighthouse' : (['mast', 'dome', 'windmill', 'bridge'] as const)[Math.floor(big() * 4)]
+  const landmark: Landmark =
+    archetype === 'coast' ? 'lighthouse' : (['mast', 'dome', 'windmill', 'bridge'] as const)[Math.floor(big() * 4)]
   const beaconFoot: Pt = [beaconX, yAt(FAR, beaconX) + 2]
   const lmHeight = 38 * (0.85 + rand() * 0.3)
   let mast = ''
@@ -626,27 +757,43 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   if (landmark === 'lighthouse') {
     const h = lmHeight * 1.1
     beaconTop = [bx, by - h - 3]
-    mast = `M${pt(bx - 6, by)}L${pt(bx - 3.5, by - h)}L${pt(bx + 3.5, by - h)}L${pt(bx + 6, by)}Z` + `M${pt(bx - 4.5, by - h)}L${pt(bx, by - h - 7)}L${pt(bx + 4.5, by - h)}Z`
+    mast =
+      `M${pt(bx - 6, by)}L${pt(bx - 3.5, by - h)}L${pt(bx + 3.5, by - h)}L${pt(bx + 6, by)}Z` +
+      `M${pt(bx - 4.5, by - h)}L${pt(bx, by - h - 7)}L${pt(bx + 4.5, by - h)}Z`
   } else if (landmark === 'dome') {
     beaconTop = [bx + 6, by - 21]
-    mast = `M${pt(bx - 13, by)}V${n1(by - 10)}H${n1(bx + 13)}V${n1(by)}Z` + `M${pt(bx - 12, by - 10)}A12,12 0 0,1 ${pt(bx + 12, by - 10)}Z`
+    mast =
+      `M${pt(bx - 13, by)}V${n1(by - 10)}H${n1(bx + 13)}V${n1(by)}Z` +
+      `M${pt(bx - 12, by - 10)}A12,12 0 0,1 ${pt(bx + 12, by - 10)}Z`
   } else if (landmark === 'windmill') {
     const hub: Pt = [bx, by - 26]
     beaconTop = [bx, by - 12]
-    const blade = (a: number) => `M${pt(...hub)}L${pt(hub[0] + Math.cos(a) * 18 - Math.sin(a) * 2, hub[1] + Math.sin(a) * 18 + Math.cos(a) * 2)}L${pt(hub[0] + Math.cos(a) * 18, hub[1] + Math.sin(a) * 18)}Z`
+    const blade = (a: number) =>
+      `M${pt(...hub)}L${pt(hub[0] + Math.cos(a) * 18 - Math.sin(a) * 2, hub[1] + Math.sin(a) * 18 + Math.cos(a) * 2)}L${pt(hub[0] + Math.cos(a) * 18, hub[1] + Math.sin(a) * 18)}Z`
     const a0 = rand() * Math.PI
-    mast = `M${pt(bx - 6, by)}L${pt(bx - 3, by - 26)}L${pt(bx + 3, by - 26)}L${pt(bx + 6, by)}Z` + [0, 1, 2, 3].map((q) => blade(a0 + (q * Math.PI) / 2)).join('')
+    mast =
+      `M${pt(bx - 6, by)}L${pt(bx - 3, by - 26)}L${pt(bx + 3, by - 26)}L${pt(bx + 6, by)}Z` +
+      [0, 1, 2, 3].map((q) => blade(a0 + (q * Math.PI) / 2)).join('')
   } else {
     // The mast (and, under a bridge night, a lamp post: the bridge itself carries no light)
     const h = landmark === 'bridge' ? 14 : lmHeight
     beaconTop = [bx, by - h]
-    mast = `M${pt(bx - 6 * (h / 38), by)}L${pt(...beaconTop)}L${pt(bx + 6 * (h / 38), by)}` + [0.3, 0.55, 0.8].map((f) => { const up = h * f; const half = 6 * (h / 38) * (1 - f); return `M${pt(bx - half, by - up)}L${pt(bx + half, by - up)}` }).join('')
+    mast =
+      `M${pt(bx - 6 * (h / 38), by)}L${pt(...beaconTop)}L${pt(bx + 6 * (h / 38), by)}` +
+      [0.3, 0.55, 0.8]
+        .map((f) => {
+          const up = h * f
+          const half = 6 * (h / 38) * (1 - f)
+          return `M${pt(bx - half, by - up)}L${pt(bx + half, by - up)}`
+        })
+        .join('')
   }
   let far = fill(FAR)
   for (let q = 0, n = 1 + Math.floor(rand() * 3); q < n; q++) {
     const cx = ((q + 0.2 + rand() * 0.6) / n) * W
     const spread = (140 + rand() * 140) * k
-    if (Math.abs(cx - beaconX) > 120 && (!hasFall || Math.abs(cx - fallX) > 160)) far += grove(FAR, cx, Math.round(spread / 17), spread, 9 + rand() * 5, seed ^ Math.round(cx))
+    if (Math.abs(cx - beaconX) > 120 && (!hasFall || Math.abs(cx - fallX) > 160))
+      far += grove(FAR, cx, Math.round(spread / 17), spread, 9 + rand() * 5, seed ^ Math.round(cx))
   }
 
   // The signal ridge: the song's own loudness, 24 points → 13 keys, stretched over y 142–210, never past 2.5×
@@ -654,8 +801,19 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   const [lo, hi] = [Math.min(...sampled), Math.max(...sampled)]
   const span = Math.max(hi - lo, 0.4)
   const signalKeys: Pt[] = sampled.map((v, i) => [(i / (sampled.length - 1)) * W, 210 - ((v - lo) / span) * 68])
-  const SIGNAL = ridge(signalKeys, [[Math.max(180, 300 * k), 10], [110, 2]], seed ^ 0x33, 2, 6).map(([x, y]) => [x, Math.min(y, WATER - 8)] as Pt)
-  const fall: Fall | null = hasFall ? { x: fallX, top: yAt(FAR, fallX) + 3, bottom: yAt(SIGNAL, fallX), width: 6 + width * 8 } : null
+  const SIGNAL = ridge(
+    signalKeys,
+    [
+      [Math.max(180, 300 * k), 10],
+      [110, 2],
+    ],
+    seed ^ 0x33,
+    2,
+    6,
+  ).map(([x, y]) => [x, Math.min(y, WATER - 8)] as Pt)
+  const fall: Fall | null = hasFall
+    ? { x: fallX, top: yAt(FAR, fallX) + 3, bottom: yAt(SIGNAL, fallX), width: 6 + width * 8 }
+    : null
   if (landmark === 'bridge' && fall) {
     // A stone arch over the stream below the waterfall
     const [fx, fy] = [fall.x, fall.bottom - 2]
@@ -677,31 +835,63 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   const bank = (dir: -1 | 1) => {
     const shore = vx + dir * (half - 40)
     const echo: Pt[] = []
-    for (let x = edge(dir); dir * (x - shore - dir * 200 * k) > 0; x -= dir * 70) echo.push([x, Math.min(yAt(SIGNAL, x) + 24 + (rand() - 0.5) * 3, WATER - 8)])
+    for (let x = edge(dir); dir * (x - shore - dir * 200 * k) > 0; x -= dir * 70)
+      echo.push([x, Math.min(yAt(SIGNAL, x) + 24 + (rand() - 0.5) * 3, WATER - 8)])
     if (!echo.length) echo.push([edge(dir), WATER - 8])
-    const keys: Pt[] = [...echo, [shore + dir * 60 * k, Math.max(WATER - 8, echo[echo.length - 1][1])], [shore - dir * 40 * k, WATER + 14]]
+    const keys: Pt[] = [
+      ...echo,
+      [shore + dir * 60 * k, Math.max(WATER - 8, echo[echo.length - 1][1])],
+      [shore - dir * 40 * k, WATER + 14],
+    ]
     const line = ridge(dir === -1 ? keys : [...keys].reverse(), [[120, 1.5]], seed ^ (0x4b + dir), 1.5)
     const [x0, x1] = [line[0][0], line[line.length - 1][0]]
     return { line, d: `${polyline(line)}L${pt(x1, FLOOR)}L${pt(x0, FLOOR)}Z` }
   }
   const banksWE = ([-1, 1] as const).filter((d) => d !== open).map((d) => ({ dir: d, ...bank(d) }))
-  const banks = banksWE.map((b) => b.d).join('') + banksWE.flatMap(({ line, dir }) => [0.18 + rand() * 0.22, 0.56 + rand() * 0.24].map((f) => {
-    const x = line[0][0] + (line[line.length - 1][0] - line[0][0]) * (dir === -1 ? f : 1 - f)
-    return grove(line, x, 8 + Math.floor(rand() * 4), (130 + rand() * 40) * k, 15 + rand() * 4, seed ^ Math.round(x * 3))
-  })).join('')
+  const banks =
+    banksWE.map((b) => b.d).join('') +
+    banksWE
+      .flatMap(({ line, dir }) =>
+        [0.18 + rand() * 0.22, 0.56 + rand() * 0.24].map((f) => {
+          const x = line[0][0] + (line[line.length - 1][0] - line[0][0]) * (dir === -1 ? f : 1 - f)
+          return grove(
+            line,
+            x,
+            8 + Math.floor(rand() * 4),
+            (130 + rand() * 40) * k,
+            15 + rand() * 4,
+            seed ^ Math.round(x * 3),
+          )
+        }),
+      )
+      .join('')
 
   // The near banks frame the lake; on the coast the open side is a low headland at the frame's edge
   const nearBank = (dir: -1 | 1) => {
-    const keys: Pt[] = dir === open
-      ? [[edge(dir), 238], [edge(dir) - dir * 140 * k, 244], [edge(dir) - dir * 240 * k, 262], [edge(dir) - dir * 300 * k, FLOOR - 20]]
-      : [[edge(dir), 222], [vx + dir * (680 + rand() * 160) * k, 214], [vx + dir * (half + (230 + rand() * 60) * k), 220], [vx + dir * (half + 120 * k), 238], [vx + dir * (half + 30 * k), 262], [vx + dir * (half - 20 * k), H + 4]]
+    const keys: Pt[] =
+      dir === open
+        ? [
+            [edge(dir), 238],
+            [edge(dir) - dir * 140 * k, 244],
+            [edge(dir) - dir * 240 * k, 262],
+            [edge(dir) - dir * 300 * k, FLOOR - 20],
+          ]
+        : [
+            [edge(dir), 222],
+            [vx + dir * (680 + rand() * 160) * k, 214],
+            [vx + dir * (half + (230 + rand() * 60) * k), 220],
+            [vx + dir * (half + 120 * k), 238],
+            [vx + dir * (half + 30 * k), 262],
+            [vx + dir * (half - 20 * k), H + 4],
+          ]
     const jittered = keys.map(([x, y], i) => [x, y + (rand() - 0.5) * (i < 2 ? 14 : 3)] as Pt)
     // Keep the keys between the frame's edges and running outward from the lake, whatever the frame
     const clipped = jittered.filter(([x], i) => i === 0 || (dir === -1 ? x > -60 : x < W + 60))
     return ridge(dir === -1 ? clipped : [...clipped].reverse(), [[140, 1.5]], seed ^ (0x77 + dir), 1.5)
   }
   const [NEAR_W, NEAR_E] = [nearBank(-1), nearBank(1)]
-  const nearFill = (line: readonly Pt[]) => `${polyline(line)}L${pt(line[line.length - 1][0], FLOOR)}L${pt(line[0][0], FLOOR)}Z`
+  const nearFill = (line: readonly Pt[]) =>
+    `${polyline(line)}L${pt(line[line.length - 1][0], FLOOR)}L${pt(line[0][0], FLOOR)}Z`
   const hearthLine = hamletSide === -1 ? NEAR_W : NEAR_E
   const otherBank = banksWE.find((b) => b.dir === -hamletSide) ?? banksWE[0]
 
@@ -710,11 +900,22 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   type Spot = { line: readonly Pt[]; x: number; far: boolean; hearth: boolean }
   const spots: Spot[] = []
   const hearthCount = archetype === 'highlands' ? 1 : 2 + Math.round(loud * 2)
-  for (let q = 0; q < hearthCount; q++) spots.push({ line: hearthLine, x: hearthX + (q - (hearthCount - 1) / 2) * (24 + rand() * 6), far: false, hearth: true })
+  for (let q = 0; q < hearthCount; q++)
+    spots.push({
+      line: hearthLine,
+      x: hearthX + (q - (hearthCount - 1) / 2) * (24 + rand() * 6),
+      far: false,
+      hearth: true,
+    })
   const solitary = archetype === 'highlands' ? 1 : 1 + Math.round(width)
   for (let q = 0; q < solitary; q++) {
     let x = vx - hamletSide * (half + (120 + q * 180 + rand() * 120) * k)
-    for (let guard = 0; guard < 10 && (spots.some((s) => Math.abs(s.x - x) < 140) || Math.abs(x - brightest) < 100); guard++) x -= hamletSide * 60
+    for (
+      let guard = 0;
+      guard < 10 && (spots.some((s) => Math.abs(s.x - x) < 140) || Math.abs(x - brightest) < 100);
+      guard++
+    )
+      x -= hamletSide * 60
     if (x > 30 && x < W - 30) spots.push({ line: otherBank.line, x, far: true, hearth: false })
   }
   let houses = ''
@@ -746,13 +947,19 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   const hearth = { x: hearthX, y: yAt(hearthLine, hearthX) }
 
   // The shore's one tube lamp, at the lake's end away from the hearth, most nights
-  const shore: Pt[] = rand() < 0.6 ? [[hamletSide === 1 ? Math.max(lx0, 0) + 40 * k : Math.min(lx1, W) - 40 * k, WATER - 6]] : []
+  const shore: Pt[] =
+    rand() < 0.6 ? [[hamletSide === 1 ? Math.max(lx0, 0) + 40 * k : Math.min(lx1, W) - 40 * k, WATER - 6]] : []
 
   // Woods on both near banks, kept off the hearth; the framing tree across from it
-  const woodsAt = (dir: -1 | 1) => vx + dir * (dir === hamletSide ? half + (300 + rand() * 80) * k : half + (220 + rand() * 200) * k)
+  const woodsAt = (dir: -1 | 1) =>
+    vx + dir * (dir === hamletSide ? half + (300 + rand() * 80) * k : half + (220 + rand() * 200) * k)
   const woods = [
-    open === -1 ? '' : grove(NEAR_W, woodsAt(-1), 10 + Math.floor(rand() * 7), (170 + rand() * 100) * k, 24 + rand() * 8, seed ^ 0x2f),
-    open === 1 ? '' : grove(NEAR_E, woodsAt(1), 10 + Math.floor(rand() * 7), (170 + rand() * 100) * k, 24 + rand() * 8, seed ^ 0x5e),
+    open === -1
+      ? ''
+      : grove(NEAR_W, woodsAt(-1), 10 + Math.floor(rand() * 7), (170 + rand() * 100) * k, 24 + rand() * 8, seed ^ 0x2f),
+    open === 1
+      ? ''
+      : grove(NEAR_E, woodsAt(1), 10 + Math.floor(rand() * 7), (170 + rand() * 100) * k, 24 + rand() * 8, seed ^ 0x5e),
   ].join('')
   const tx = Math.max(120, Math.min(W - 120, hamletSide === 1 ? W * 0.1 + rand() * 80 * k : W * 0.9 - rand() * 80 * k))
   const { tree, treeRim, treeLeaves, treeLimbs, treeLit } = cosyTree(tx, hamletSide, side, rng(seed ^ 0x7ee5))
@@ -761,7 +968,12 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   const knollDir = tx < W / 2 ? -1 : 1
   const kx0 = knollDir === -1 ? -60 : W + 60
   const kx1 = tx - knollDir * 260 * Math.max(0.7, k)
-  const knollKeys: Pt[] = [[kx0, 262], [tx, 266 + rand() * 4], [(tx + kx1) / 2, 278], [kx1, FLOOR - 10]]
+  const knollKeys: Pt[] = [
+    [kx0, 262],
+    [tx, 266 + rand() * 4],
+    [(tx + kx1) / 2, 278],
+    [kx1, FLOOR - 10],
+  ]
   const KNOLL = ridge(knollDir === -1 ? knollKeys : [...knollKeys].reverse(), [[90, 1]], seed ^ 0x6b, 1)
   const knoll = nearFill(KNOLL)
   const ampX = tx - knollDir * 70 * Math.max(0.7, k)
@@ -791,17 +1003,38 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   }).join('')
   // C5. The lake holds a faint, flipped copy of the cliffs, fading 40 units down
   const [ra, rb] = [Math.max(-40, lx0), Math.min(W + 40, lx1)]
-  const reflected = FAR.filter(([x]) => x >= ra && x <= rb).map(([x, y]) => [x, WATER + Math.min(40, Math.max(2, (165 - y) * 0.5))] as Pt)
-  const reflection = reflected.length > 1 ? `M${pt(ra, WATER)}${reflected.map(([x, y]) => `L${pt(x, y)}`).join('')}L${pt(rb, WATER)}Z` : ''
+  const reflected = FAR.filter(([x]) => x >= ra && x <= rb).map(
+    ([x, y]) => [x, WATER + Math.min(40, Math.max(2, (165 - y) * 0.5))] as Pt,
+  )
+  const reflection =
+    reflected.length > 1
+      ? `M${pt(ra, WATER)}${reflected.map(([x, y]) => `L${pt(x, y)}`).join('')}L${pt(rb, WATER)}Z`
+      : ''
 
   // The low cloud bank lying between the back range and the distant one: something passing behind a mountain
   const lowW = (300 + rand() * 150) * k
   const lowH = lowW * 0.24
-  const lowBank = { x: W * (0.2 + rand() * 0.6) - lowW / 2, y: -10 + rand() * 30, w: lowW, h: lowH, d: cumulus(lowW, lowH, rand) }
+  const lowBank = {
+    x: W * (0.2 + rand() * 0.6) - lowW / 2,
+    y: -10 + rand() * 30,
+    w: lowW,
+    h: lowH,
+    d: cumulus(lowW, lowH, rand),
+  }
 
   // Sky lanterns rise from the hearth, 1–3; or, on a still night, fireflies around the knoll — never both
-  const lanterns: Lantern[] = weather < 0.5 ? [] : Array.from({ length: 1 + Math.round(dyn * 2) }, () => ({ x: hearthX + (own() - 0.5) * 240, delay: own() * 70, duration: 46 + own() * 30 }))
-  const fireflies: Firefly[] = weather < 0.5 ? Array.from({ length: 3 }, () => ({ x: amp[0] + (own() - 0.5) * 220, y: 250 + own() * 40, delay: own() * 12 })) : []
+  const lanterns: Lantern[] =
+    weather < 0.5
+      ? []
+      : Array.from({ length: 1 + Math.round(dyn * 2) }, () => ({
+          x: hearthX + (own() - 0.5) * 240,
+          delay: own() * 70,
+          duration: 46 + own() * 30,
+        }))
+  const fireflies: Firefly[] =
+    weather < 0.5
+      ? Array.from({ length: 3 }, () => ({ x: amp[0] + (own() - 0.5) * 220, y: 250 + own() * 40, delay: own() * 12 }))
+      : []
 
   // C2. Clouds in three depths: cirrus always, far cumulus, one or two near banks. Never fewer than three cumulus, and
   // all of them high: nothing in the sky comes down to the land (the low bank between the ranges is fog, not cloud)
@@ -810,12 +1043,24 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
   const nearCount = phone ? 1 : weather > 0.6 ? 2 : 1
   const slots = [6, 26, 66, 86].filter((s) => Math.abs(s + 4 - moonLeft) > 14)
   const want = Math.min(slots.length, Math.max(3 - nearCount, phone ? 2 : 1 + Math.round(weather * 2)))
-  const order = [...slots].sort(() => own() - 0.5).slice(0, want).sort((a, b) => a - b)
+  const order = [...slots]
+    .sort(() => own() - 0.5)
+    .slice(0, want)
+    .sort((a, b) => a - b)
   const clouds: Cloud[] = order.map((slot) => {
     const w = 160 + rand() * 120
     const h = w * (0.42 + rand() * 0.1)
     const cw = 9 + rand() * 3
-    return { left: slot + rand() * (14 - cw), top: 5 + rand() * 12, width: cw, w, h, d: cumulus(w, h, rand), drift: 6 + rand() * 8, near: false }
+    return {
+      left: slot + rand() * (14 - cw),
+      top: 5 + rand() * 12,
+      width: cw,
+      w,
+      h,
+      d: cumulus(w, h, rand),
+      drift: 6 + rand() * 8,
+      near: false,
+    }
   })
   for (let q = 0; q < nearCount; q++) {
     const w = 320 + rand() * 160
@@ -826,14 +1071,25 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
     clouds.push({ left, top: 10 + rand() * 8, width: cw, w, h, d: cumulus(w, h, rand), drift: 18, near: true })
   }
   const tilt = Math.tan(((own() - 0.5) * 50 * Math.PI) / 180) * 0.4
-  const cirrus: Cirrus[] = Array.from({ length: 2 + Math.floor(own() * 3) }, () => ({ left: own() * 70, top: 4 + own() * 22, width: 25 + own() * 20, height: 0.6 + own() * 0.6, angle: (Math.atan(tilt) * 180) / Math.PI, opacity: 0.1 + own() * 0.06 }))
+  const cirrus: Cirrus[] = Array.from({ length: 2 + Math.floor(own() * 3) }, () => ({
+    left: own() * 70,
+    top: 4 + own() * 22,
+    width: 25 + own() * 20,
+    height: 0.6 + own() * 0.6,
+    angle: (Math.atan(tilt) * 180) / Math.PI,
+    opacity: 0.1 + own() * 0.06,
+  }))
 
   // Stars: tier counts scale with dynamics, thinning and dimming toward the horizon; 45% warm
   const starRand = rng(hash32(id) ^ 0x55)
   const stars: Star[] = []
   const constellation = constellationOf(starRand, moonLeft, (moon.y / H) * 100, phone)
   for (const [n, [left, top]] of constellation.stars.entries()) stars.push([left, top, 2.2, n % 3 === 0, false, false])
-  for (const [n, size] of [[Math.round(13 * (0.8 + 0.4 * dyn)), 2.2], [Math.round(34 * (0.8 + 0.4 * dyn)), 1.4], [Math.round(54 * (0.8 + 0.4 * dyn)), 0.9]] as const) {
+  for (const [n, size] of [
+    [Math.round(13 * (0.8 + 0.4 * dyn)), 2.2],
+    [Math.round(34 * (0.8 + 0.4 * dyn)), 1.4],
+    [Math.round(54 * (0.8 + 0.4 * dyn)), 0.9],
+  ] as const) {
     for (let placed = 0, guard = 0; placed < n && guard < 4000; guard++) {
       const left = 2 + starRand() * 96
       const top = 3 + 62 * starRand() * (0.35 + 0.65 * starRand())
@@ -842,7 +1098,14 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
       if (Math.hypot((left - moonLeft) * 1.6, top - (moon.y / H) * 100) < 14) continue
       if (stars.some(([l, t]) => Math.abs(l - left) < 3 && Math.abs(t - top) < 3.4)) continue
       const s = top > 45 ? Math.min(size, 1.4) : size
-      stars.push([n1(left), n1(top), s, starRand() < 0.45, s > 2 && placed < 3, (s < 1 && placed % 6 === 0) || top > 45])
+      stars.push([
+        n1(left),
+        n1(top),
+        s,
+        starRand() < 0.45,
+        s > 2 && placed < 3,
+        (s < 1 && placed % 6 === 0) || top > 45,
+      ])
       placed++
     }
   }
@@ -863,7 +1126,8 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
     const dist = Math.hypot(left - radiant[0], top - radiant[1])
     const f = Math.min(1, dist / 120)
     return {
-      left, top,
+      left,
+      top,
       angle: (Math.atan2(top - radiant[1], (left - radiant[0]) * 1.6) * 180) / Math.PI,
       length: 50 + 140 * f,
       depth,
@@ -872,12 +1136,25 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
       duration: depth === 'far' ? 1.1 : depth === 'near' ? 0.55 : 0.8,
     }
   }
-  const meteors = [meteor(starRand() < 0.5 ? 'far' : 'mid', 18 + starRand() * 14), meteor(starRand() < 0.5 ? 'near' : 'mid', 41 + starRand() * 26)]
+  const meteors = [
+    meteor(starRand() < 0.5 ? 'far' : 'mid', 18 + starRand() * 14),
+    meteor(starRand() < 0.5 ? 'near' : 'mid', 41 + starRand() * 26),
+  ]
 
   // U5. A pale aurora ribbon, rare: only a very dynamic, wide song gets one
-  const aurora = dyn >= 0.8 && width >= 0.6
-    ? polygon([...Array.from({ length: 13 }, (_, i) => [(i / 12) * 100, 14 + 6 * Math.sin(i * 0.7 + seed) + i * tilt * 4] as Pt), ...Array.from({ length: 13 }, (_, i) => [((12 - i) / 12) * 100, 22 + 5 * Math.sin((12 - i) * 0.7 + seed) + (12 - i) * tilt * 4] as Pt)])
-    : null
+  const aurora =
+    dyn >= 0.8 && width >= 0.6
+      ? polygon([
+          ...Array.from(
+            { length: 13 },
+            (_, i) => [(i / 12) * 100, 14 + 6 * Math.sin(i * 0.7 + seed) + i * tilt * 4] as Pt,
+          ),
+          ...Array.from(
+            { length: 13 },
+            (_, i) => [((12 - i) / 12) * 100, 22 + 5 * Math.sin((12 - i) * 0.7 + seed) + (12 - i) * tilt * 4] as Pt,
+          ),
+        ])
+      : null
 
   return {
     frame: W,
@@ -902,7 +1179,13 @@ function buildScene(id: string, song: Fingerprint, zone: MoonZone, frame: number
       landmark,
       mast,
       beacon: beaconTop,
-      lake: { y: WATER, x0: lx0, x1: lx1, moonX: Math.max(Math.max(0, lx0) + 50, Math.min(Math.min(W, lx1) - 50, moon.x)), ripples },
+      lake: {
+        y: WATER,
+        x0: lx0,
+        x1: lx1,
+        moonX: Math.max(Math.max(0, lx0) + 50, Math.min(Math.min(W, lx1) - 50, moon.x)),
+        ripples,
+      },
       mists,
       houses,
       roofs,

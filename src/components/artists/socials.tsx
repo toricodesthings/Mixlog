@@ -2,8 +2,23 @@ import { Link2, Mail } from 'lucide-react'
 
 import { EMAIL } from '#/server/artists'
 import {
-  siApplemusic, siBandcamp, siBluesky, siDeezer, siDiscord, siFacebook, siInstagram, siPatreon, siSoundcloud,
-  siSpotify, siThreads, siTidal, siTiktok, siTwitch, siX, siYoutube, type SimpleIcon,
+  siApplemusic,
+  siBandcamp,
+  siBluesky,
+  siDeezer,
+  siDiscord,
+  siFacebook,
+  siInstagram,
+  siPatreon,
+  siSoundcloud,
+  siSpotify,
+  siThreads,
+  siTidal,
+  siTiktok,
+  siTwitch,
+  siX,
+  siYoutube,
+  type SimpleIcon,
 } from 'simple-icons'
 
 /** The platforms a link can be, each by the words its address carries; anything else is a plain link. */
@@ -49,7 +64,15 @@ export function socialOf(url: string): { name: string; icon: Mark } {
 }
 
 /** The platform's mark in the room's ink, never its brand colour. */
-export function SocialIcon({ url, icon = url ? socialOf(url).icon : null, size = 18 }: { url?: string; icon?: Mark; size?: number }) {
+export function SocialIcon({
+  url,
+  icon = url ? socialOf(url).icon : null,
+  size = 18,
+}: {
+  url?: string
+  icon?: Mark
+  size?: number
+}) {
   if (icon === 'mail') return <Mail size={size} aria-hidden="true" />
   if (!icon) return <Link2 size={size} aria-hidden="true" />
   return (

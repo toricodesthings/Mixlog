@@ -47,7 +47,13 @@ describe('paletteOf', () => {
   })
 
   it('reads five even swatches as five tones, not a rainbow: every role filled, the hills drifting from the accent', () => {
-    const swatches: [number[], number][] = [[[210, 40, 40], 20], [[220, 200, 40], 20], [[40, 170, 60], 20], [[40, 80, 220], 20], [[200, 50, 200], 20]]
+    const swatches: [number[], number][] = [
+      [[210, 40, 40], 20],
+      [[220, 200, 40], 20],
+      [[40, 170, 60], 20],
+      [[40, 80, 220], 20],
+      [[200, 50, 200], 20],
+    ]
     const palette = paletteOf(image(...swatches))
     const h = num(palette, '--art-h')
     for (const name of ['--art-h2', '--art-h3', '--art-light-h', '--art-beacon-h']) expect(palette[name]).toBeDefined()
@@ -94,7 +100,10 @@ describe('paletteOf', () => {
   it('keeps nothing (the id’s hue stands in, at full colour) for a cover with no dominant hue', () => {
     const rainbow = Array.from({ length: 24 }, (_, i) => {
       const t = (i / 24) * Math.PI * 2
-      return [[128 + 100 * Math.cos(t), 128 + 100 * Math.cos(t - 2.1), 128 + 100 * Math.cos(t + 2.1)].map(Math.round), 4] as [number[], number]
+      return [
+        [128 + 100 * Math.cos(t), 128 + 100 * Math.cos(t - 2.1), 128 + 100 * Math.cos(t + 2.1)].map(Math.round),
+        4,
+      ] as [number[], number]
     })
     expect(paletteOf(image(...rainbow))).toEqual({})
   })

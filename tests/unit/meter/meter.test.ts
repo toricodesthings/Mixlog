@@ -15,16 +15,26 @@ function wav(seconds: number, hz = 1000): Uint8Array {
   const out = new Uint8Array(44 + frames * 6)
   const view = new DataView(out.buffer)
   const text = (at: number, s: string) => [...s].forEach((c, i) => (out[at + i] = c.charCodeAt(0)))
-  text(0, 'RIFF'); view.setUint32(4, 36 + frames * 6, true); text(8, 'WAVEfmt ')
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true)
-  view.setUint32(24, RATE, true); view.setUint32(28, RATE * 6, true); view.setUint16(32, 6, true); view.setUint16(34, 24, true)
-  text(36, 'data'); view.setUint32(40, frames * 6, true)
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + frames * 6, true)
+  text(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 2, true)
+  view.setUint32(24, RATE, true)
+  view.setUint32(28, RATE * 6, true)
+  view.setUint16(32, 6, true)
+  view.setUint16(34, 24, true)
+  text(36, 'data')
+  view.setUint32(40, frames * 6, true)
   const a = 10 ** (-23 / 20)
   for (let n = 0; n < frames; n++) {
     const x = Math.round(a * Math.sin((2 * Math.PI * hz * n) / RATE) * 8_388_607)
     for (const c of [0, 1]) {
       const at = 44 + n * 6 + c * 3
-      out[at] = x & 0xff; out[at + 1] = (x >> 8) & 0xff; out[at + 2] = (x >> 16) & 0xff
+      out[at] = x & 0xff
+      out[at + 1] = (x >> 8) & 0xff
+      out[at + 2] = (x >> 16) & 0xff
     }
   }
   return out
@@ -64,7 +74,9 @@ describe('meter (committed pkg)', () => {
   })
 
   it('reads Opus at 48 kHz', () => {
-    const opus = new Uint8Array(readFileSync(new URL('../../../meter/tests/fixtures/sine-1k-20dbfs.opus', import.meta.url)))
+    const opus = new Uint8Array(
+      readFileSync(new URL('../../../meter/tests/fixtures/sine-1k-20dbfs.opus', import.meta.url)),
+    )
     const a = seekable(opus, 'opus')
     expect(a.format).toMatchObject({ codec: 'opus', rate: RATE, bits: null, channels: 2 })
     expect(a.ms).toBe(5_000)

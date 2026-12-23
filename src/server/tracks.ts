@@ -10,6 +10,10 @@ import { stampNow, tracks } from '#/server/schema'
 export const saveLyrics = createServerFn({ method: 'POST' })
   .validator(lyricsInput)
   .handler(async ({ data }) => {
-    const saved = await db.update(tracks).set({ lyrics: data.lyrics, updatedAt: stampNow }).where(eq(tracks.id, data.trackId)).returning({ id: tracks.id })
+    const saved = await db
+      .update(tracks)
+      .set({ lyrics: data.lyrics, updatedAt: stampNow })
+      .where(eq(tracks.id, data.trackId))
+      .returning({ id: tracks.id })
     if (!saved.length) throw notFound()
   })

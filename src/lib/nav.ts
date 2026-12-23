@@ -15,9 +15,7 @@ export const DESTINATIONS: { primary: Destination[]; secondary: Destination[] } 
     { to: '/releases', label: 'Releases', icon: Disc3, owns: (p) => p.startsWith('/releases') },
     { to: '/artists', label: 'Artists', icon: UsersRound, owns: (p) => p.startsWith('/artists') },
   ],
-  secondary: [
-    { to: '/trash', label: 'Trash', icon: Trash2, owns: (p) => p === '/trash' },
-  ],
+  secondary: [{ to: '/trash', label: 'Trash', icon: Trash2, owns: (p) => p === '/trash' }],
 }
 
 /** Settings isn't a place: it opens over whichever page you're on (`?settings=`). */

@@ -12,12 +12,14 @@ const LEAVE_MS = 700
 /** A sparse night from the listening room's own generator, on a fixed seed so it's the same sky every boot: its bright
  *  and mid tiers only, lifted into the upper screen and kept clear of the mark and the wordmark. */
 const SCENE = sceneOf('mixlog-boot', null, ZONES.roomCompact)
-const STARS = SCENE.sky.stars.filter(([, , size]) => size > 1)
+const STARS = SCENE.sky.stars
+  .filter(([, , size]) => size > 1)
   .map(([left, top, size, warm]) => [left, top * 0.9, size, warm] as const)
   .filter(([left, top]) => Math.abs(left - 50) > 16 || top < 24)
   .slice(0, 24)
 /** The faint tier the boot leaves out: only the meter's window shows it (`.boot-star-faint`), a deeper sky through glass */
-const FAINT = SCENE.sky.stars.filter(([, , size]) => size <= 1)
+const FAINT = SCENE.sky.stars
+  .filter(([, , size]) => size <= 1)
   .map(([left, top, size]) => [left, top * 0.9, size] as const)
   .slice(0, 60)
 
@@ -26,7 +28,17 @@ const FAINT = SCENE.sky.stars.filter(([, , size]) => size <= 1)
  *  until the first page is ready (`AppShell`), then flies in: each depth grows from the crest's peak, nearer ones more,
  *  like a drone pushing into the valley, as it fades. `children` sit under the wordmark (the meter's progress); with
  *  `scene={false}` it draws only the mark and the words, over a night that's already on screen (the meter's window). */
-export function Boot({ leaving, onLeft, scene = true, children }: { leaving: boolean; onLeft: () => void; scene?: boolean; children?: ReactNode }) {
+export function Boot({
+  leaving,
+  onLeft,
+  scene = true,
+  children,
+}: {
+  leaving: boolean
+  onLeft: () => void
+  scene?: boolean
+  children?: ReactNode
+}) {
   useEffect(() => {
     if (!leaving) return
     const timer = setTimeout(onLeft, LEAVE_MS)
@@ -34,7 +46,14 @@ export function Boot({ leaving, onLeft, scene = true, children }: { leaving: boo
   }, [leaving, onLeft])
 
   return (
-    <div role="status" className={cn('boot layer-loading-screen fixed inset-0 overflow-hidden', scene ? 'bg-atmosphere' : 'boot-through', leaving && 'boot-leaving')}>
+    <div
+      role="status"
+      className={cn(
+        'boot layer-loading-screen fixed inset-0 overflow-hidden',
+        scene ? 'bg-atmosphere' : 'boot-through',
+        leaving && 'boot-leaving',
+      )}
+    >
       {scene && <Outside />}
       <div className="boot-stage relative flex h-full flex-col items-center justify-center gap-8">
         <div className="boot-mark relative">
@@ -61,7 +80,12 @@ export function Outside() {
         {STARS.map(([left, top, size, warm], i) => (
           <span
             key={i}
-            className={cn('boot-star', warm && 'boot-star-warm', i === 0 && 'boot-sparkle', i % 8 === 4 && 'boot-twinkle')}
+            className={cn(
+              'boot-star',
+              warm && 'boot-star-warm',
+              i === 0 && 'boot-sparkle',
+              i % 8 === 4 && 'boot-twinkle',
+            )}
             style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${-i * 1.3}s` }}
           />
         ))}
@@ -92,7 +116,11 @@ const TUBES = [
   { side: 'right', inset: '6%', s: 1.15, b: true, tone: 'tube' },
   { side: 'right', inset: 'calc(6% + 1.75rem)', s: 0.85, b: false, tone: 'rose' },
 ] as const
-const ground = { viewBox: '0 0 1920 400', preserveAspectRatio: 'xMidYMax slice', className: 'absolute inset-0 size-full' } as const
+const ground = {
+  viewBox: '0 0 1920 400',
+  preserveAspectRatio: 'xMidYMax slice',
+  className: 'absolute inset-0 size-full',
+} as const
 /** A tube's own box, in the ground's units (so it scales with it): its base at 0, its halo above and its reflection in
  *  the lake (from 44 below the crest) under it. */
 const TUBE_BOX = { viewBox: '-40 -50 80 130', className: 'absolute inset-0 size-full overflow-visible' } as const
@@ -112,7 +140,11 @@ function Tube({ side, inset, s, b, tone }: (typeof TUBES)[number]) {
         <path
           className="boot-reflection"
           d={`M${-9 * s} 51H${9 * s}M${-5 * s} 58H${6 * s}M${-3 * s} 66H${2 * s}M${-1.5 * s} 75H${1.5 * s}`}
-          stroke={`var(--boot-light-${tone})`} strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" opacity=".3"
+          stroke={`var(--boot-light-${tone})`}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          opacity=".3"
         />
       </svg>
       <svg {...TUBE_BOX} className={cn(TUBE_BOX.className, 'boot-tube-light', b && 'boot-tube-light-b')}>
@@ -147,7 +179,14 @@ function Ground() {
         <svg {...ground}>
           <g transform="translate(0 130) scale(1 .65)">
             <path d={land.back} fill="var(--boot-land-back)" />
-            <path d={land.backRim} fill="none" stroke="var(--boot-rim)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" opacity=".5" />
+            <path
+              d={land.backRim}
+              fill="none"
+              stroke="var(--boot-rim)"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+              opacity=".5"
+            />
           </g>
         </svg>
       </Depth>
@@ -158,7 +197,14 @@ function Ground() {
         <svg {...ground}>
           <g transform="translate(0 175) scale(1 .6)">
             <path d={land.distant} fill="var(--boot-land-distant)" />
-            <path d={land.distantRim} fill="none" stroke="var(--boot-rim)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" opacity=".35" />
+            <path
+              d={land.distantRim}
+              fill="none"
+              stroke="var(--boot-rim)"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+              opacity=".35"
+            />
           </g>
         </svg>
         <div className="boot-mist boot-mist-near absolute" />
@@ -166,7 +212,14 @@ function Ground() {
       <Depth depth={5}>
         <svg {...ground}>
           <defs>
-            <radialGradient id="boot-glow" cx="960" cy="266" r="700" gradientTransform="translate(0 266) scale(1 .16) translate(0 -266)" gradientUnits="userSpaceOnUse">
+            <radialGradient
+              id="boot-glow"
+              cx="960"
+              cy="266"
+              r="700"
+              gradientTransform="translate(0 266) scale(1 .16) translate(0 -266)"
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0" stopColor="var(--boot-glow)" />
               <stop offset="1" stopColor="var(--boot-glow)" stopOpacity="0" />
             </radialGradient>
@@ -194,7 +247,14 @@ function Ground() {
               </Fragment>
             ))}
             {/* The lake holds the glow as a long, soft column under the crest's peak */}
-            <radialGradient id="boot-sheen" cx="960" cy="340" r="420" gradientTransform="translate(960 340) scale(1 .18) translate(-960 -340)" gradientUnits="userSpaceOnUse">
+            <radialGradient
+              id="boot-sheen"
+              cx="960"
+              cy="340"
+              r="420"
+              gradientTransform="translate(960 340) scale(1 .18) translate(-960 -340)"
+              gradientUnits="userSpaceOnUse"
+            >
               <stop offset="0" stopColor="var(--boot-glow)" />
               <stop offset="1" stopColor="var(--boot-glow)" stopOpacity="0" />
             </radialGradient>
@@ -203,10 +263,18 @@ function Ground() {
           <path d={`${CREST}V400H0Z`} fill="url(#boot-near)" />
           <path d={CREST} fill="none" stroke="url(#boot-trace)" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
           <rect y="340" width="1920" height="60" fill="var(--boot-lake)" />
-          <path d="M0 340.5H1920" stroke="url(#boot-trace)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".35" />
+          <path
+            d="M0 340.5H1920"
+            stroke="url(#boot-trace)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            opacity=".35"
+          />
           <rect y="340" width="1920" height="60" fill="url(#boot-sheen)" />
         </svg>
-        {TUBES.map((tube) => <Tube key={`${tube.side}${tube.s}`} {...tube} />)}
+        {TUBES.map((tube) => (
+          <Tube key={`${tube.side}${tube.s}`} {...tube} />
+        ))}
       </Depth>
     </div>
   )

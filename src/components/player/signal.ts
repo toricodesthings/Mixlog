@@ -109,7 +109,9 @@ export function drive(analyser: AnalyserNode): () => void {
     const [low, kick] = [feel.bass.toFixed(3), feel.kick.toFixed(3)]
     for (const host of document.querySelectorAll<HTMLElement>('[data-signal]')) {
       if (!('live' in host.dataset)) host.dataset.live = ''
-      for (const el of host.dataset.signal === 'readers' ? host.querySelectorAll<HTMLElement>('[data-signal-read]') : [host]) {
+      for (const el of host.dataset.signal === 'readers'
+        ? host.querySelectorAll<HTMLElement>('[data-signal-read]')
+        : [host]) {
         levels.forEach((level, i) => el.style.setProperty(`--level-${i}`, level))
         el.style.setProperty('--bass', low)
         el.style.setProperty('--kick', kick)

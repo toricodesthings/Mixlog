@@ -27,7 +27,12 @@ export function MeterAbout({ open, onClose }: { open: boolean; onClose: () => vo
         <DialogTitle className="sr-only">About Mixlog</DialogTitle>
         <DialogDescription className="sr-only">Who made Mixlog, and where to find it.</DialogDescription>
         <div className="settings-content-bg relative flex h-full min-w-0 flex-col items-stretch overflow-y-auto">
-          <button type="button" className="group absolute right-6 top-6 z-10 flex cursor-pointer flex-col items-center gap-2" onClick={onClose} aria-label="Close about">
+          <button
+            type="button"
+            className="group absolute right-6 top-6 z-10 flex cursor-pointer flex-col items-center gap-2"
+            onClick={onClose}
+            aria-label="Close about"
+          >
             <div className="btn-icon rounded-full border border-line-light text-ink-soft group-hover:bg-white/[0.06] group-hover:text-ink">
               <X className="h-5 w-5" aria-hidden="true" />
             </div>

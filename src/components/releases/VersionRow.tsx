@@ -27,7 +27,6 @@ import type { TrackState } from './Lane'
 import { LaneMenu } from './LaneMenu'
 import { FINAL_ICON, KIND_ICON, formatOf, landedOf, nameOf, playableOf, versionLabel } from './stacks'
 
-
 /**
  * One version, read left to right in the order you'd ask: Play, which one, what changed, then what you can do with it.
  * Three tiers, never more: the name at full width; under it one quiet line (a test's flask and its format, the day it
@@ -35,7 +34,17 @@ import { FINAL_ICON, KIND_ICON, formatOf, landedOf, nameOf, playableOf, versionL
  * lanes: its Move menu, a drag (with a mouse), or Alt+↑/↓. In Releases a slot holds one file with no number: a wrong one
  * is replaced by dropping a file on the row or with Replace, after a confirm on the row that names both files.
  */
-export function VersionRow({ t, version, slide, compact }: { t: TrackState; version: Version; slide: ReturnType<typeof useHoverSlide>['row']; compact?: boolean }) {
+export function VersionRow({
+  t,
+  version,
+  slide,
+  compact,
+}: {
+  t: TrackState
+  version: Version
+  slide: ReturnType<typeof useHoverSlide>['row']
+  compact?: boolean
+}) {
   const player = usePlayer()
   const { isCompact, isTouch, mode } = useShellMode()
   const meters = useMetersParam()
@@ -67,7 +76,14 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
   const replacing = t.uploads.pending.find((p) => p.replaces === version.id)
   const propose = (files: File[]) => {
     const type = files.length === 1 ? audioTypeOf(files[0].name, files[0].type) : null
-    const problem = files.length !== 1 ? 'Replace it with one file.' : !type ? 'That isn’t audio.' : version.is_final && !isFinal(type) ? 'A final is a WAV, AIFF or FLAC.' : null
+    const problem =
+      files.length !== 1
+        ? 'Replace it with one file.'
+        : !type
+          ? 'That isn’t audio.'
+          : version.is_final && !isFinal(type)
+            ? 'A final is a WAV, AIFF or FLAC.'
+            : null
     setRefused(problem)
     setProposed(problem ? null : files[0])
   }
@@ -92,7 +108,13 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
   }
 
   const number = lane && !released && (
-    <span className={cn('readout flex shrink-0 items-center gap-1.5', !isCompact && 'w-11', version.is_final || live ? 'text-accent' : 'text-ink-muted')}>
+    <span
+      className={cn(
+        'readout flex shrink-0 items-center gap-1.5',
+        !isCompact && 'w-11',
+        version.is_final || live ? 'text-accent' : 'text-ink-muted',
+      )}
+    >
       {version.is_final ? <Led tone={t.uploads.landed === version.id ? 'phantom' : 'accent'} /> : null}v{version.number}
       {version.is_final ? <span className="sr-only">, final</span> : null}
     </span>
@@ -107,12 +129,17 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
         label={
           <span className="flex flex-col gap-0.5" data-numeric>
             <span>Uploaded {formatMoment(version.created_at, zone, todayIn(zone))}</span>
-            <span className="text-ink-muted">{version.filename} · {sizeOf(version.size)}</span>
+            <span className="text-ink-muted">
+              {version.filename} · {sizeOf(version.size)}
+            </span>
           </span>
         }
       >
         <button type="button" className="relative z-[1] -my-1 flex min-w-0 rounded-md py-1 text-left">
-          <MetaLine wrap={isCompact} facts={[isCompact && number, <Format key="f" version={version} />, landedOf(version, zone)]} />
+          <MetaLine
+            wrap={isCompact}
+            facts={[isCompact && number, <Format key="f" version={version} />, landedOf(version, zone)]}
+          />
         </button>
       </Tip>
       {compact && isMeasured(version.analysis) && version.analysis.lufs !== null && <Loudness a={version.analysis} />}
@@ -149,7 +176,13 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
             aria-label={live && player.playing ? `Pause ${track.title}, ${label}` : `Play ${track.title}, ${label}`}
             className="press flex size-11 shrink-0 items-center justify-center rounded-full text-accent after:absolute after:inset-0 after:rounded-2xl after:content-['']"
           >
-            {live && player.loading ? <Fetching className="size-7" /> : live && player.playing ? <Meter live bars={3} /> : <Play size={18} aria-hidden="true" className="translate-x-px fill-current" />}
+            {live && player.loading ? (
+              <Fetching className="size-7" />
+            ) : live && player.playing ? (
+              <Meter live bars={3} />
+            ) : (
+              <Play size={18} aria-hidden="true" className="translate-x-px fill-current" />
+            )}
           </button>
         ) : (
           <span className="flex size-11 shrink-0 items-center justify-center text-ink-muted">
@@ -165,7 +198,15 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
         )}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
           {/* Two lines on a phone rather than cut short; one, truncated, on a wider screen, where it has the row. */}
-          <span className={cn('text-[0.9375rem] leading-snug font-medium', isCompact ? 'line-clamp-2 break-words' : 'truncate', live ? 'text-accent' : 'text-ink')}>{name}</span>
+          <span
+            className={cn(
+              'text-[0.9375rem] leading-snug font-medium',
+              isCompact ? 'line-clamp-2 break-words' : 'truncate',
+              live ? 'text-accent' : 'text-ink',
+            )}
+          >
+            {name}
+          </span>
           {facts}
         </span>
         {audio && !compact && (
@@ -178,7 +219,10 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
               aria-label={`Meters for ${label}`}
               aria-expanded={metersOpen}
               aria-controls={metersOpen ? `meters-${version.id}` : undefined}
-              className={cn('relative z-[1] shrink-0 rounded-full', metersOpen ? 'text-accent' : 'text-ink-muted hover:text-accent')}
+              className={cn(
+                'relative z-[1] shrink-0 rounded-full',
+                metersOpen ? 'text-accent' : 'text-ink-muted hover:text-accent',
+              )}
             >
               <Activity size={16} aria-hidden="true" />
               {metersOpen && <Led className="absolute top-2 right-2" />}
@@ -186,8 +230,20 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
           </Tip>
         )}
         {movable && (
-          <LaneMenu title={`Move v${version.number} to`} value={lane} options={LANES} test={test} onChange={(to) => (to === 'final' && test ? askWav() : void t.move(version, to as Lane))}>
-            <Button ref={moveButton} variant="ghost" size="icon" aria-label={`Move v${version.number}, now in ${lane === 'final' ? 'the final' : lane === 'master' ? 'Masters' : 'Mixes'}`} className="relative z-[1] shrink-0 rounded-full text-ink-muted hover:text-accent">
+          <LaneMenu
+            title={`Move v${version.number} to`}
+            value={lane}
+            options={LANES}
+            test={test}
+            onChange={(to) => (to === 'final' && test ? askWav() : void t.move(version, to as Lane))}
+          >
+            <Button
+              ref={moveButton}
+              variant="ghost"
+              size="icon"
+              aria-label={`Move v${version.number}, now in ${lane === 'final' ? 'the final' : lane === 'master' ? 'Masters' : 'Mixes'}`}
+              className="relative z-[1] shrink-0 rounded-full text-ink-muted hover:text-accent"
+            >
               <ArrowUpDown size={16} aria-hidden="true" />
             </Button>
           </LaneMenu>
@@ -195,7 +251,14 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
         {!movable && !released && !isCompact && <span aria-hidden="true" className="size-11 shrink-0" />}
         {released && (
           <Tip label="Replace" side="left">
-            <Button variant="ghost" size="icon" onClick={() => t.pick(target, propose)} aria-label={`Replace ${version.filename}`} disabled={Boolean(replacing)} className="relative z-[1] shrink-0 rounded-full text-ink-muted hover:text-accent">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => t.pick(target, propose)}
+              aria-label={`Replace ${version.filename}`}
+              disabled={Boolean(replacing)}
+              className="relative z-[1] shrink-0 rounded-full text-ink-muted hover:text-accent"
+            >
               <RefreshCw size={16} aria-hidden="true" />
             </Button>
           </Tip>
@@ -219,7 +282,9 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1, transition: SPRINGS.GLIDE }}
             exit={{ height: 0, opacity: 0, transition: TWEENS.FADE }}
-            onAnimationComplete={() => document.getElementById(`meters-${version.id}`)?.scrollIntoView({ block: 'nearest' })}
+            onAnimationComplete={() =>
+              document.getElementById(`meters-${version.id}`)?.scrollIntoView({ block: 'nearest' })
+            }
             onKeyDown={(e) => e.key === 'Escape' && closeMeters()}
             className="overflow-hidden"
           >
@@ -230,20 +295,39 @@ export function VersionRow({ t, version, slide, compact }: { t: TrackState; vers
         )}
       </AnimatePresence>
       {proposed && (
-        <li role="group" aria-label="Replace this file?" className="surface-item flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 ring-1 ring-accent-secondary/40">
+        <li
+          role="group"
+          aria-label="Replace this file?"
+          className="surface-item flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 ring-1 ring-accent-secondary/40"
+        >
           <p className="min-w-0 flex-1 basis-60 text-sm text-ink-soft">
-            Replace <span className="font-medium text-ink">{version.filename}</span> with <span className="font-medium text-ink">{proposed.name}</span>? The old file is erased.
+            Replace <span className="font-medium text-ink">{version.filename}</span> with{' '}
+            <span className="font-medium text-ink">{proposed.name}</span>? The old file is erased.
           </p>
           <Button variant="ghost" size="sm" onClick={() => setProposed(null)}>
             Keep
           </Button>
-          <Button size="sm" autoFocus onClick={() => (t.uploads.add([{ file: proposed, target }], { replaces: version.id }), setProposed(null))}>
+          <Button
+            size="sm"
+            autoFocus
+            onClick={() => (t.uploads.add([{ file: proposed, target }], { replaces: version.id }), setProposed(null))}
+          >
             Replace
           </Button>
         </li>
       )}
-      {refused && <li role="status" className="px-4 pb-2 text-[0.8125rem] text-ink-soft">{refused}</li>}
-      {replacing && <UploadRow pending={replacing} onRetry={() => t.uploads.retry(replacing.key)} onDismiss={() => t.uploads.dismiss(replacing.key)} />}
+      {refused && (
+        <li role="status" className="px-4 pb-2 text-[0.8125rem] text-ink-soft">
+          {refused}
+        </li>
+      )}
+      {replacing && (
+        <UploadRow
+          pending={replacing}
+          onRetry={() => t.uploads.retry(replacing.key)}
+          onDismiss={() => t.uploads.dismiss(replacing.key)}
+        />
+      )}
     </>
   )
 }
@@ -270,7 +354,9 @@ function Loudness({ a }: { a: Measured }) {
   return (
     <span className="readout flex items-center gap-1.5 whitespace-nowrap text-ink-soft">
       <Activity size={13} aria-hidden="true" className="text-accent" />
-      <span data-numeric>{reading(a.lufs!)} LUFS · {reading(a.truePeak, 1, true)} dBTP</span>
+      <span data-numeric>
+        {reading(a.lufs!)} LUFS · {reading(a.truePeak, 1, true)} dBTP
+      </span>
       {over && (
         <Tip label="Most platforms ask for −1 dBTP or lower" side="top" toggle>
           <button type="button" className="flex items-center rounded">

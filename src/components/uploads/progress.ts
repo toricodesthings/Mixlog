@@ -2,7 +2,11 @@
 
 /** "84 KB", "48.2 MB", "1.24 GB". */
 export const sizeOf = (bytes: number) =>
-  bytes < 1024 ** 2 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : bytes < 1024 ** 3 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${(bytes / 1024 ** 3).toFixed(2)} GB`
+  bytes < 1024 ** 2
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : bytes < 1024 ** 3
+      ? `${(bytes / 1024 ** 2).toFixed(1)} MB`
+      : `${(bytes / 1024 ** 3).toFixed(2)} GB`
 
 /** "12.4 of 48.0 MB": the share of `bytes` sent so far. */
 export function sentOf(share: number, bytes: number) {

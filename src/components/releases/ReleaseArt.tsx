@@ -18,7 +18,23 @@ const monogramOf = (title: string) => (title.match(/[\p{L}\p{N}]/u)?.[0] ?? '♪
 /** A release's cover: its current artwork, or a monogram pressed from its title (grooves and all) until it has one. Decorative; the title sits beside it.
  *  Its artwork on its way is a clip-shaped skeleton, fading into the image once it's here.
  *  Its preview by default; `full` loads the original (the Artwork part). `src` shows a picked image before it's uploaded. */
-export function ReleaseArt({ title, id, artworkId, src, full, size, className }: { title: string; id?: string; artworkId: string | null; src?: string; full?: boolean; size: keyof typeof SIZES; className?: string }) {
+export function ReleaseArt({
+  title,
+  id,
+  artworkId,
+  src,
+  full,
+  size,
+  className,
+}: {
+  title: string
+  id?: string
+  artworkId: string | null
+  src?: string
+  full?: boolean
+  size: keyof typeof SIZES
+  className?: string
+}) {
   const [broken, setBroken] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<string | null>(null)
   const url = src ?? (artworkId && (full ? fileUrl : previewUrl)(artworkId))
@@ -26,7 +42,12 @@ export function ReleaseArt({ title, id, artworkId, src, full, size, className }:
   return (
     <span
       aria-hidden="true"
-      className={cn('relative block shrink-0 overflow-hidden shadow-[0_8px_24px_-10px_rgb(0_0_0/0.6)]', SIZES[size], showImage && loaded !== url && 'skeleton', className)}
+      className={cn(
+        'relative block shrink-0 overflow-hidden shadow-[0_8px_24px_-10px_rgb(0_0_0/0.6)]',
+        SIZES[size],
+        showImage && loaded !== url && 'skeleton',
+        className,
+      )}
       style={{ '--art-hue': idHue(id ?? title) } as React.CSSProperties}
     >
       {showImage ? (
@@ -45,10 +66,15 @@ export function ReleaseArt({ title, id, artworkId, src, full, size, className }:
             if (artworkId && !src && !full) void readPalette(url).catch(() => {})
           }}
           onError={() => setBroken(url)}
-          className={cn('size-full object-cover transition-opacity duration-(--duration-smooth)', loaded === url ? 'opacity-100' : 'opacity-0')}
+          className={cn(
+            'size-full object-cover transition-opacity duration-(--duration-smooth)',
+            loaded === url ? 'opacity-100' : 'opacity-0',
+          )}
         />
       ) : (
-        <span className="art-monogram flex size-full items-center justify-center font-display font-semibold">{monogramOf(title)}</span>
+        <span className="art-monogram flex size-full items-center justify-center font-display font-semibold">
+          {monogramOf(title)}
+        </span>
       )}
       <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
     </span>

@@ -35,7 +35,19 @@ export function ReleaseTracks(data: ReleaseData) {
   if (tracks.length === 0) {
     return (
       <>
-        <EmptyState title="No tracks yet" readout="Trk 00" flat action={grows && <Button onClick={() => void adding.show()}><Plus size={16} aria-hidden="true" />Add a track</Button>}>
+        <EmptyState
+          title="No tracks yet"
+          readout="Trk 00"
+          flat
+          action={
+            grows && (
+              <Button onClick={() => void adding.show()}>
+                <Plus size={16} aria-hidden="true" />
+                Add a track
+              </Button>
+            )
+          }
+        >
           Its tracks line up here in order, each with its mixes, masters and final.
         </EmptyState>
         {dialog}
@@ -81,11 +93,20 @@ export function TrackPage(data: ReleaseData & { track: TrackRow }) {
   return (
     <WithMeters data={data}>
       <div className="flex flex-col gap-4">
-        <Link {...releaseLink(section, data.release.id, 'tracks')} className="flex w-fit items-center gap-1 rounded text-[0.8125rem] font-medium text-accent hover:underline hover:underline-offset-4">
+        <Link
+          {...releaseLink(section, data.release.id, 'tracks')}
+          className="flex w-fit items-center gap-1 rounded text-[0.8125rem] font-medium text-accent hover:underline hover:underline-offset-4"
+        >
           <ChevronLeft size={14} aria-hidden="true" />
           All tracks
         </Link>
-        <TrackLanes data={data} track={data.track} number={data.tracks.indexOf(data.track) + 1} filesOver={filesOver} uploads />
+        <TrackLanes
+          data={data}
+          track={data.track}
+          number={data.tracks.indexOf(data.track) + 1}
+          filesOver={filesOver}
+          uploads
+        />
       </div>
     </WithMeters>
   )
@@ -97,7 +118,21 @@ export function TrackPage(data: ReleaseData & { track: TrackRow }) {
  * shipped and nothing else: the final and its alternates, one row each, or the empty Final slot. `uploads`: it's the
  * page's one track, so the header's Upload (`?upload`) opens over it.
  */
-function TrackLanes({ data, track, number, link, filesOver, uploads }: { data: ReleaseData; track: TrackRow; number: number | null; link?: LinkOptions; filesOver: boolean; uploads?: boolean }) {
+function TrackLanes({
+  data,
+  track,
+  number,
+  link,
+  filesOver,
+  uploads,
+}: {
+  data: ReleaseData
+  track: TrackRow
+  number: number | null
+  link?: LinkOptions
+  filesOver: boolean
+  uploads?: boolean
+}) {
   const t = useTrack(data, track)
   const upload = useUploadParam()
   const slide = useHoverSlide()
@@ -119,9 +154,16 @@ function TrackLanes({ data, track, number, link, filesOver, uploads }: { data: R
     <section aria-label={track.title} className="surface-card rounded-3xl p-2 sm:p-3">
       {heading &&
         (link ? (
-          <Link {...link} className="group press flex min-h-12 items-center gap-3 rounded-2xl px-3 sm:rounded-xl transition-colors hover:bg-accent-dim">
+          <Link
+            {...link}
+            className="group press flex min-h-12 items-center gap-3 rounded-2xl px-3 sm:rounded-xl transition-colors hover:bg-accent-dim"
+          >
             {heading}
-            <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent" />
+            <ChevronRight
+              size={16}
+              aria-hidden="true"
+              className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent"
+            />
           </Link>
         ) : (
           <div className="flex min-h-12 items-center gap-3 px-3">{heading}</div>
@@ -148,7 +190,9 @@ function TrackLanes({ data, track, number, link, filesOver, uploads }: { data: R
       )}
       {t.picker}
       {uploads && upload.open && t.section === 'upcoming' && <UploadDialog t={t} />}
-      <p aria-live="polite" className="sr-only">{t.said}</p>
+      <p aria-live="polite" className="sr-only">
+        {t.said}
+      </p>
     </section>
   )
 }
@@ -162,11 +206,18 @@ function Alternates({ t }: { t: TrackState }) {
   const slide = useHoverSlide()
   const [unfolded, setUnfolded] = useState<string | null>(null)
   const { alternates, final } = t.lanes
-  const pending = t.uploads.pending.filter((p) => (ALTERNATE_CHOICES as readonly string[]).includes(p.target) && !p.replaces)
+  const pending = t.uploads.pending.filter(
+    (p) => (ALTERNATE_CHOICES as readonly string[]).includes(p.target) && !p.replaces,
+  )
   // Labelled unless it shares a lane header on a phone; alone on its row there's room to say it.
   const add = (labelled: boolean) => (
     <LaneMenu title="Add an alternate" value={null} options={ALTERNATE_CHOICES} onChange={(target) => t.pick(target)}>
-      <Button variant="ghost" size="sm" aria-label={labelled ? undefined : 'Add an alternate'} className="shrink-0 gap-1.5">
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={labelled ? undefined : 'Add an alternate'}
+        className="shrink-0 gap-1.5"
+      >
         <Plus size={15} aria-hidden="true" />
         {labelled && 'Add an alternate'}
       </Button>
@@ -186,23 +237,39 @@ function Alternates({ t }: { t: TrackState }) {
       <ol className="relative flex flex-col gap-0.5" {...slide.group}>
         {slide.light}
         {pending.map((p) => (
-          <UploadRow key={p.key} pending={p} onRetry={() => t.uploads.retry(p.key)} onDismiss={() => t.uploads.dismiss(p.key)} />
+          <UploadRow
+            key={p.key}
+            pending={p}
+            onRetry={() => t.uploads.retry(p.key)}
+            onDismiss={() => t.uploads.dismiss(p.key)}
+          />
         ))}
         {alternates.flatMap(({ kind, top, earlier }) => [
           <VersionRow key={top.id} t={t} version={top} slide={slide.row} />,
           ...(earlier.length
             ? [
                 <li key={`${kind}-earlier`}>
-                  <button type="button" onClick={() => setUnfolded(unfolded === kind ? null : kind)} aria-expanded={unfolded === kind} className="press readout min-h-11 rounded-lg px-14 text-ink-muted hover:text-accent">
+                  <button
+                    type="button"
+                    onClick={() => setUnfolded(unfolded === kind ? null : kind)}
+                    aria-expanded={unfolded === kind}
+                    className="press readout min-h-11 rounded-lg px-14 text-ink-muted hover:text-accent"
+                  >
                     {unfolded === kind ? 'Fold' : `${earlier.length} earlier`}
                   </button>
                 </li>,
               ]
             : []),
-          ...(unfolded === kind ? earlier.map((v) => <VersionRow key={v.id} t={t} version={v} slide={slide.row} />) : []),
+          ...(unfolded === kind
+            ? earlier.map((v) => <VersionRow key={v.id} t={t} version={v} slide={slide.row} />)
+            : []),
         ])}
       </ol>
-      {t.message && (ALTERNATE_CHOICES as readonly string[]).includes(t.message.target) && <p role="status" className="px-3 pb-2 text-[0.8125rem] text-ink-soft">{t.message.text}</p>}
+      {t.message && (ALTERNATE_CHOICES as readonly string[]).includes(t.message.target) && (
+        <p role="status" className="px-3 pb-2 text-[0.8125rem] text-ink-soft">
+          {t.message.text}
+        </p>
+      )}
     </section>
   )
 }

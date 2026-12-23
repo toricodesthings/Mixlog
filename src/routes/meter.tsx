@@ -13,7 +13,11 @@ export const Route = createFileRoute('/meter')({
   head: () => ({
     meta: [
       { title: 'LoudorNot Meter · Mixlog' },
-      { name: 'description', content: 'LoudorNot measures a bounce on your own device: loudness, true peak, phase, low end and what each platform does to it. Nothing is uploaded.' },
+      {
+        name: 'description',
+        content:
+          'LoudorNot measures a bounce on your own device: loudness, true peak, phase, low end and what each platform does to it. Nothing is uploaded.',
+      },
     ],
   }),
   component: MeterPage,
@@ -26,7 +30,9 @@ function MeterNotFound() {
       <Scope flat className="mb-3" />
       <p className="readout text-accent">404 · No signal</p>
       <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">Nothing at this address</h1>
-      <Link to="/meter" className="readout mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-accent">Open the meter</Link>
+      <Link to="/meter" className="readout mt-4 inline-flex min-h-11 items-center rounded-xl px-4 text-accent">
+        Open the meter
+      </Link>
     </main>
   )
 }

@@ -29,7 +29,9 @@ export function useScenePointer(host: RefObject<HTMLElement | null>, enabled = t
     let near: { el: Element & ElementCSSInlineStyle; x: number; y: number; r: number }[] = []
     const reduced = () => document.documentElement.dataset.motion === 'reduced'
     const measure = () => {
-      layers = [...el.querySelectorAll<HTMLElement>('[data-pointer-read], [data-pointer-lean], [data-pointer-lift]')].map((l) => ({
+      layers = [
+        ...el.querySelectorAll<HTMLElement>('[data-pointer-read], [data-pointer-lean], [data-pointer-lift]'),
+      ].map((l) => ({
         el: l,
         shift: Number(l.style.getPropertyValue('--shift')) || 0,
         lean: Number(l.dataset.pointerLean) || 0,
@@ -38,7 +40,12 @@ export function useScenePointer(host: RefObject<HTMLElement | null>, enabled = t
       }))
       near = [...el.querySelectorAll<Element & ElementCSSInlineStyle>('[data-pointer-near]')].map((n) => {
         const r = n.getBoundingClientRect()
-        return { el: n, x: r.left + r.width / 2, y: r.top + r.height / 2, r: Number(n.getAttribute('data-pointer-near')) || 120 }
+        return {
+          el: n,
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
+          r: Number(n.getAttribute('data-pointer-near')) || 120,
+        }
       })
     }
     const write = () => {
@@ -46,14 +53,18 @@ export function useScenePointer(host: RefObject<HTMLElement | null>, enabled = t
       const rest = !w
       for (const l of layers) {
         const s = l.el.style
-        if (l.shift) s.translate = rest ? '' : `${(-px * l.shift * (l.idle ? 0.5 : 1)).toFixed(2)}px ${(-py * l.shift * (l.idle ? 0.15 : 0.3)).toFixed(2)}px`
+        if (l.shift)
+          s.translate = rest
+            ? ''
+            : `${(-px * l.shift * (l.idle ? 0.5 : 1)).toFixed(2)}px ${(-py * l.shift * (l.idle ? 0.15 : 0.3)).toFixed(2)}px`
         else if (l.lean) s.rotate = rest ? '' : `${(px * l.lean).toFixed(3)}deg`
         else if (l.side) s.opacity = (w * Math.max(0, l.side * px)).toFixed(3)
-        else s.setProperty('--px', px.toFixed(3)), s.setProperty('--py', py.toFixed(3))
+        else (s.setProperty('--px', px.toFixed(3)), s.setProperty('--py', py.toFixed(3)))
       }
       const box = el.getBoundingClientRect()
       const [cx, cy] = [box.left + ((px + 1) / 2) * box.width, box.top + ((py + 1) / 2) * box.height]
-      for (const n of near) n.el.style.setProperty('--near', (w * Math.max(0, 1 - Math.hypot(cx - n.x, cy - n.y) / n.r)).toFixed(2))
+      for (const n of near)
+        n.el.style.setProperty('--near', (w * Math.max(0, 1 - Math.hypot(cx - n.x, cy - n.y) / n.r)).toFixed(2))
     }
     const tick = (t: number) => {
       // About 400 ms to settle toward the pointer, 600 ms back to rest

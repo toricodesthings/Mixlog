@@ -17,7 +17,6 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
 // so nothing in it can navigate or run. Its text layer stays, so terms can be selected and copied.
 const PDF_OPTIONS = { enableXfa: false }
 
-
 /** A Word document's text, in a frame with no scripts, no origin and nowhere to go: links open nothing. */
 const wordPage = (html: string) => `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
@@ -30,7 +29,12 @@ const wordPage = (html: string) => `<!doctype html><html><head><meta charset="ut
 /** One license, read in place: a PDF as pages on a desk with zoom and paging, a .docx as its text. A .doc (Word
  *  97–2003) can't be read in a browser, so it says so and offers the file. Loaded lazily by LicenseControl. */
 export default function LicenseDocument({ version }: { version: VersionRow }) {
-  const [state, setState] = useState<{ status: 'reading'; arrived: number } | { status: 'pdf'; data: Uint8Array } | { status: 'word'; html: string } | { status: 'failed' }>({ status: 'reading', arrived: 0 })
+  const [state, setState] = useState<
+    | { status: 'reading'; arrived: number }
+    | { status: 'pdf'; data: Uint8Array }
+    | { status: 'word'; html: string }
+    | { status: 'failed' }
+  >({ status: 'reading', arrived: 0 })
   const word = version.content_type === 'application/msword'
 
   useEffect(() => {
@@ -38,8 +42,13 @@ export default function LicenseDocument({ version }: { version: VersionRow }) {
     let live = true
     void (async () => {
       try {
-        const bytes = await readFile(version.id, version.size, (arrived) => live && setState({ status: 'reading', arrived }))
-        if (version.content_type === 'application/pdf') return live && setState({ status: 'pdf', data: new Uint8Array(bytes) })
+        const bytes = await readFile(
+          version.id,
+          version.size,
+          (arrived) => live && setState({ status: 'reading', arrived }),
+        )
+        if (version.content_type === 'application/pdf')
+          return live && setState({ status: 'pdf', data: new Uint8Array(bytes) })
         const mammoth = await import('mammoth')
         const { value } = await mammoth.convertToHtml({ arrayBuffer: bytes })
         if (live) setState({ status: 'word', html: value })
@@ -50,10 +59,28 @@ export default function LicenseDocument({ version }: { version: VersionRow }) {
     return () => void (live = false)
   }, [version.id, version.size, version.content_type, word])
 
-  if (word) return <Unreadable version={version}>A Word 97–2003 document opens in Word, not here. Download it to read it.</Unreadable>
-  if (state.status === 'failed') return <Unreadable version={version}>Couldn’t read this license here. It’s stored as uploaded: download it to open it.</Unreadable>
+  if (word)
+    return (
+      <Unreadable version={version}>
+        A Word 97–2003 document opens in Word, not here. Download it to read it.
+      </Unreadable>
+    )
+  if (state.status === 'failed')
+    return (
+      <Unreadable version={version}>
+        Couldn’t read this license here. It’s stored as uploaded: download it to open it.
+      </Unreadable>
+    )
   if (state.status === 'reading') return <Reading arrived={state.arrived} />
-  if (state.status === 'word') return <iframe title={`License: ${version.filename}`} sandbox="" srcDoc={wordPage(state.html)} className="block size-full" />
+  if (state.status === 'word')
+    return (
+      <iframe
+        title={`License: ${version.filename}`}
+        sandbox=""
+        srcDoc={wordPage(state.html)}
+        className="block size-full"
+      />
+    )
   return <PdfPages data={state.data} version={version} />
 }
 
@@ -91,14 +118,36 @@ function PdfPages({ data, version }: { data: Uint8Array; version: VersionRow }) 
   const pages = sizes?.length ?? 0
   return (
     <div className="relative size-full">
-      <div ref={scroller} onScroll={track} className="size-full overflow-auto overscroll-contain [scrollbar-gutter:stable_both-edges]">
-        <Document file={file} options={PDF_OPTIONS} onLoadSuccess={(pdf) => void loaded(pdf)} onLoadError={() => setFailed(true)} loading={null} error={null}>
+      <div
+        ref={scroller}
+        onScroll={track}
+        className="size-full overflow-auto overscroll-contain [scrollbar-gutter:stable_both-edges]"
+      >
+        <Document
+          file={file}
+          options={PDF_OPTIONS}
+          onLoadSuccess={(pdf) => void loaded(pdf)}
+          onLoadError={() => setFailed(true)}
+          loading={null}
+          error={null}
+        >
           <div className="mx-auto flex w-fit min-w-full flex-col items-center gap-4 px-4 pt-[calc(env(safe-area-inset-top)+var(--chrome,0px))] pb-28 sm:gap-6 sm:px-8 sm:pt-8">
             {scale > 0 &&
               sizes!.map((size, i) => (
                 // The paper is laid down at its size first; the page draws onto it, so arriving never flashes.
-                <div key={i} ref={(el) => void (pageRefs.current[i] = el)} className="relative shrink-0 overflow-hidden rounded-md bg-white shadow-[0_18px_44px_-18px_rgb(0_0_0/0.6)] ring-1 ring-black/10" style={{ width: Math.round(size.width * scale), height: Math.round(size.height * scale) }}>
-                  <Page pageNumber={i + 1} width={Math.round(size.width * scale)} renderAnnotationLayer={false} loading={null} onRenderSuccess={i === 0 ? () => setPainted(true) : undefined} />
+                <div
+                  key={i}
+                  ref={(el) => void (pageRefs.current[i] = el)}
+                  className="relative shrink-0 overflow-hidden rounded-md bg-white shadow-[0_18px_44px_-18px_rgb(0_0_0/0.6)] ring-1 ring-black/10"
+                  style={{ width: Math.round(size.width * scale), height: Math.round(size.height * scale) }}
+                >
+                  <Page
+                    pageNumber={i + 1}
+                    width={Math.round(size.width * scale)}
+                    renderAnnotationLayer={false}
+                    loading={null}
+                    onRenderSuccess={i === 0 ? () => setPainted(true) : undefined}
+                  />
                 </div>
               ))}
           </div>
@@ -109,11 +158,16 @@ function PdfPages({ data, version }: { data: Uint8Array; version: VersionRow }) 
 
       {pages > 0 && (
         <ViewerBar shown={painted}>
-          <ViewerTool label="Previous page" onClick={() => go(current - 1)} disabled={current <= 1}><ChevronUp size={16} /></ViewerTool>
+          <ViewerTool label="Previous page" onClick={() => go(current - 1)} disabled={current <= 1}>
+            <ChevronUp size={16} />
+          </ViewerTool>
           <span data-numeric className="readout min-w-14 text-center text-ink-soft" aria-live="polite">
-            <span className="sr-only">Page </span><span className="text-ink">{current}</span> / {pages}
+            <span className="sr-only">Page </span>
+            <span className="text-ink">{current}</span> / {pages}
           </span>
-          <ViewerTool label="Next page" onClick={() => go(current + 1)} disabled={current >= pages}><ChevronDown size={16} /></ViewerTool>
+          <ViewerTool label="Next page" onClick={() => go(current + 1)} disabled={current >= pages}>
+            <ChevronDown size={16} />
+          </ViewerTool>
           <ViewerDivider />
           <ZoomTools zoom={zoom} />
         </ViewerBar>
@@ -127,7 +181,9 @@ function Unreadable({ version, children }: { version: VersionRow; children: stri
     <div className="flex size-full flex-col items-center justify-center gap-4 p-8 text-center">
       <p className="max-w-sm text-[0.9375rem] text-ink-soft">{children}</p>
       <Button asChild variant="secondary">
-        <a href={downloadUrl(version.id)} download={version.filename}>Download {version.filename}</a>
+        <a href={downloadUrl(version.id)} download={version.filename}>
+          Download {version.filename}
+        </a>
       </Button>
     </div>
   )

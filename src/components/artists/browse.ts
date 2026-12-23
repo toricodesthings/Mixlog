@@ -33,12 +33,17 @@ const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensiti
 
 /** Every word of the query, in any order, any case, accents ignored, against the name and the role; then the order:
  *  A to Z, most tracks first, or grouped by role (no role last). Ties fall back to A to Z. */
-export function matchArtists<T extends Pick<ArtistRow, 'name' | 'role' | 'track_count'>>(artists: T[], query: string, sort: ArtistSort = 'name'): T[] {
+export function matchArtists<T extends Pick<ArtistRow, 'name' | 'role' | 'track_count'>>(
+  artists: T[],
+  query: string,
+  sort: ArtistSort = 'name',
+): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean)
   const first = {
     name: () => 0,
     tracks: (a: T, b: T) => b.track_count - a.track_count,
-    role: (a: T, b: T) => (a.role === null) !== (b.role === null) ? (a.role === null ? 1 : -1) : byName(a.role ?? '', b.role ?? ''),
+    role: (a: T, b: T) =>
+      (a.role === null) !== (b.role === null) ? (a.role === null ? 1 : -1) : byName(a.role ?? '', b.role ?? ''),
   }[sort]
   return artists
     .filter((a) => words.every((w) => fold(`${a.name} ${a.role ?? ''}`).includes(w)))

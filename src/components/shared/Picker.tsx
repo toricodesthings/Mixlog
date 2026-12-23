@@ -1,4 +1,14 @@
-import { Fragment, useEffect, useId, useMemo, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
 import { cn, matchesEvery } from '../../lib/utils'
@@ -9,7 +19,15 @@ import { EmptyState } from './EmptyState'
 
 /** A group of rows, drawn as a lane is on Tracks: its heading (an icon, the label and a count), a rule down its left,
  *  lit when `lit`; `section` (a track's title) heads the groups under it. */
-export type PickerGroup<T> = { id: string; label: string | null; icon?: ReactNode; count?: number; section?: string | null; lit?: boolean; items: T[] }
+export type PickerGroup<T> = {
+  id: string
+  label: string | null
+  icon?: ReactNode
+  count?: number
+  section?: string | null
+  lit?: boolean
+  items: T[]
+}
 
 /**
  * Pick one thing from a searchable, grouped list: a `Composer` (a dialog with a mouse, the glass sheet on a phone)
@@ -19,7 +37,23 @@ export type PickerGroup<T> = { id: string; label: string | null; icon?: ReactNod
  * groups, the highlight, keys and the empty state; the caller supplies the groups, each row's search text, and draws
  * the row. `problem` stands in for the list when it couldn't load; `tone` gives it a release's light.
  */
-export function Picker<T>({ title, icon, eyebrow, groups, keyOf, textOf, renderRow, onPick, onClose, initial, label, placeholder, empty, problem, tone }: {
+export function Picker<T>({
+  title,
+  icon,
+  eyebrow,
+  groups,
+  keyOf,
+  textOf,
+  renderRow,
+  onPick,
+  onClose,
+  initial,
+  label,
+  placeholder,
+  empty,
+  problem,
+  tone,
+}: {
   title: string
   icon?: ComponentProps<typeof Composer>['icon']
   eyebrow?: ReactNode
@@ -42,7 +76,13 @@ export function Picker<T>({ title, icon, eyebrow, groups, keyOf, textOf, renderR
 }) {
   const { isTouch } = useShellMode()
   const [query, setQuery] = useState('')
-  const shown = useMemo(() => (groups ?? []).map((g) => ({ ...g, items: g.items.filter((item) => matchesEvery(textOf(item), query)) })).filter((g) => g.items.length), [groups, query, textOf])
+  const shown = useMemo(
+    () =>
+      (groups ?? [])
+        .map((g) => ({ ...g, items: g.items.filter((item) => matchesEvery(textOf(item), query)) }))
+        .filter((g) => g.items.length),
+    [groups, query, textOf],
+  )
   const flat = shown.flatMap((g) => g.items)
   const [highlight, setHighlight] = useState<string | null>(initial ?? null)
   const current = flat.find((item) => keyOf(item) === highlight) ?? flat[0]
@@ -80,7 +120,14 @@ export function Picker<T>({ title, icon, eyebrow, groups, keyOf, textOf, renderR
   }
 
   return (
-    <Composer onClose={onClose} title={title} icon={icon} eyebrow={eyebrow} tone={tone} className="gap-4 sm:max-w-2xl [&>*]:min-w-0">
+    <Composer
+      onClose={onClose}
+      title={title}
+      icon={icon}
+      eyebrow={eyebrow}
+      tone={tone}
+      className="gap-4 sm:max-w-2xl [&>*]:min-w-0"
+    >
       <SearchField
         value={query}
         onValueChange={(next) => (setQuery(next), setHighlight(null))}
@@ -93,67 +140,82 @@ export function Picker<T>({ title, icon, eyebrow, groups, keyOf, textOf, renderR
         aria-controls={problem || groups === null ? undefined : `${id}-list`}
         aria-activedescendant={current ? optionId(current) : undefined}
       />
-      {problem ?? (groups === null ? (
-        <ul aria-busy="true" className="flex flex-col gap-1.5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <li key={i} className="flex min-h-14 items-center gap-3 px-2">
-              <Skeleton className="size-8 rounded-full" />
-              <Skeleton className="h-3.5 flex-1 rounded-full" />
-              <Skeleton className="h-3 w-14 rounded-full" />
-            </li>
-          ))}
-        </ul>
-      ) : flat.length === 0 ? (
-        <EmptyState flat readout="No signal" title={empty}>
-          Try fewer words, or a version number like v4.
-        </EmptyState>
-      ) : (
-        // Nothing between the listbox and an option is positioned: the light measures each row against the listbox
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- listbox; the field holds focus (aria-activedescendant)
-        <ul id={`${id}-list`} role="listbox" aria-label={title} {...slide.group} className="relative -mx-1 flex max-h-[min(34rem,62dvh)] flex-col overflow-y-auto px-1 pb-1">
-          {slide.light}
-          {shown.map((g, i) => {
-            const heading = g.label && (g.section ? `${g.section}, ${g.label}` : g.label)
-            return (
-              <Fragment key={g.id}>
-                {g.section && g.section !== shown[i - 1]?.section && (
-                  <li role="presentation" className="px-2 pt-4 pb-1 font-display text-base font-semibold text-ink">{g.section}</li>
-                )}
-                <li role="presentation" className={cn('ml-1.5 flex flex-col border-l pl-1.5', g.lit ? 'border-accent/70' : 'border-line-strong')}>
-                  {g.label && (
-                    <p role="presentation" className="readout flex min-h-9 items-center gap-2 px-2 text-ink-muted">
-                      {g.icon}
-                      {g.label}
-                      {g.count !== undefined && <span data-numeric>· {g.count}</span>}
-                    </p>
+      {problem ??
+        (groups === null ? (
+          <ul aria-busy="true" className="flex flex-col gap-1.5">
+            {Array.from({ length: 5 }, (_, i) => (
+              <li key={i} className="flex min-h-14 items-center gap-3 px-2">
+                <Skeleton className="size-8 rounded-full" />
+                <Skeleton className="h-3.5 flex-1 rounded-full" />
+                <Skeleton className="h-3 w-14 rounded-full" />
+              </li>
+            ))}
+          </ul>
+        ) : flat.length === 0 ? (
+          <EmptyState flat readout="No signal" title={empty}>
+            Try fewer words, or a version number like v4.
+          </EmptyState>
+        ) : (
+          // Nothing between the listbox and an option is positioned: the light measures each row against the listbox
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- listbox; the field holds focus (aria-activedescendant)
+          <ul
+            id={`${id}-list`}
+            role="listbox"
+            aria-label={title}
+            {...slide.group}
+            className="relative -mx-1 flex max-h-[min(34rem,62dvh)] flex-col overflow-y-auto px-1 pb-1"
+          >
+            {slide.light}
+            {shown.map((g, i) => {
+              const heading = g.label && (g.section ? `${g.section}, ${g.label}` : g.label)
+              return (
+                <Fragment key={g.id}>
+                  {g.section && g.section !== shown[i - 1]?.section && (
+                    <li role="presentation" className="px-2 pt-4 pb-1 font-display text-base font-semibold text-ink">
+                      {g.section}
+                    </li>
                   )}
-                  <ul role="group" aria-label={heading || undefined} className="flex flex-col gap-0.5">
-                    {g.items.map((item) => {
-                      const on = current === item
-                      return (
-                        // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- keys live on the search field (aria-activedescendant)
-                        <li
-                          key={keyOf(item)}
-                          id={optionId(item)}
-                          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- listbox option; the field holds focus (aria-activedescendant)
-                          role="option"
-                          aria-selected={on}
-                          {...slide.row}
-                          onClick={() => onPick(item)}
-                          onPointerMove={isTouch ? undefined : () => setHighlight(keyOf(item))}
-                          className="group playhead-sweep relative flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl px-2"
-                        >
-                          {renderRow(item, on)}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </li>
-              </Fragment>
-            )
-          })}
-        </ul>
-      ))}
+                  <li
+                    role="presentation"
+                    className={cn(
+                      'ml-1.5 flex flex-col border-l pl-1.5',
+                      g.lit ? 'border-accent/70' : 'border-line-strong',
+                    )}
+                  >
+                    {g.label && (
+                      <p role="presentation" className="readout flex min-h-9 items-center gap-2 px-2 text-ink-muted">
+                        {g.icon}
+                        {g.label}
+                        {g.count !== undefined && <span data-numeric>· {g.count}</span>}
+                      </p>
+                    )}
+                    <ul role="group" aria-label={heading || undefined} className="flex flex-col gap-0.5">
+                      {g.items.map((item) => {
+                        const on = current === item
+                        return (
+                          // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- keys live on the search field (aria-activedescendant)
+                          <li
+                            key={keyOf(item)}
+                            id={optionId(item)}
+                            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- listbox option; the field holds focus (aria-activedescendant)
+                            role="option"
+                            aria-selected={on}
+                            {...slide.row}
+                            onClick={() => onPick(item)}
+                            onPointerMove={isTouch ? undefined : () => setHighlight(keyOf(item))}
+                            className="group playhead-sweep relative flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl px-2"
+                          >
+                            {renderRow(item, on)}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </li>
+                </Fragment>
+              )
+            })}
+          </ul>
+        ))}
     </Composer>
   )
 }

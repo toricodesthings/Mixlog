@@ -10,12 +10,23 @@ const ZONE: MoonZone = { x: [0.08, 0.2], y: [0.12, 0.24] }
 function randomSong(n: number): Fingerprint {
   let a = hash32(`song-${n}`)
   const r = () => ((a = Math.imul(a ^ (a >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296
-  return { ...DEFAULT_FINGERPRINT, loud: r(), dyn: r(), width: r(), weather: r(), peak: r(), length: r(), env: DEFAULT_FINGERPRINT.env.map(() => 0.1 + 0.9 * r()) }
+  return {
+    ...DEFAULT_FINGERPRINT,
+    loud: r(),
+    dyn: r(),
+    width: r(),
+    weather: r(),
+    peak: r(),
+    length: r(),
+    env: DEFAULT_FINGERPRINT.env.map(() => 0.1 + 0.9 * r()),
+  }
 }
 
 /** A path's first shape as points, without the corners that close a fill below the band. */
 const ridgeOf = (d: string) =>
-  [...d.split('Z')[0].matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const).filter(([, y]) => y < 300)
+  [...d.split('Z')[0].matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)]
+    .map((m) => [Number(m[1]), Number(m[2])] as const)
+    .filter(([, y]) => y < 300)
 
 const FINGERPRINTS: Record<string, Fingerprint> = {
   default: DEFAULT_FINGERPRINT,
@@ -52,7 +63,11 @@ describe('sceneOf', () => {
   it('draws the default night for anything that is not a fingerprint', () => {
     const fallback = sceneOf('bad', null, ZONE)
     const { peak: _, ...missing } = FINGERPRINTS.loud
-    for (const bad of [missing, { ...FINGERPRINTS.loud, env: FINGERPRINTS.loud.env.slice(0, 22) }, JSON.stringify(FINGERPRINTS.loud)]) {
+    for (const bad of [
+      missing,
+      { ...FINGERPRINTS.loud, env: FINGERPRINTS.loud.env.slice(0, 22) },
+      JSON.stringify(FINGERPRINTS.loud),
+    ]) {
       expect(sceneOf('bad', bad as unknown as Fingerprint, ZONE).land.back).toBe(fallback.land.back)
     }
   })
@@ -61,8 +76,22 @@ describe('sceneOf', () => {
     for (const [id, fp, zone] of SWEEP) {
       for (const frame of [1920, 1280, 840]) {
         const { land } = sceneOf(id, fp, zone, frame)
-        for (const d of [land.back, land.distant, land.far, land.signal, land.banks, land.near, land.tree, land.treeLeaves, land.treeLimbs, land.treeLit, land.knoll]) expect(d).toMatch(/^[MLQHVZAa\d\s,.-]+$/)
-        for (const d of [land.back, land.distant, land.far, land.signal]) expect(ridgeOf(d).length, `${id}@${frame}`).toBeGreaterThanOrEqual(12)
+        for (const d of [
+          land.back,
+          land.distant,
+          land.far,
+          land.signal,
+          land.banks,
+          land.near,
+          land.tree,
+          land.treeLeaves,
+          land.treeLimbs,
+          land.treeLit,
+          land.knoll,
+        ])
+          expect(d).toMatch(/^[MLQHVZAa\d\s,.-]+$/)
+        for (const d of [land.back, land.distant, land.far, land.signal])
+          expect(ridgeOf(d).length, `${id}@${frame}`).toBeGreaterThanOrEqual(12)
       }
     }
   }, 20_000) // 1,500 scenes: past the default 5 s when the whole suite runs at once
@@ -82,7 +111,10 @@ describe('sceneOf', () => {
   })
 
   it('places the moon by the song: its side where the energy sits, its height by the dynamics', () => {
-    const early = { ...FINGERPRINTS.default, env: [1, 1, 1, 1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1] }
+    const early = {
+      ...FINGERPRINTS.default,
+      env: [1, 1, 1, 1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+    }
     const late = { ...early, env: [...early.env].reverse() }
     expect(sceneOf('m', early, ZONE).sky.moon.side).toBe(-1)
     expect(sceneOf('m', late, ZONE).sky.moon.side).toBe(1)
@@ -145,7 +177,8 @@ describe('sceneOf', () => {
       }
       // A cottage up on a mid bank never stands on a near house's roof (the beacon's hut, last, is on the cliffs)
       const near = land.hamlet.filter((h) => !h.far)
-      for (const cottage of land.hamlet.slice(0, -1).filter((h) => h.far)) for (const h of near) expect(Math.abs(cottage.x - h.x)).toBeGreaterThanOrEqual(40)
+      for (const cottage of land.hamlet.slice(0, -1).filter((h) => h.far))
+        for (const h of near) expect(Math.abs(cottage.x - h.x)).toBeGreaterThanOrEqual(40)
     }
   })
 
@@ -158,16 +191,22 @@ describe('sceneOf', () => {
 
   it('is pinned for three fixtures, so no change moves a pixel by accident (bump SCENE and these on purpose)', () => {
     const pin = (id: string, fp: Fingerprint | null) => hash32(JSON.stringify(sceneOf(id, fp, ZONES.summaryDesktop)))
-    expect([pin('pin-1', null), pin('pin-2', FINGERPRINTS.loud), pin('pin-3', FINGERPRINTS.quiet)]).toEqual([868039263, 2041260166, 26953507])
+    expect([pin('pin-1', null), pin('pin-2', FINGERPRINTS.loud), pin('pin-3', FINGERPRINTS.quiet)]).toEqual([
+      868039263, 2041260166, 26953507,
+    ])
   })
 
   // 500 songs, each measured differently, on every screen's zone
-  const SWEEP = Array.from({ length: 500 }, (_, n) => [`sweep-${n}`, randomSong(n), Object.values(ZONES)[n % 4]] as const)
+  const SWEEP = Array.from(
+    { length: 500 },
+    (_, n) => [`sweep-${n}`, randomSong(n), Object.values(ZONES)[n % 4]] as const,
+  )
 
   it('holds the layout bands for 500 songs: peaks clear of the headroom, cliffs, ridge and water in their bands', () => {
     for (const [id, fp, zone] of SWEEP) {
       const { land } = sceneOf(id, fp, zone)
-      for (const peaks of [land.back, land.distant]) expect(Math.min(...ridgeOf(peaks).map(([, y]) => y))).toBeGreaterThanOrEqual(TOP + 10)
+      for (const peaks of [land.back, land.distant])
+        expect(Math.min(...ridgeOf(peaks).map(([, y]) => y))).toBeGreaterThanOrEqual(TOP + 10)
       const far = ridgeOf(land.far).map(([, y]) => y)
       expect(Math.min(...far)).toBeGreaterThanOrEqual(90)
       expect(Math.max(...far)).toBeLessThanOrEqual(165)
@@ -184,7 +223,10 @@ describe('sceneOf', () => {
       const inside = (x: number) => x >= 0 && x <= 840
       expect(inside(land.beacon[0]), id).toBe(true)
       expect(inside(land.hearth.x), id).toBe(true)
-      expect(land.windows.some((w) => inside(w.x)), id).toBe(true)
+      expect(
+        land.windows.some((w) => inside(w.x)),
+        id,
+      ).toBe(true)
     }
   })
 
@@ -208,26 +250,39 @@ describe('sceneOf', () => {
     expect(count('valley')).toBeGreaterThan(count('highlands'))
     expect(count('coast')).toBeGreaterThan(0)
     expect(count('highlands')).toBeGreaterThan(0)
-    for (const lm of ['mast', 'lighthouse', 'dome', 'windmill', 'bridge']) expect(nights.some((n) => n.land.landmark === lm), lm).toBe(true)
+    for (const lm of ['mast', 'lighthouse', 'dome', 'windmill', 'bridge'])
+      expect(
+        nights.some((n) => n.land.landmark === lm),
+        lm,
+      ).toBe(true)
   })
 
   it('draws each release its own constellation: a closed ring of 5–8 stars that never crosses itself, maybe a tail', () => {
     const cross = (a: readonly number[], b: readonly number[], c: readonly number[], d: readonly number[]) => {
-      const o = (p: readonly number[], q: readonly number[], r: readonly number[]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
+      const o = (p: readonly number[], q: readonly number[], r: readonly number[]) =>
+        Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]))
       return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0
     }
     const places = new Set<string>()
     for (const [id, fp, zone] of SWEEP.slice(0, 200)) {
-      const { constellation: { stars, edges }, moon } = sceneOf(id, fp, zone).sky
+      const {
+        constellation: { stars, edges },
+        moon,
+      } = sceneOf(id, fp, zone).sky
       const n = edges.findIndex(([, b]) => b === 0) + 1 // the ring closes back on its first star
       expect(n, id).toBeGreaterThanOrEqual(5)
       expect(n, id).toBeLessThanOrEqual(8)
       // Every star joined, the ring closed: as many edges as stars
       expect(edges.length, id).toBe(stars.length)
-      expect(edges.slice(0, n).every(([a, b], i) => a === i && b === (i + 1) % n), id).toBe(true)
+      expect(
+        edges.slice(0, n).every(([a, b], i) => a === i && b === (i + 1) % n),
+        id,
+      ).toBe(true)
       for (const [i, [a, b]] of edges.entries())
-        for (const [c, d] of edges.slice(i + 1)) if (new Set([a, b, c, d]).size === 4) expect(cross(stars[a], stars[b], stars[c], stars[d]), id).toBe(false)
-      for (const [l, t] of stars) expect(Math.hypot((l - (moon.x / 1920) * 100) * 1.6, t - (moon.y / 300) * 100), id).toBeGreaterThan(12)
+        for (const [c, d] of edges.slice(i + 1))
+          if (new Set([a, b, c, d]).size === 4) expect(cross(stars[a], stars[b], stars[c], stars[d]), id).toBe(false)
+      for (const [l, t] of stars)
+        expect(Math.hypot((l - (moon.x / 1920) * 100) * 1.6, t - (moon.y / 300) * 100), id).toBeGreaterThan(12)
       places.add(stars.map(([l, t]) => `${Math.round(l)},${Math.round(t)}`).join(' '))
     }
     expect(places.size).toBe(200)
@@ -249,7 +304,10 @@ describe('sceneOf', () => {
         const r = ridgeOf(d)
         return Array.from({ length: 64 }, (_, i) => {
           const x = (i / 63) * 1920
-          const j = Math.max(1, r.findIndex(([px]) => px >= x))
+          const j = Math.max(
+            1,
+            r.findIndex(([px]) => px >= x),
+          )
           return r[Math.min(j, r.length - 1)][1]
         })
       }
@@ -257,7 +315,11 @@ describe('sceneOf', () => {
     })
     let smallest = Infinity
     for (let i = 0; i < lines.length; i++)
-      for (let j = i + 1; j < lines.length; j++) smallest = Math.min(smallest, Math.sqrt(lines[i].reduce((s, v, k) => s + (v - lines[j][k]) ** 2, 0) / lines[i].length))
+      for (let j = i + 1; j < lines.length; j++)
+        smallest = Math.min(
+          smallest,
+          Math.sqrt(lines[i].reduce((s, v, k) => s + (v - lines[j][k]) ** 2, 0) / lines[i].length),
+        )
     expect(smallest).toBeGreaterThan(3)
   })
 
@@ -265,8 +327,19 @@ describe('sceneOf', () => {
     for (const [id, fp, zone] of SWEEP) {
       const { land } = sceneOf(id, fp, zone)
       // The banks' and near banks' first two shapes are their ridges; what follows them is woods
-      const lines = [land.back, land.distant, land.far, land.signal, ...land.banks.split('Z').slice(0, archetypeOf(fp) === 'coast' ? 1 : 2), ...land.near.split('Z').slice(0, 2)].map(ridgeOf)
-      const steepest = Math.max(...lines.flatMap((line) => line.slice(1).map(([x, y], i) => (x - line[i][0] > 0.5 ? Math.abs(y - line[i][1]) / (x - line[i][0]) : 0))))
+      const lines = [
+        land.back,
+        land.distant,
+        land.far,
+        land.signal,
+        ...land.banks.split('Z').slice(0, archetypeOf(fp) === 'coast' ? 1 : 2),
+        ...land.near.split('Z').slice(0, 2),
+      ].map(ridgeOf)
+      const steepest = Math.max(
+        ...lines.flatMap((line) =>
+          line.slice(1).map(([x, y], i) => (x - line[i][0] > 0.5 ? Math.abs(y - line[i][1]) / (x - line[i][0]) : 0)),
+        ),
+      )
       expect(steepest, id).toBeLessThanOrEqual(0.9)
     }
   })
@@ -282,9 +355,14 @@ describe('sceneOf', () => {
         return ay + ((by - ay) * (x - ax)) / (bx - ax || 1)
       }
       // A coast has one mid bank: its water runs off the other edge
-      for (const bank of land.banks.split('Z').slice(0, archetypeOf(fp) === 'coast' ? 1 : 2).map(ridgeOf)) {
+      for (const bank of land.banks
+        .split('Z')
+        .slice(0, archetypeOf(fp) === 'coast' ? 1 : 2)
+        .map(ridgeOf)) {
         // On the band, away from the lake, where the crest runs down to the water
-        for (const [x, y] of bank.filter(([x]) => x >= 0 && x <= 1920 && (x < land.lake.x0 - 260 || x > land.lake.x1 + 260))) {
+        for (const [x, y] of bank.filter(
+          ([x]) => x >= 0 && x <= 1920 && (x < land.lake.x0 - 260 || x > land.lake.x1 + 260),
+        )) {
           // 24 below the trace, or the water's edge where the trace runs that low
           expect(Math.abs(y - Math.min(yAt(x) + 24, land.lake.y - 8)), id).toBeLessThanOrEqual(10)
           expect(y, id).toBeGreaterThan(yAt(x))
@@ -294,7 +372,8 @@ describe('sceneOf', () => {
   })
 
   it('keeps the whole night under 60 KB for 500 songs (the markup is the model’s strings plus a few tags)', () => {
-    for (const [id, fp, zone] of SWEEP) expect(JSON.stringify(sceneOf(id, fp, zone)).length).toBeLessThanOrEqual(60 * 1024)
+    for (const [id, fp, zone] of SWEEP)
+      expect(JSON.stringify(sceneOf(id, fp, zone)).length).toBeLessThanOrEqual(60 * 1024)
   })
 
   it('lays a faint band of stars across the upper sky, clear of the moon', () => {
@@ -324,7 +403,8 @@ describe('sceneOf', () => {
 
   it('lets the song lay out the valley: the lake, the village’s bank, the tree and the lamps move from song to song', () => {
     const nights = SWEEP.slice(0, 60).map(([id, fp, zone]) => sceneOf(id, fp, zone).land)
-    const distinct = (f: (l: (typeof nights)[number]) => unknown) => new Set(nights.map((l) => JSON.stringify(f(l)))).size
+    const distinct = (f: (l: (typeof nights)[number]) => unknown) =>
+      new Set(nights.map((l) => JSON.stringify(f(l)))).size
     expect(distinct((l) => Math.sign(l.glowX - (l.lake.x0 + l.lake.x1) / 2))).toBe(2)
     expect(distinct((l) => Math.round((l.lake.x0 + l.lake.x1) / 40))).toBeGreaterThanOrEqual(6)
     expect(distinct((l) => l.hamlet.length)).toBeGreaterThanOrEqual(3)

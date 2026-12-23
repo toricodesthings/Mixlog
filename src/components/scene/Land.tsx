@@ -18,10 +18,24 @@ import { useOutgoing } from './use-outgoing'
 
 const H = 300
 
-type LandProps = { sceneId: string; fp: Fingerprint | null; zone: MoonZone; frame: number; seat?: boolean; className?: string }
+type LandProps = {
+  sceneId: string
+  fp: Fingerprint | null
+  zone: MoonZone
+  frame: number
+  seat?: boolean
+  className?: string
+}
 type ModelProps = { m: SceneModel; uid: string; seat?: boolean }
 
-const svgProps = (frame: number) => ({ viewBox: viewBoxOf(frame), preserveAspectRatio: 'xMidYMax slice', 'aria-hidden': true, focusable: false, className: 'absolute inset-0 size-full overflow-visible' }) as const
+const svgProps = (frame: number) =>
+  ({
+    viewBox: viewBoxOf(frame),
+    preserveAspectRatio: 'xMidYMax slice',
+    'aria-hidden': true,
+    focusable: false,
+    className: 'absolute inset-0 size-full overflow-visible',
+  }) as const
 
 function Grad({ id, top, base }: { id: string; top: string; base: string }) {
   return (
@@ -38,19 +52,43 @@ type Lift = { d: string; id: string; filter?: string }
 /** One depth of the land: an HTML box the pointer can lean (`--shift`, its most in px), holding its own SVG. A `lift`
  *  adds its rim twice more, lit toward each side by a fixed gradient up to 10%, in its own SVG whose opacity the pointer
  *  sets (`data-pointer-lift`): the compositor fades it, so the range never repaints. */
-function Depth({ shift, frame, children, className, lift }: { shift: number; frame: number; children: ReactNode; className?: string; lift?: Lift }) {
+function Depth({
+  shift,
+  frame,
+  children,
+  className,
+  lift,
+}: {
+  shift: number
+  frame: number
+  children: ReactNode
+  className?: string
+  lift?: Lift
+}) {
   return (
-    <div data-pointer-read className={`scene-depth absolute inset-0 ${className ?? ''}`} style={{ '--shift': shift } as CSSProperties}>
+    <div
+      data-pointer-read
+      className={`scene-depth absolute inset-0 ${className ?? ''}`}
+      style={{ '--shift': shift } as CSSProperties}
+    >
       <svg {...svgProps(frame)}>{children}</svg>
-      {lift && ([-1, 1] as const).map((side) => (
-        <svg key={side} {...svgProps(frame)} data-pointer-lift={side} style={{ opacity: 0 }}>
-          <linearGradient id={`${lift.id}${side}`} gradientUnits="userSpaceOnUse" x1="0" x2={frame} y1="0" y2="0">
-            <stop offset="0" stopColor="var(--land-rim)" stopOpacity={side === -1 ? 0.1 : 0} />
-            <stop offset="1" stopColor="var(--land-rim)" stopOpacity={side === 1 ? 0.1 : 0} />
-          </linearGradient>
-          <path d={lift.d} fill="none" stroke={`url(#${lift.id}${side})`} strokeWidth="1.4" strokeLinecap="round" filter={lift.filter} />
-        </svg>
-      ))}
+      {lift &&
+        ([-1, 1] as const).map((side) => (
+          <svg key={side} {...svgProps(frame)} data-pointer-lift={side} style={{ opacity: 0 }}>
+            <linearGradient id={`${lift.id}${side}`} gradientUnits="userSpaceOnUse" x1="0" x2={frame} y1="0" y2="0">
+              <stop offset="0" stopColor="var(--land-rim)" stopOpacity={side === -1 ? 0.1 : 0} />
+              <stop offset="1" stopColor="var(--land-rim)" stopOpacity={side === 1 ? 0.1 : 0} />
+            </linearGradient>
+            <path
+              d={lift.d}
+              fill="none"
+              stroke={`url(#${lift.id}${side})`}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              filter={lift.filter}
+            />
+          </svg>
+        ))}
     </div>
   )
 }
@@ -61,7 +99,11 @@ function Defs({ m, uid }: ModelProps) {
   return (
     <svg aria-hidden="true" className="absolute size-0">
       <defs>
-        <Grad id={`${uid}back`} top="color-mix(in oklab, var(--land-back) 70%, var(--land-haze))" base="var(--land-haze)" />
+        <Grad
+          id={`${uid}back`}
+          top="color-mix(in oklab, var(--land-back) 70%, var(--land-haze))"
+          base="var(--land-haze)"
+        />
         <Grad id={`${uid}distant`} top="var(--land-distant)" base="var(--land-haze)" />
         <Grad id={`${uid}far`} top="var(--land-far)" base="var(--land-haze)" />
         <Grad id={`${uid}signal`} top="var(--land-signal)" base="var(--land-far)" />
@@ -126,10 +168,16 @@ const Terrain = memo(function Terrain({ m, uid, sig }: ModelProps & { sig: strin
   const u = (name: string) => `url(#${uid}${name})`
   const { lake } = land
   const lit = (o: number) => Math.min(1, o * land.light)
-  const rim = (d: string, o: number, w = 1.4) => <path d={d} fill="none" stroke="var(--land-rim)" strokeWidth={w} strokeLinecap="round" opacity={lit(o)} />
+  const rim = (d: string, o: number, w = 1.4) => (
+    <path d={d} fill="none" stroke="var(--land-rim)" strokeWidth={w} strokeLinecap="round" opacity={lit(o)} />
+  )
   const lb = land.lowBank
   const fog = (cls: string, y: number, shift: number) => (
-    <div data-pointer-read className={`scene-depth scene-fog ${cls} pointer-events-none absolute inset-x-0`} style={{ '--shift': shift, top: `${((y - TOP) / (H - TOP)) * 100}%` } as CSSProperties} />
+    <div
+      data-pointer-read
+      className={`scene-depth scene-fog ${cls} pointer-events-none absolute inset-x-0`}
+      style={{ '--shift': shift, top: `${((y - TOP) / (H - TOP)) * 100}%` } as CSSProperties}
+    />
   )
   return (
     <>
@@ -146,7 +194,11 @@ const Terrain = memo(function Terrain({ m, uid, sig }: ModelProps & { sig: strin
       </Depth>
       {fog('scene-fog-high', 30, 2.5)}
       {/* The low bank lies between the ranges: behind one mountain, in front of another */}
-      <div data-pointer-read className="scene-depth pointer-events-none absolute inset-0" style={{ '--shift': 2.5 } as CSSProperties}>
+      <div
+        data-pointer-read
+        className="scene-depth pointer-events-none absolute inset-0"
+        style={{ '--shift': 2.5 } as CSSProperties}
+      >
         <div className="scene-cloud-bank scene-lowbank absolute inset-0">
           <svg {...svgProps(W)}>
             {/* Near the land a cloud is barely there: a sheet of fog more than a cloud */}
@@ -176,7 +228,14 @@ const Terrain = memo(function Terrain({ m, uid, sig }: ModelProps & { sig: strin
           />
         )}
         {land.landmark === 'mast' || land.landmark === 'bridge' ? (
-          <path d={land.mast} fill={land.landmark === 'bridge' ? 'var(--land-signal)' : 'none'} stroke="var(--land-signal)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={land.mast}
+            fill={land.landmark === 'bridge' ? 'var(--land-signal)' : 'none'}
+            stroke="var(--land-signal)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ) : (
           <path d={land.mast} fill="var(--land-signal)" />
         )}
@@ -197,7 +256,9 @@ const Terrain = memo(function Terrain({ m, uid, sig }: ModelProps & { sig: strin
         <ellipse cx={lake.moonX} cy={lake.y + 10} rx="150" ry="10" fill={u('moonpool')} opacity={lit(0.85)} />
         <path d={lake.ripples} stroke="var(--land-rim)" strokeWidth=".8" strokeLinecap="round" opacity={lit(0.18)} />
         <g className="scene-lamps">
-          {land.shore.map(([x], i) => <rect key={i} x={x - 1.5} y={lake.y + 1} width="3" height="24" rx="1.5" fill={u('streak')} />)}
+          {land.shore.map(([x], i) => (
+            <rect key={i} x={x - 1.5} y={lake.y + 1} width="3" height="24" rx="1.5" fill={u('streak')} />
+          ))}
         </g>
         <g filter={u('haze')}>
           <path d={land.mists.front[0]} fill={u('wisp')} opacity=".7" />
@@ -212,7 +273,15 @@ const Terrain = memo(function Terrain({ m, uid, sig }: ModelProps & { sig: strin
           </clipPath>
         </defs>
         <path d={land.near + land.woods} fill={u('near')} />
-        <ellipse className="scene-lamps" cx={land.hearth.x} cy={land.hearth.y} rx="150" ry="40" fill={u('hearth')} clipPath={`url(#${uid}ground)`} />
+        <ellipse
+          className="scene-lamps"
+          cx={land.hearth.x}
+          cy={land.hearth.y}
+          rx="150"
+          ry="40"
+          fill={u('hearth')}
+          clipPath={`url(#${uid}ground)`}
+        />
         {/* Houses one step lighter than their ground, the roof plane facing the moon lit */}
         <path d={land.houses} fill="var(--land-far)" className="scene-houses" />
         <path d={land.roofs} fill="var(--land-rim)" opacity={lit(0.25)} />
@@ -235,14 +304,21 @@ const Foreground = memo(function Foreground({ m, uid, seat }: ModelProps) {
           <path d={land.tree} fill="var(--land-fore)" />
           {/* The canopy a tone lighter inside (softened, so it reads as foliage, not discs), the limbs dark across it,
               and a soft glow where the top catches the moon */}
-          <path d={land.treeLeaves} fill="color-mix(in oklab, var(--land-fore) 60%, var(--land-valley))" filter={`url(#${uid}soft)`} />
+          <path
+            d={land.treeLeaves}
+            fill="color-mix(in oklab, var(--land-fore) 60%, var(--land-valley))"
+            filter={`url(#${uid}soft)`}
+          />
           <path d={land.treeLimbs} fill="var(--land-fore)" />
-          <path d={land.treeLit} fill="var(--land-rim)" opacity={Math.min(1, 0.12 * land.light)} filter={`url(#${uid}haze)`} />
+          <path
+            d={land.treeLit}
+            fill="var(--land-rim)"
+            opacity={Math.min(1, 0.12 * land.light)}
+            filter={`url(#${uid}haze)`}
+          />
         </svg>
       </div>
-      <svg {...svgProps(W)}>
-        {seat && <path d={land.knoll} fill="var(--land-fore)" />}
-      </svg>
+      <svg {...svgProps(W)}>{seat && <path d={land.knoll} fill="var(--land-fore)" />}</svg>
       <div data-pointer-lean="1" className="scene-reeds absolute inset-0" style={{ transformOrigin: '50% 100%' }}>
         <svg {...svgProps(W)}>
           <path d={land.reeds} fill="var(--land-fore)" />
@@ -253,7 +329,11 @@ const Foreground = memo(function Foreground({ m, uid, seat }: ModelProps) {
 })
 
 /** A light: a soft glow and a core, sized by its depth so lights place themselves in space. */
-const SIZE = { far: { r: 0.9, glow: 3, o: 0.6 }, mid: { r: 1.3, glow: 4, o: 0.8 }, near: { r: 1.8, glow: 5.5, o: 1 } } as const
+const SIZE = {
+  far: { r: 0.9, glow: 3, o: 0.6 },
+  mid: { r: 1.3, glow: 4, o: 0.8 },
+  near: { r: 1.8, glow: 5.5, o: 1 },
+} as const
 function WindowLight({ w, glow }: { w: Window; glow: string }) {
   const s = SIZE[w.depth]
   // A warm rectangle, 2 × 3 units at its depth, a mullion on near ones
@@ -287,9 +367,17 @@ const Lights = memo(function Lights({ m, uid }: ModelProps) {
           ))}
         </defs>
       </svg>
-      <div data-pointer-read className="scene-depth scene-lamps absolute inset-0" style={{ '--shift': 4 } as CSSProperties}>
+      <div
+        data-pointer-read
+        className="scene-depth scene-lamps absolute inset-0"
+        style={{ '--shift': 4 } as CSSProperties}
+      >
         <div className="scene-lamp absolute inset-0" style={{ animationDuration: '5.3s', animationDelay: '-2.2s' }}>
-          <svg {...svgProps(W)}>{far.map((w) => <WindowLight key={`${w.x},${w.y}`} w={w} glow={glow('window')} />)}</svg>
+          <svg {...svgProps(W)}>
+            {far.map((w) => (
+              <WindowLight key={`${w.x},${w.y}`} w={w} glow={glow('window')} />
+            ))}
+          </svg>
         </div>
         <div className="scene-beacon-light absolute inset-0">
           <svg {...svgProps(W)}>
@@ -298,9 +386,17 @@ const Lights = memo(function Lights({ m, uid }: ModelProps) {
           </svg>
         </div>
       </div>
-      <div data-pointer-read className="scene-depth scene-lamps absolute inset-0" style={{ '--shift': 8 } as CSSProperties}>
+      <div
+        data-pointer-read
+        className="scene-depth scene-lamps absolute inset-0"
+        style={{ '--shift': 8 } as CSSProperties}
+      >
         <div data-signal-read className="scene-lamp scene-hearth absolute inset-0">
-          <svg {...svgProps(W)}>{near.map((w) => <WindowLight key={`${w.x},${w.y}`} w={w} glow={glow('window')} />)}</svg>
+          <svg {...svgProps(W)}>
+            {near.map((w) => (
+              <WindowLight key={`${w.x},${w.y}`} w={w} glow={glow('window')} />
+            ))}
+          </svg>
         </div>
       </div>
     </>
@@ -315,7 +411,16 @@ function Trace({ m, sig, arrived }: { m: SceneModel; sig: string; arrived: strin
         <defs>
           <path id={sig} d={m.land.signal} />
         </defs>
-        <path d={m.land.signal} key={arrived} pathLength={1} fill="none" strokeWidth="1.25" strokeLinejoin="round" className="scope-trace scene-trace" vectorEffect="non-scaling-stroke" />
+        <path
+          d={m.land.signal}
+          key={arrived}
+          pathLength={1}
+          fill="none"
+          strokeWidth="1.25"
+          strokeLinejoin="round"
+          className="scope-trace scene-trace"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
     </div>
   )
@@ -332,25 +437,56 @@ function Stage({ m, sig, seat }: { m: SceneModel; sig: string; seat?: boolean })
   const height = H - TOP
   const at = ([x, y]: readonly [number, number]) => ({ left: pct(x / W), top: pct((y - TOP) / height) })
   return (
-    <div className="absolute bottom-0 left-1/2" style={{ width: `max(100cqw, 100cqh * ${W / height})`, aspectRatio: `${W} / ${height}`, transform: 'translateX(-50%)' }}>
-      {fall && (() => {
-        const w = fall.width * 1.4
-        const tall = fall.bottom - 2 - fall.top
-        const run = Math.ceil(tall / DASH) * DASH
-        return (
-          <div data-pointer-read className="scene-depth absolute overflow-hidden" style={{ '--shift': 4, left: pct((fall.x - w / 2) / W), top: pct((fall.top - TOP) / height), width: pct(w / W), height: pct(tall / height) } as CSSProperties}>
-            <div className="scene-fall absolute inset-x-0 top-0" style={{ height: pct((2 * run) / tall), animationDuration: `${(1.6 * run) / 28}s` }}>
-              <svg viewBox={`0 0 ${w} ${2 * run}`} preserveAspectRatio="none" className="size-full">
-                {[-0.25, 0.1, 0.32].map((f) => <line key={f} x1={w / 2 + f * fall.width} y1={0} x2={w / 2 + f * fall.width} y2={2 * run} />)}
-              </svg>
+    <div
+      className="absolute bottom-0 left-1/2"
+      style={{
+        width: `max(100cqw, 100cqh * ${W / height})`,
+        aspectRatio: `${W} / ${height}`,
+        transform: 'translateX(-50%)',
+      }}
+    >
+      {fall &&
+        (() => {
+          const w = fall.width * 1.4
+          const tall = fall.bottom - 2 - fall.top
+          const run = Math.ceil(tall / DASH) * DASH
+          return (
+            <div
+              data-pointer-read
+              className="scene-depth absolute overflow-hidden"
+              style={
+                {
+                  '--shift': 4,
+                  left: pct((fall.x - w / 2) / W),
+                  top: pct((fall.top - TOP) / height),
+                  width: pct(w / W),
+                  height: pct(tall / height),
+                } as CSSProperties
+              }
+            >
+              <div
+                className="scene-fall absolute inset-x-0 top-0"
+                style={{ height: pct((2 * run) / tall), animationDuration: `${(1.6 * run) / 28}s` }}
+              >
+                <svg viewBox={`0 0 ${w} ${2 * run}`} preserveAspectRatio="none" className="size-full">
+                  {[-0.25, 0.1, 0.32].map((f) => (
+                    <line key={f} x1={w / 2 + f * fall.width} y1={0} x2={w / 2 + f * fall.width} y2={2 * run} />
+                  ))}
+                </svg>
+              </div>
             </div>
-          </div>
-        )
-      })()}
+          )
+        })()}
       <div data-pointer-read className="scene-depth absolute inset-0" style={{ '--shift': 6 } as CSSProperties}>
         <div className="scene-pulse absolute inset-y-0 left-0 w-[2.5%] overflow-hidden">
           <div className="absolute inset-y-0 left-0 w-[4000%]">
-            <svg viewBox={viewBoxOf(W)} preserveAspectRatio="none" className="size-full" fill="none" strokeLinecap="round">
+            <svg
+              viewBox={viewBoxOf(W)}
+              preserveAspectRatio="none"
+              className="size-full"
+              fill="none"
+              strokeLinecap="round"
+            >
               <use href={`#${sig}`} strokeWidth="5" opacity=".2" />
               <use href={`#${sig}`} strokeWidth="2.5" opacity=".85" />
             </svg>
@@ -359,23 +495,41 @@ function Stage({ m, sig, seat }: { m: SceneModel; sig: string; seat?: boolean })
       </div>
       {/* Someone is home: smoke from the hearth's chimney, rising and thinning */}
       {land.smoke && (
-        <div data-pointer-read className="scene-depth scene-lamps absolute inset-0" style={{ '--shift': 8 } as CSSProperties}>
+        <div
+          data-pointer-read
+          className="scene-depth scene-lamps absolute inset-0"
+          style={{ '--shift': 8 } as CSSProperties}
+        >
           <span className="scene-smoke absolute" style={at(land.smoke)} />
         </div>
       )}
       {/* The shore's tube lamp, and on Summary the amp on the knoll: the listener's seat, breathing with the bass */}
       {land.shore.map((p, i) => (
-        <div key={i} data-pointer-read className="scene-depth scene-lamps absolute inset-0" style={{ '--shift': 6 } as CSSProperties}>
+        <div
+          key={i}
+          data-pointer-read
+          className="scene-depth scene-lamps absolute inset-0"
+          style={{ '--shift': 6 } as CSSProperties}
+        >
           <TubeShape className="absolute w-[0.55%] -translate-x-1/2 -translate-y-full" style={at(p)} />
         </div>
       ))}
       {seat && (
         <div data-pointer-read className="scene-depth absolute inset-0" style={{ '--shift': 12 } as CSSProperties}>
-          <TubeShape glowing data-signal-read className="scene-amp absolute w-[0.9%] -translate-x-1/2 -translate-y-full" style={at(land.amp)} />
+          <TubeShape
+            glowing
+            data-signal-read
+            className="scene-amp absolute w-[0.9%] -translate-x-1/2 -translate-y-full"
+            style={at(land.amp)}
+          />
         </div>
       )}
       {land.fireflies.map((f, i) => (
-        <span key={i} className="scene-firefly scene-lamps absolute" style={{ ...at([f.x, f.y]), animationDelay: `${-f.delay}s` }} />
+        <span
+          key={i}
+          className="scene-firefly scene-lamps absolute"
+          style={{ ...at([f.x, f.y]), animationDelay: `${-f.delay}s` }}
+        />
       ))}
     </div>
   )
@@ -389,7 +543,15 @@ function Lanterns({ m }: { m: SceneModel }) {
         <span
           key={i}
           className="scene-lantern absolute"
-          style={{ left: `${(l.x / m.frame) * 100}%`, bottom: `${((H - 236) / (H - TOP)) * 100}%`, '--duration': `${l.duration}s`, '--rest': `${-25 - (l.delay % 40)}px`, animationDelay: `${-l.delay}s` } as CSSProperties}
+          style={
+            {
+              left: `${(l.x / m.frame) * 100}%`,
+              bottom: `${((H - 236) / (H - TOP)) * 100}%`,
+              '--duration': `${l.duration}s`,
+              '--rest': `${-25 - (l.delay % 40)}px`,
+              animationDelay: `${-l.delay}s`,
+            } as CSSProperties
+          }
         />
       ))}
     </div>
@@ -404,7 +566,13 @@ function Body({ sceneId, fp, zone, frame, seat, outgoing }: Omit<LandProps, 'cla
   return (
     <div
       className={`scene-land pointer-events-none absolute inset-x-0 bottom-0 -z-10 [container-type:size] ${outgoing ? 'scene-outgoing' : ''}`}
-      style={{ aspectRatio: `${frame} / ${H - TOP}`, minHeight: `${((H - TOP) / H) * 100}%`, '--weather': m.land.weather } as CSSProperties}
+      style={
+        {
+          aspectRatio: `${frame} / ${H - TOP}`,
+          minHeight: `${((H - TOP) / H) * 100}%`,
+          '--weather': m.land.weather,
+        } as CSSProperties
+      }
     >
       <Terrain m={m} uid={uid} sig={sig} />
       <Lights m={m} uid={uid} />
@@ -421,12 +589,23 @@ const keyOf = (fp: Fingerprint | null) => (fp ? JSON.stringify(fp) : 'd')
 
 /** The land fills its box's width and keeps the drawing's full height, so on a short box its peaks rise into the sky
  *  above, behind whatever floats there. When the song's measurement arrives, the old night cross-fades to the new. */
-export const Land = memo(function Land({ sceneId, fp, zone, frame, seat, className }: LandProps) {
-  const out = useOutgoing(sceneId, keyOf(fp), fp)
-  return (
-    <div className={className}>
-      {out && <Body key={`o${out.key}`} sceneId={sceneId} fp={out.value} zone={zone} frame={frame} seat={seat} outgoing />}
-      <Body key={keyOf(fp)} sceneId={sceneId} fp={fp} zone={zone} frame={frame} seat={seat} />
-    </div>
-  )
-}, (a, b) => a.sceneId === b.sceneId && keyOf(a.fp) === keyOf(b.fp) && a.zone === b.zone && a.frame === b.frame && a.seat === b.seat && a.className === b.className)
+export const Land = memo(
+  function Land({ sceneId, fp, zone, frame, seat, className }: LandProps) {
+    const out = useOutgoing(sceneId, keyOf(fp), fp)
+    return (
+      <div className={className}>
+        {out && (
+          <Body key={`o${out.key}`} sceneId={sceneId} fp={out.value} zone={zone} frame={frame} seat={seat} outgoing />
+        )}
+        <Body key={keyOf(fp)} sceneId={sceneId} fp={fp} zone={zone} frame={frame} seat={seat} />
+      </div>
+    )
+  },
+  (a, b) =>
+    a.sceneId === b.sceneId &&
+    keyOf(a.fp) === keyOf(b.fp) &&
+    a.zone === b.zone &&
+    a.frame === b.frame &&
+    a.seat === b.seat &&
+    a.className === b.className,
+)

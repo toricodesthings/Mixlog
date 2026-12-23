@@ -11,7 +11,9 @@ const MODE_META = {
 
 function Scene({ day, className }: { day: boolean; className?: string }) {
   return (
-    <div className={cn('flex h-full flex-col justify-between p-2', day ? 'bg-preview-day' : 'bg-preview-night', className)}>
+    <div
+      className={cn('flex h-full flex-col justify-between p-2', day ? 'bg-preview-day' : 'bg-preview-night', className)}
+    >
       <div className="flex gap-1">
         <div className={cn('h-1.5 w-6 rounded-full', day ? 'bg-preview-day-signal' : 'bg-preview-night-signal')} />
         <div className={cn('h-1.5 w-4 rounded-full opacity-30', day ? 'bg-preview-day-ink' : 'bg-preview-night-ink')} />
@@ -39,7 +41,15 @@ function MiniPreview({ mode }: { mode: ThemeChoice }) {
   )
 }
 
-export function ThemeModeCard({ mode, selected, onSelect }: { mode: ThemeChoice; selected: boolean; onSelect: () => void }) {
+export function ThemeModeCard({
+  mode,
+  selected,
+  onSelect,
+}: {
+  mode: ThemeChoice
+  selected: boolean
+  onSelect: () => void
+}) {
   const meta = MODE_META[mode]
   const Icon = meta.icon
   return (
@@ -54,7 +64,11 @@ export function ThemeModeCard({ mode, selected, onSelect }: { mode: ThemeChoice;
     >
       <MiniPreview mode={mode} />
       <div className="flex items-center gap-2">
-        <Icon size={14} aria-hidden="true" className={cn('transition-colors', selected ? 'text-accent' : 'text-ink-muted')} />
+        <Icon
+          size={14}
+          aria-hidden="true"
+          className={cn('transition-colors', selected ? 'text-accent' : 'text-ink-muted')}
+        />
         <span className="min-w-0 truncate text-[0.8125rem] font-medium text-ink">{meta.label}</span>
       </div>
       <span className="min-w-0 text-[0.6875rem] leading-snug text-ink-muted">{meta.desc}</span>

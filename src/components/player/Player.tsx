@@ -1,6 +1,16 @@
 import type { LinkOptions } from '@tanstack/react-router'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
-import { createContext, use, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 
 import { matchOf, type Fingerprint } from '#/server/loudness'
 import { ceilingOf, useListening } from '../../hooks/ui/use-listening'
@@ -38,7 +48,13 @@ export type Wave = { bars: number[]; ms: number; loudestMs: number | null }
 /** A/B, while the room is split: what's on each side (B empty until picked), which side you hear, a side still
  *  getting ready to take over (`pending`: never switch into silence), and Level match's trims in dB (null while it's
  *  off or a side isn't measured). */
-export type AB = { a: Playable; b: Playable | null; live: Side; pending: Side | null; trim: { a: number; b: number } | null }
+export type AB = {
+  a: Playable
+  b: Playable | null
+  live: Side
+  pending: Side | null
+  trim: { a: number; b: number } | null
+}
 
 type PlayerState = {
   /** What you hear: the one deck, or A/B's live side. */
@@ -81,7 +97,12 @@ export const readiness = ({ time, buffered }: Playhead) => Math.min(1, Math.max(
 
 const PlayerContext = createContext<PlayerState | null>(null)
 /** The volume, its own context: a drag changes it per step, and only VolumeControl reads it. */
-type Volume = { volume: number; muted: boolean; setVolume: (volume: number) => void; setMuted: (muted: boolean) => void }
+type Volume = {
+  volume: number
+  muted: boolean
+  setVolume: (volume: number) => void
+  setMuted: (muted: boolean) => void
+}
 const VolumeContext = createContext<Volume | null>(null)
 
 export function useVolume() {
@@ -90,7 +111,11 @@ export function useVolume() {
   return volume
 }
 const NO_TIME: Playhead = { time: 0, duration: 0, buffered: 0 }
-const PlayheadContext = createContext<{ live: Playhead; a: Playhead; b: Playhead }>({ live: NO_TIME, a: NO_TIME, b: NO_TIME })
+const PlayheadContext = createContext<{ live: Playhead; a: Playhead; b: Playhead }>({
+  live: NO_TIME,
+  a: NO_TIME,
+  b: NO_TIME,
+})
 
 export function usePlayer() {
   const player = use(PlayerContext)
@@ -147,7 +172,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [canTrim] = useState(() => typeof window !== 'undefined' && volumeSticks())
   const prefs = useListening()
 
-  const matched = decks.split && prefs.match && canTrim && decks.a && decks.b ? matchOf(decks.a.lufs, decks.b.lufs, ceilingOf(prefs)) : null
+  const matched =
+    decks.split && prefs.match && canTrim && decks.a && decks.b
+      ? matchOf(decks.a.lufs, decks.b.lufs, ceilingOf(prefs))
+      : null
   const [trimA, trimB] = matched ? [matched.a, matched.b] : [null, null]
   const trim = useMemo(() => (trimA === null || trimB === null ? null : { a: trimA, b: trimB }), [trimA, trimB])
   /** What the gains read, kept current for the handlers that run between renders. */
@@ -155,7 +183,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   live.current = { playing, volume, muted, sync: prefs.sync, trim }
 
   /** Where each <audio> starts once its length is known (a share, or seconds under Sync), and whether it should play. */
-  const startAt = useRef<[{ share?: number; seconds?: number } | null, { share?: number; seconds?: number } | null]>([null, null])
+  const startAt = useRef<[{ share?: number; seconds?: number } | null, { share?: number; seconds?: number } | null]>([
+    null,
+    null,
+  ])
   const wants = useRef<[boolean, boolean]>([false, false])
 
   const engine = useMemo(() => {
@@ -174,8 +205,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (!a) continue
         const audible = d.split ? side === d.live : side === 'a'
         const by = d.split && trim ? gainOf(trim[side]) : 1
-        if (setGain(a, audible ? by : 0)) (a.muted = muted), (a.volume = volume)
-        else (a.muted = muted || !audible), (a.volume = Math.min(1, volume * by))
+        if (setGain(a, audible ? by : 0)) ((a.muted = muted), (a.volume = volume))
+        else ((a.muted = muted || !audible), (a.volume = Math.min(1, volume * by)))
       }
     }
     const commit = (side: Side) => {
@@ -208,7 +239,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const load = (d: Decks, side: Side, item: Playable, play: boolean, at?: number) => {
       const i = index(side, d)
       const heard = el(d.live)
-      startAt.current[i] = at !== undefined ? { share: at } : d.split && live.current.sync && heard ? { seconds: heard.currentTime } : null
+      startAt.current[i] =
+        at !== undefined ? { share: at } : d.split && live.current.sync && heard ? { seconds: heard.currentTime } : null
       wants.current[i] = play
       return { ...d, [side]: item }
     }
@@ -236,7 +268,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       el(other(d.live))?.pause()
       pendingRef.current = null
       setPending(null)
-      update(d.live === 'b' ? { a: d.b, b: null, split: false, flip: !d.flip, live: 'a' } : { ...d, b: null, split: false })
+      update(
+        d.live === 'b' ? { a: d.b, b: null, split: false, flip: !d.flip, live: 'a' } : { ...d, b: null, split: false },
+      )
       apply()
     }
     /** Calls off a switch still waiting for its side; with Sync off, that side rests again. */
@@ -285,7 +319,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (a?.duration) seekTo(at * a.duration)
         if (a?.paused) toggle()
       },
-      stop: () => (el0.current?.pause(), el1.current?.pause(), (pendingRef.current = null), setPending(null), update(EMPTY)),
+      stop: () => (
+        el0.current?.pause(),
+        el1.current?.pause(),
+        (pendingRef.current = null),
+        setPending(null),
+        update(EMPTY)
+      ),
       seek: (share) => {
         const a = el(now.current.live)
         if (a?.duration) seekTo(share * a.duration)
@@ -316,28 +356,32 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   keyed.current = engine
 
   // apply() reads `live`, so the volume needs no new engine: a drag re-renders only VolumeControl
-  const volumeState = useMemo<Volume>(() => ({
-    volume,
-    muted,
-    setVolume: (next) => {
-      live.current = { ...live.current, volume: next, muted: next === 0 }
-      keyed.current.apply()
-      setVolumeState(next)
-      setMutedState(next === 0)
-    },
-    setMuted: (next) => {
-      live.current = { ...live.current, muted: next }
-      keyed.current.apply()
-      setMutedState(next)
-    },
-  }), [volume, muted])
+  const volumeState = useMemo<Volume>(
+    () => ({
+      volume,
+      muted,
+      setVolume: (next) => {
+        live.current = { ...live.current, volume: next, muted: next === 0 }
+        keyed.current.apply()
+        setVolumeState(next)
+        setMutedState(next === 0)
+      },
+      setMuted: (next) => {
+        live.current = { ...live.current, muted: next }
+        keyed.current.apply()
+        setMutedState(next)
+      },
+    }),
+    [volume, muted],
+  )
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !keyed.current.state.item) return
       const space = e.key === ' '
       if (!space && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
       const target = e.target as Element | null
-      const own = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role^="menu"], [role="listbox"], [role="tablist"], [role="toolbar"]'
+      const own =
+        'input, textarea, select, [contenteditable="true"], [role="slider"], [role^="menu"], [role="listbox"], [role="tablist"], [role="toolbar"]'
       if (target?.closest?.(own)) return
       // A dialog keeps its keys (the room, which is the player, doesn't); a button or link keeps Space.
       if (target?.closest?.('[role="dialog"]') && !target.closest('[data-listening-room]')) return
@@ -396,7 +440,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (heard.paused || idle.seeking || !idle.duration) return
       if (idle.paused) {
         // Back inside its length after a seek: it joins again
-        if (heard.currentTime < idle.duration - 0.25) (idle.currentTime = heard.currentTime), void idle.play().catch(() => {})
+        if (heard.currentTime < idle.duration - 0.25)
+          ((idle.currentTime = heard.currentTime), void idle.play().catch(() => {}))
         return
       }
       if (driftedOf(heard.currentTime, idle.currentTime, idle.duration)) idle.currentTime = heard.currentTime
@@ -411,14 +456,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!('mediaSession' in navigator)) return
     navigator.mediaSession.metadata = item
-      ? new MediaMetadata({ title: item.title, artist: item.label, album: item.release, artwork: item.artworkId ? [{ src: previewUrl(item.artworkId), sizes: '1024x1024', type: 'image/webp' }] : [] })
+      ? new MediaMetadata({
+          title: item.title,
+          artist: item.label,
+          album: item.release,
+          artwork: item.artworkId ? [{ src: previewUrl(item.artworkId), sizes: '1024x1024', type: 'image/webp' }] : [],
+        })
       : null
     const p = () => keyed.current.state
     navigator.mediaSession.setActionHandler('play', item ? () => !p().playing && p().toggle() : null)
     navigator.mediaSession.setActionHandler('pause', item ? () => p().playing && p().toggle() : null)
-    navigator.mediaSession.setActionHandler('seekbackward', item ? (details) => p().skip(-(details.seekOffset ?? 10)) : null)
-    navigator.mediaSession.setActionHandler('seekforward', item ? (details) => p().skip(details.seekOffset ?? 10) : null)
-    navigator.mediaSession.setActionHandler('seekto', item ? (details) => details.seekTime !== undefined && p().seekTo(details.seekTime) : null)
+    navigator.mediaSession.setActionHandler(
+      'seekbackward',
+      item ? (details) => p().skip(-(details.seekOffset ?? 10)) : null,
+    )
+    navigator.mediaSession.setActionHandler(
+      'seekforward',
+      item ? (details) => p().skip(details.seekOffset ?? 10) : null,
+    )
+    navigator.mediaSession.setActionHandler(
+      'seekto',
+      item ? (details) => details.seekTime !== undefined && p().seekTo(details.seekTime) : null,
+    )
   }, [item])
 
   /** An <audio>'s events: only the side you hear moves `playing` and `loading`; a side waiting to take over takes it. */
@@ -434,7 +493,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       onLoadedMetadata: (event: { currentTarget: HTMLAudioElement }) => {
         const a = event.currentTarget
         const at = startAt.current[i]
-        if (at && a.duration) a.currentTime = at.seconds !== undefined ? clampTo(at.seconds, a.duration) : at.share! * a.duration
+        if (at && a.duration)
+          a.currentTime = at.seconds !== undefined ? clampTo(at.seconds, a.duration) : at.share! * a.duration
         startAt.current[i] = null
       },
       onPlay: () => heard() && setPlaying(true),
@@ -468,7 +528,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
  *  playing, every frame writes `--fill`, `--buffered` (percent) and `--share` (0–1) onto each `[data-playhead]`
  *  element (`[data-playhead="a"|"b"]` for one deck, else the side you hear), or onto its `[data-playhead-read]` layers
  *  when it has them, as signal.ts does for the meters. Nothing re-renders per frame. */
-function PlayheadClock({ els, flip, live, playing, split, children }: {
+function PlayheadClock({
+  els,
+  flip,
+  live,
+  playing,
+  split,
+  children,
+}: {
   els: [RefObject<HTMLAudioElement | null>, RefObject<HTMLAudioElement | null>]
   flip: boolean
   live: Side
@@ -482,7 +549,11 @@ function PlayheadClock({ els, flip, live, playing, split, children }: {
     const b = els[flip ? 0 : 1].current
     if (!a || !b) return
     const of = (side: string | undefined) => (side === 'b' ? b : side === 'a' ? a : live === 'b' ? b : a)
-    const at = (el: HTMLAudioElement): Playhead => ({ time: el.currentTime, duration: Number.isFinite(el.duration) ? el.duration : 0, buffered: bufferedAt(el) })
+    const at = (el: HTMLAudioElement): Playhead => ({
+      time: el.currentTime,
+      duration: Number.isFinite(el.duration) ? el.duration : 0,
+      buffered: bufferedAt(el),
+    })
     const draw = () => {
       for (const host of document.querySelectorAll<HTMLElement>('[data-playhead]')) {
         const el = of(host.dataset.playhead)
@@ -518,7 +589,8 @@ function PlayheadClock({ els, flip, live, playing, split, children }: {
     const pause = () => {
       const el = of(undefined)
       let widest = 0
-      for (const host of document.querySelectorAll<HTMLElement>('[data-playhead]')) widest = Math.max(widest, host.offsetWidth)
+      for (const host of document.querySelectorAll<HTMLElement>('[data-playhead]'))
+        widest = Math.max(widest, host.offsetWidth)
       if (!widest || !Number.isFinite(el.duration) || !el.duration) return 0
       return Math.min(250, (el.duration * 1000) / (widest * devicePixelRatio * 3)) - 16
     }
@@ -530,14 +602,19 @@ function PlayheadClock({ els, flip, live, playing, split, children }: {
     }
     if (playing) frame = requestAnimationFrame(tick)
     read()
-    return () => (cancelAnimationFrame(frame), clearTimeout(timer), both.forEach((el) => events.forEach((e) => el.removeEventListener(e, read))))
+    return () => (
+      cancelAnimationFrame(frame),
+      clearTimeout(timer),
+      both.forEach((el) => events.forEach((e) => el.removeEventListener(e, read)))
+    )
   }, [els, flip, live, playing, split])
   return <PlayheadContext value={playhead}>{children}</PlayheadContext>
 }
 
 /** Where the stretch of file around the playhead ends: what can play from here without waiting. */
 function bufferedAt(a: HTMLAudioElement) {
-  for (let i = 0; i < a.buffered.length; i++) if (a.buffered.start(i) <= a.currentTime + 0.25 && a.currentTime <= a.buffered.end(i)) return a.buffered.end(i)
+  for (let i = 0; i < a.buffered.length; i++)
+    if (a.buffered.start(i) <= a.currentTime + 0.25 && a.currentTime <= a.buffered.end(i)) return a.buffered.end(i)
   return a.currentTime
 }
 
@@ -576,13 +653,26 @@ export function useListenParam() {
     show: (b?: string | true) => go((prev) => ({ ...prev, listen: true as const, ...(b === undefined ? {} : { b }) })),
     hide: () => go(({ listen: _, b: __, pick: ___, ...rest }) => rest),
     /** B changed in the room (a pick, a swap): the same step in history, so it's replaced, not pushed. */
-    setB: (b: string) => navigate({ to: '.', search: (prev: Search) => ({ ...prev, b }), replace: true, resetScroll: false }),
+    setB: (b: string) =>
+      navigate({ to: '.', search: (prev: Search) => ({ ...prev, b }), replace: true, resetScroll: false }),
     split: (b: string | null) => go(({ pick: _, ...prev }) => ({ ...prev, b: b ?? (true as const) })),
     unsplit: () => go(({ b: _, pick: __, ...rest }) => rest),
-    openPick: (side: Side) => navigate({ to: '.', search: (prev: Search) => ({ ...prev, pick: side }), state: (prev) => ({ ...prev, pick: true as const }), resetScroll: false }),
+    openPick: (side: Side) =>
+      navigate({
+        to: '.',
+        search: (prev: Search) => ({ ...prev, pick: side }),
+        state: (prev) => ({ ...prev, pick: true as const }),
+        resetScroll: false,
+      }),
     /** A step back when opening it pushed this entry (so Back never reopens it); opened from a link, it's replaced. */
     closePick: () => {
-      if (!router.state.location.state.pick) return void navigate({ to: '.', search: ({ pick: _, ...rest }: Search) => rest, replace: true, resetScroll: false })
+      if (!router.state.location.state.pick)
+        return void navigate({
+          to: '.',
+          search: ({ pick: _, ...rest }: Search) => rest,
+          replace: true,
+          resetScroll: false,
+        })
       if (closing.current) return
       closing.current = true
       router.history.back()

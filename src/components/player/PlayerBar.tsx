@@ -25,10 +25,18 @@ export function PlayerBar() {
   const { isDesktop } = useShellMode()
   if (!item || !isDesktop) return null
   return (
-    <section aria-label="Player" className="player-bar relative grid h-[5.5rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-6 px-4">
+    <section
+      aria-label="Player"
+      className="player-bar relative grid h-[5.5rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] items-center gap-6 px-4"
+    >
       <div className="flex min-w-0 items-center gap-3">
         <Tip label="Open the listening room">
-          <button type="button" onClick={openRoom} aria-label="Open the listening room" className="group press relative shrink-0 rounded-xl">
+          <button
+            type="button"
+            onClick={openRoom}
+            aria-label="Open the listening room"
+            className="group press relative shrink-0 rounded-xl"
+          >
             <ReleaseArt title={item.release} id={item.releaseId} artworkId={item.artworkId} size="row" />
             <span className="absolute inset-0 flex items-center justify-center rounded-[inherit] bg-room-void/55 text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
               <Maximize2 size={16} aria-hidden="true" />
@@ -36,7 +44,10 @@ export function PlayerBar() {
           </button>
         </Tip>
         <div className="min-w-0">
-          <Link {...item.link} className="block truncate font-display text-[0.9375rem] font-semibold text-ink hover:underline hover:underline-offset-4">
+          <Link
+            {...item.link}
+            className="block truncate font-display text-[0.9375rem] font-semibold text-ink hover:underline hover:underline-offset-4"
+          >
             {item.title}
             {item.name !== item.title && <span className="font-sans font-medium text-ink-soft"> · {item.name}</span>}
           </Link>
@@ -68,12 +79,22 @@ export function PlayerBar() {
         {ab?.b && <ABSwitch size="bar" className="mr-2" />}
         <VolumeControl />
         <Tip label="Open the listening room">
-          <button type="button" onClick={openRoom} aria-label="Open the listening room" className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink">
+          <button
+            type="button"
+            onClick={openRoom}
+            aria-label="Open the listening room"
+            className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink"
+          >
             <Maximize2 size={17} aria-hidden="true" />
           </button>
         </Tip>
         <Tip label="Stop">
-          <button type="button" onClick={stop} aria-label={`Stop ${item.title}`} className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink">
+          <button
+            type="button"
+            onClick={stop}
+            aria-label={`Stop ${item.title}`}
+            className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink"
+          >
             <X size={18} aria-hidden="true" />
           </button>
         </Tip>
@@ -97,10 +118,24 @@ export function MiniPlayer({ tucked }: { tucked: boolean }) {
       style={{ borderRadius: 24 }}
       onPanEnd={(_, info) => void (info.offset.y < -24 && openRoom())}
       aria-label="Player"
-      className={cn('mobile-dock glass glass-edge relative flex min-w-0 touch-none items-center gap-3 overflow-hidden p-1.5 pr-2', tucked && 'flex-1')}
+      className={cn(
+        'mobile-dock glass glass-edge relative flex min-w-0 touch-none items-center gap-3 overflow-hidden p-1.5 pr-2',
+        tucked && 'flex-1',
+      )}
     >
-      <button type="button" onClick={openRoom} aria-label={`Open the listening room: ${item.title}, ${item.name}, ${item.label}`} className="press flex min-w-0 flex-1 items-center gap-3 text-left">
-        <ReleaseArt title={item.release} id={item.releaseId} artworkId={item.artworkId} size="row" className={cn('rounded-[18px]', tucked ? 'size-9' : 'size-11')} />
+      <button
+        type="button"
+        onClick={openRoom}
+        aria-label={`Open the listening room: ${item.title}, ${item.name}, ${item.label}`}
+        className="press flex min-w-0 flex-1 items-center gap-3 text-left"
+      >
+        <ReleaseArt
+          title={item.release}
+          id={item.releaseId}
+          artworkId={item.artworkId}
+          size="row"
+          className={cn('rounded-[18px]', tucked ? 'size-9' : 'size-11')}
+        />
         <span className="min-w-0">
           <span className="block truncate font-display text-[0.9375rem] font-semibold text-ink">
             {item.title}
@@ -109,7 +144,8 @@ export function MiniPlayer({ tucked }: { tucked: boolean }) {
           {!tucked && <span className="readout mt-0.5 block truncate text-ink-muted">{item.label}</span>}
         </span>
       </button>
-      {!tucked && (ab?.b ? <ABSwitch size="bar" className="shrink-0" /> : <Meter live={playing} bars={4} className="shrink-0" />)}
+      {!tucked &&
+        (ab?.b ? <ABSwitch size="bar" className="shrink-0" /> : <Meter live={playing} bars={4} className="shrink-0" />)}
       <PlayToggle size="sm" />
       <MiniHairline />
     </motion.section>
@@ -119,5 +155,12 @@ export function MiniPlayer({ tucked }: { tucked: boolean }) {
 /** The mini player's hairline: its own component, so the playhead re-renders it alone, not the (layout-animated) bar. */
 function MiniHairline() {
   const { time, duration } = usePlayhead()
-  return <span aria-hidden="true" data-playhead className="absolute inset-x-5 bottom-0 h-0.5 origin-left scale-x-(--share) rounded-full bg-accent" style={{ '--share': duration ? time / duration : 0 } as CSSProperties} />
+  return (
+    <span
+      aria-hidden="true"
+      data-playhead
+      className="absolute inset-x-5 bottom-0 h-0.5 origin-left scale-x-(--share) rounded-full bg-accent"
+      style={{ '--share': duration ? time / duration : 0 } as CSSProperties}
+    />
+  )
 }

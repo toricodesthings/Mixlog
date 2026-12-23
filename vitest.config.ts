@@ -7,9 +7,15 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   resolve: {
     alias: [
-      { find: 'cloudflare:workers', replacement: fileURLToPath(new URL('./tests/support/cloudflare-workers.ts', import.meta.url)) },
+      {
+        find: 'cloudflare:workers',
+        replacement: fileURLToPath(new URL('./tests/support/cloudflare-workers.ts', import.meta.url)),
+      },
       // The Worker imports the meter's .wasm as a compiled module (the Cloudflare plugin's `?module`); Node compiles it here.
-      { find: /^.*mixlog_meter_bg\.wasm\?module$/, replacement: fileURLToPath(new URL('./tests/support/meter-module.ts', import.meta.url)) },
+      {
+        find: /^.*mixlog_meter_bg\.wasm\?module$/,
+        replacement: fileURLToPath(new URL('./tests/support/meter-module.ts', import.meta.url)),
+      },
     ],
   },
   test: { include: ['tests/**/*.test.ts'], setupFiles: ['tests/support/start.ts'] },

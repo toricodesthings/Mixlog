@@ -6,10 +6,19 @@ import { z } from 'zod'
 export const METER = 2
 
 /** Rounded to 0.1, as the meter writes it. */
-const db = (min: number, max: number) => z.number().min(min).max(max).transform((v) => Math.round(v * 10) / 10)
+const db = (min: number, max: number) =>
+  z
+    .number()
+    .min(min)
+    .max(max)
+    .transform((v) => Math.round(v * 10) / 10)
 const unit = z.number().min(-1).max(1)
 /** 0–1, rounded to 0.01. */
-const unit01 = z.number().min(0).max(1).transform((v) => Math.round(v * 100) / 100)
+const unit01 = z
+  .number()
+  .min(0)
+  .max(1)
+  .transform((v) => Math.round(v * 100) / 100)
 
 const measured = z.object({
   meter: z.int().positive(),
@@ -72,7 +81,11 @@ export function normalizationOf(a: Measured, p: Platform): number | null {
 /** Level match for A/B: both played at the quieter one's loudness (or `ceiling`, when both are louder than it). Down
  *  only, never up, so nothing can clip and a plain `volume` can do it. The trim in dB for each side; null when either
  *  side isn't measured. */
-export function matchOf(a: number | null, b: number | null, ceiling: number | null = null): { a: number; b: number } | null {
+export function matchOf(
+  a: number | null,
+  b: number | null,
+  ceiling: number | null = null,
+): { a: number; b: number } | null {
   if (a === null || b === null) return null
   const target = Math.min(a, b, ceiling ?? Infinity)
   return { a: round1(Math.min(0, target - a)), b: round1(Math.min(0, target - b)) }
@@ -85,7 +98,13 @@ type Laned = { id: string; track_id: string | null; kind: string; number: number
 export function previousOf<V extends Laned>(version: V, versions: V[]): V | null {
   let best: V | null = null
   for (const v of versions)
-    if (v.track_id === version.track_id && v.kind === version.kind && v.number < version.number && (!best || v.number > best.number)) best = v
+    if (
+      v.track_id === version.track_id &&
+      v.kind === version.kind &&
+      v.number < version.number &&
+      (!best || v.number > best.number)
+    )
+      best = v
   return best
 }
 
@@ -95,7 +114,8 @@ export type Headline = (typeof HEADLINE)[number]
 export type Delta = { by: number; same: boolean }
 
 /** An instrument's value: the correlation's whole-song mean, else the reading itself; null where there's none. */
-export const valueOf = (a: Measured, key: Headline): number | null => (key === 'correlation' ? (a.correlation?.mean ?? null) : a[key])
+export const valueOf = (a: Measured, key: Headline): number | null =>
+  key === 'correlation' ? (a.correlation?.mean ?? null) : a[key]
 
 /** Each instrument's change since `before`; null when either wasn't measured, or by different meters. Phase moves in
  *  hundredths, the rest in tenths. */
@@ -158,18 +178,36 @@ export type Fingerprint = z.infer<typeof fingerprint>
 
 /** The envelope today's fixed `SIGNAL` ridge would read as an `env`, for a song with no reading yet. Thirteen keys'
  *  y-values (138–224, higher is louder) turned back into 24 amplitudes 0–1. */
-const DEFAULT_ENV = [0.58, 0.72, 0.84, 0.95, 1, 0.9, 0.78, 0.66, 0.56, 0.52, 0.58, 0.68, 0.8, 0.9, 0.98, 0.94, 0.84, 0.74, 0.7, 0.66, 0.6, 0.54, 0.62, 0.52]
+const DEFAULT_ENV = [
+  0.58, 0.72, 0.84, 0.95, 1, 0.9, 0.78, 0.66, 0.56, 0.52, 0.58, 0.68, 0.8, 0.9, 0.98, 0.94, 0.84, 0.74, 0.7, 0.66, 0.6,
+  0.54, 0.62, 0.52,
+]
 
 /** Every value at its midpoint, env the default contour: the night before any bounce is measured, still unique by
  *  its seed (the track's id). */
-export const DEFAULT_FINGERPRINT: Fingerprint = { v: 1, loud: 0.5, dyn: 0.5, width: 0.4, weather: 0.4, peak: 0.62, length: 0.4, env: DEFAULT_ENV }
+export const DEFAULT_FINGERPRINT: Fingerprint = {
+  v: 1,
+  loud: 0.5,
+  dyn: 0.5,
+  width: 0.4,
+  weather: 0.4,
+  peak: 0.62,
+  length: 0.4,
+  env: DEFAULT_ENV,
+}
 
 /** The fingerprint read from a song's first measured mix or master. Pure, clamped, never throws: a measurement at the
  *  edge of its range still gives a fingerprint rather than failing the stamp. */
 export function fingerprintOf(a: Measured): Fingerprint {
   const loud = a.lufs === null ? DEFAULT_FINGERPRINT.loud : lerp01(a.lufs, -30, -6)
   const dyn =
-    a.plr !== null ? lerp01(a.plr, 4, 20) : a.lra !== null ? lerp01(a.lra, 2, 16) : a.dr !== null ? lerp01(a.dr, 3, 16) : DEFAULT_FINGERPRINT.dyn
+    a.plr !== null
+      ? lerp01(a.plr, 4, 20)
+      : a.lra !== null
+        ? lerp01(a.lra, 2, 16)
+        : a.dr !== null
+          ? lerp01(a.dr, 3, 16)
+          : DEFAULT_FINGERPRINT.dyn
   const width = a.correlation ? lerp01(1 - a.correlation.mean, 0, 0.8) : DEFAULT_FINGERPRINT.width
   const weather = a.lra === null ? DEFAULT_FINGERPRINT.weather : lerp01(a.lra, 2, 16)
   const peak = a.loudest && a.ms > 0 ? clamp01(a.loudest.atMs / a.ms) : DEFAULT_FINGERPRINT.peak

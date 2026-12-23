@@ -10,14 +10,34 @@ import { ReleaseArt } from '../releases/ReleaseArt'
  * when it stops; in A/B both records turn under Sync but the needle is only on the one you hear (`armDown`).
  * Decorative: what's playing is said in words beside it. Sized by `className`. Memoised: its props are all plain values.
  */
-export const Vinyl = memo(function Vinyl({ title, releaseId, artworkId, spinning, armDown = spinning, className }: { title: string; releaseId: string; artworkId: string | null; spinning: boolean; armDown?: boolean; className?: string }) {
+export const Vinyl = memo(function Vinyl({
+  title,
+  releaseId,
+  artworkId,
+  spinning,
+  armDown = spinning,
+  className,
+}: {
+  title: string
+  releaseId: string
+  artworkId: string | null
+  spinning: boolean
+  armDown?: boolean
+  className?: string
+}) {
   return (
     <div aria-hidden="true" className={cn('relative aspect-square', className)}>
       <div data-signal-read className="vinyl-halo absolute -inset-[22%] rounded-full" />
       <div className="vinyl-platter absolute -inset-[3.5%] rounded-full" />
       <div className="vinyl-disc absolute inset-0 rounded-full" data-spinning={spinning || undefined}>
         <div className="absolute inset-[31%] overflow-hidden rounded-full shadow-[0_0_0_2px_rgb(0_0_0/0.5)]">
-          <ReleaseArt title={title} id={releaseId} artworkId={artworkId} size="panel" className="rounded-full shadow-none" />
+          <ReleaseArt
+            title={title}
+            id={releaseId}
+            artworkId={artworkId}
+            size="panel"
+            className="rounded-full shadow-none"
+          />
         </div>
         <div className="vinyl-spindle absolute inset-[48.6%] rounded-full" />
       </div>
@@ -31,7 +51,11 @@ export const Vinyl = memo(function Vinyl({ title, releaseId, artworkId, spinning
 function Tonearm({ down }: { down: boolean }) {
   return (
     // The swing is on the <svg> itself (an HTML box), so it composites; on a <g> it would repaint the record each frame
-    <svg viewBox="0 0 100 100" data-down={down || undefined} className="vinyl-arm pointer-events-none absolute inset-0 size-full overflow-visible">
+    <svg
+      viewBox="0 0 100 100"
+      data-down={down || undefined}
+      className="vinyl-arm pointer-events-none absolute inset-0 size-full overflow-visible"
+    >
       <g>
         {/* Counterweight behind the pivot, the arm, then the headshell with its cartridge */}
         <rect x="93" y="-6" width="6" height="8" rx="1.6" className="vinyl-arm-metal" transform="rotate(-14 96 6)" />

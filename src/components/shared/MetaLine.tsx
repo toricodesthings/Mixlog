@@ -28,7 +28,10 @@ export function MetaLine({ facts, wrap, className }: { facts: ReactNode[]; wrap?
       </span>
     )
   return (
-    <span className={cn('flex min-w-0 items-center gap-x-2 truncate text-[0.84375rem] text-ink-muted', className)} data-numeric>
+    <span
+      className={cn('flex min-w-0 items-center gap-x-2 truncate text-[0.84375rem] text-ink-muted', className)}
+      data-numeric
+    >
       {shown.map((fact, i) => (
         <Fragment key={i}>
           {i > 0 && dot}

@@ -8,7 +8,14 @@ import { Format, LocalDay, Title, detailsInput, type ReleaseFormat, type TrackOr
 import { db } from '#/server/db'
 import { AUDIO_KINDS } from '#/server/files'
 import { Id, idInput, readWith, Refusal } from '#/server/input'
-import { analysisInput, fingerprintOf, isMeasured, type Analysis, type Fingerprint, type Measured } from '#/server/loudness'
+import {
+  analysisInput,
+  fingerprintOf,
+  isMeasured,
+  type Analysis,
+  type Fingerprint,
+  type Measured,
+} from '#/server/loudness'
 import { artistPictureUrl, pictureColumns, type TrackArtist } from '#/server/artists'
 import { artists, currentPins, releases, stampNow, trackArtists, tracks, versions } from '#/server/schema'
 import { defaultArtist, keepDays, keepOf, keepQuery } from '#/server/settings'
@@ -49,16 +56,35 @@ const listed = createServerOnlyFn(async (section: SQL | undefined, order: SQL): 
       .from(trackArtists)
       .innerJoin(tracks, eq(tracks.id, trackArtists.trackId))
       .innerJoin(artists, eq(artists.id, trackArtists.artistId))
-      .where(and(eq(trackArtists.role, 'artist'), inArray(tracks.releaseId, db.select({ id: releases.id }).from(releases).where(section))))
+      .where(
+        and(
+          eq(trackArtists.role, 'artist'),
+          inArray(tracks.releaseId, db.select({ id: releases.id }).from(releases).where(section)),
+        ),
+      )
       .orderBy(asc(tracks.position), asc(trackArtists.position)),
   ])
   return (rows as ReleaseRow[]).map((release) => ({
     ...release,
-    artists: [...new Map(on.filter((a) => a.release_id === release.id).map((a) => [a.id, { id: a.id, name: a.name, profile_image_url: artistPictureUrl(a.id, a) }])).values()],
+    artists: [
+      ...new Map(
+        on
+          .filter((a) => a.release_id === release.id)
+          .map((a) => [a.id, { id: a.id, name: a.name, profile_image_url: artistPictureUrl(a.id, a) }]),
+      ).values(),
+    ],
   }))
 })
 
-export type TrackRow = { id: string; title: string; isrc: string | null; lyrics: string | null; origin: TrackOrigin; duration_ms: number | null; scene: Fingerprint | null }
+export type TrackRow = {
+  id: string
+  title: string
+  isrc: string | null
+  lyrics: string | null
+  origin: TrackOrigin
+  duration_ms: number | null
+  scene: Fingerprint | null
+}
 
 /** One file in a stack, for the log and the summary. Track versions carry `track_id`; the artwork carries neither. */
 export type VersionRow = {
@@ -111,19 +137,21 @@ export const releaseQuery = createServerOnlyFn(() =>
       upc: releases.upc,
       scene: releases.scene,
       track_count: sql<number>`(SELECT COUNT(*) FROM ${tracks} t WHERE t.release_id = ${outer('releases', 'id')})`,
-      duration_ms: sql<number | null>`(SELECT SUM(${playLength(sql`t.id`)}) FROM ${tracks} t WHERE t.release_id = ${outer('releases', 'id')})`,
+      duration_ms: sql<
+        number | null
+      >`(SELECT SUM(${playLength(sql`t.id`)}) FROM ${tracks} t WHERE t.release_id = ${outer('releases', 'id')})`,
       artwork_id: sql<string | null>`${current('release_id', outer('releases', 'id'), 'artwork')}`,
     })
     .from(releases),
 )
 
 /** Upcoming: newest started first. Releases: newest out first. The list page re-sorts on this device. */
-export const listUpcoming = createServerFn().handler(
-  (): Promise<ListedRelease[]> => listed(isNull(releases.releasedAt), desc(releases.createdAt)),
+export const listUpcoming = createServerFn().handler((): Promise<ListedRelease[]> =>
+  listed(isNull(releases.releasedAt), desc(releases.createdAt)),
 )
 
-export const listReleased = createServerFn().handler(
-  (): Promise<ListedRelease[]> => listed(isNotNull(releases.releasedAt), desc(releases.releasedAt)),
+export const listReleased = createServerFn().handler((): Promise<ListedRelease[]> =>
+  listed(isNotNull(releases.releasedAt), desc(releases.releasedAt)),
 )
 
 const tracksOf = (releaseId: string) => db.select({ id: tracks.id }).from(tracks).where(eq(tracks.releaseId, releaseId))
@@ -164,14 +192,31 @@ export const getRelease = createServerFn()
     const [[release], trackRows, versionRows, [{ pruned }], lineup, keepRow, due] = await db.batch([
       releaseQuery().where(eq(releases.id, id)),
       db
-        .select({ id: tracks.id, title: tracks.title, isrc: tracks.isrc, lyrics: tracks.lyrics, origin: tracks.origin, scene: tracks.scene, duration_ms: sql<number | null>`${playLength(outer('tracks', 'id'))}` })
+        .select({
+          id: tracks.id,
+          title: tracks.title,
+          isrc: tracks.isrc,
+          lyrics: tracks.lyrics,
+          origin: tracks.origin,
+          scene: tracks.scene,
+          duration_ms: sql<number | null>`${playLength(outer('tracks', 'id'))}`,
+        })
         .from(tracks)
         .where(eq(tracks.releaseId, id))
         .orderBy(tracks.position, tracks.createdAt),
       versionsOf(id),
-      db.select({ pruned: sql<number>`COUNT(*)` }).from(versions).where(and(inArray(versions.trackId, tracksOf(id)), isNotNull(versions.prunedAt))),
       db
-        .select({ track_id: trackArtists.trackId, id: artists.id, name: artists.name, role: trackArtists.role, ...pictureColumns })
+        .select({ pruned: sql<number>`COUNT(*)` })
+        .from(versions)
+        .where(and(inArray(versions.trackId, tracksOf(id)), isNotNull(versions.prunedAt))),
+      db
+        .select({
+          track_id: trackArtists.trackId,
+          id: artists.id,
+          name: artists.name,
+          role: trackArtists.role,
+          ...pictureColumns,
+        })
         .from(trackArtists)
         .innerJoin(artists, eq(artists.id, trackArtists.artistId))
         .where(inArray(trackArtists.trackId, tracksOf(id)))
@@ -183,7 +228,10 @@ export const getRelease = createServerFn()
     const keep = keepOf(keepRow)
     // A song measured before 1.3.0 gets its night the first time its release opens, not the next night's cron.
     if (due.length && (await stampScenes(trackRows.length, id)) > 0) {
-      const stamped = await db.select({ id: tracks.id, scene: tracks.scene }).from(tracks).where(eq(tracks.releaseId, id))
+      const stamped = await db
+        .select({ id: tracks.id, scene: tracks.scene })
+        .from(tracks)
+        .where(eq(tracks.releaseId, id))
       for (const t of trackRows) t.scene = stamped.find((s) => s.id === t.id)?.scene ?? null
       const [own] = await db.select({ scene: releases.scene }).from(releases).where(eq(releases.id, id))
       release.scene = own?.scene ?? null
@@ -193,7 +241,10 @@ export const getRelease = createServerFn()
       tracks: trackRows as TrackRow[],
       versions: versionRows as VersionRow[],
       /** Each track's artists, in credit order. */
-      artists: lineup.map(({ key, live, links, ...a }): TrackArtist => ({ ...a, profile_image_url: artistPictureUrl(a.id, { key, live, links }) })),
+      artists: lineup.map(({ key, live, links, ...a }): TrackArtist => ({
+        ...a,
+        profile_image_url: artistPictureUrl(a.id, { key, live, links }),
+      })),
       /** Versions pruned when it moved to Releases, still waiting out the keep window. */
       pruned,
       /** How long what didn't ship is kept after release (Settings → Releases); null keeps everything. */
@@ -201,16 +252,37 @@ export const getRelease = createServerFn()
     }
   })
 
-type NewRelease = { title: string; format: ReleaseFormat; tracks: string[]; releasedOn: LocalDate | null; artistId?: string | null }
-
+type NewRelease = {
+  title: string
+  format: ReleaseFormat
+  tracks: string[]
+  releasedOn: LocalDate | null
+  artistId?: string | null
+}
 
 /** A release's title and format, and its tracks' titles in order. A single is its one track, named like it.
  *  `releasedOn` adds one that's already out, straight to Releases: a day no later than today in the artist's `zone`. */
 const newReleaseInput: (input: unknown) => NewRelease = readWith(
   z
-    .object({ title: Title, format: Format, tracks: z.array(Title).max(100, 'A release has at most 100 tracks.'), releasedOn: LocalDay.nullish(), zone: z.string().optional(), artistId: Id('That artist is not available.').nullish() })
-    .refine((r) => r.releasedOn == null || (isZone(r.zone) && r.releasedOn <= todayIn(r.zone)), 'The release day is a day that has come.')
-    .transform((r) => ({ title: r.title, format: r.format, tracks: r.format === 'single' ? [r.title] : r.tracks, releasedOn: r.releasedOn ?? null, artistId: r.artistId })),
+    .object({
+      title: Title,
+      format: Format,
+      tracks: z.array(Title).max(100, 'A release has at most 100 tracks.'),
+      releasedOn: LocalDay.nullish(),
+      zone: z.string().optional(),
+      artistId: Id('That artist is not available.').nullish(),
+    })
+    .refine(
+      (r) => r.releasedOn == null || (isZone(r.zone) && r.releasedOn <= todayIn(r.zone)),
+      'The release day is a day that has come.',
+    )
+    .transform((r) => ({
+      title: r.title,
+      format: r.format,
+      tracks: r.format === 'single' ? [r.title] : r.tracks,
+      releasedOn: r.releasedOn ?? null,
+      artistId: r.artistId,
+    })),
 )
 
 /** The artist every new track starts with, as its main artist: the one given (the new-release dialog's), else Settings'
@@ -231,9 +303,21 @@ export const createRelease = createServerFn({ method: 'POST' })
     const artistId = await startingArtist(data.artistId)
     // Already out: its day is the release day, and it's stamped released now.
     await db.batch([
-      db.insert(releases).values({ id, title: data.title, format: data.format, releaseDate: data.releasedOn, releasedAt: data.releasedOn ? stampNow : null }),
-      ...data.tracks.map((title, i) => db.insert(tracks).values({ id: trackIds[i], releaseId: id, position: i + 1, title })),
-      ...(artistId ? trackIds.map((trackId) => db.insert(trackArtists).values({ trackId, artistId, role: 'artist', position: 1 })) : []),
+      db
+        .insert(releases)
+        .values({
+          id,
+          title: data.title,
+          format: data.format,
+          releaseDate: data.releasedOn,
+          releasedAt: data.releasedOn ? stampNow : null,
+        }),
+      ...data.tracks.map((title, i) =>
+        db.insert(tracks).values({ id: trackIds[i], releaseId: id, position: i + 1, title }),
+      ),
+      ...(artistId
+        ? trackIds.map((trackId) => db.insert(trackArtists).values({ trackId, artistId, role: 'artist', position: 1 }))
+        : []),
     ])
     return { id, trackIds }
   })
@@ -244,11 +328,17 @@ export const addTrack = createServerFn({ method: 'POST' })
   .validator(readWith(z.object({ releaseId: Id('Not a release.'), title: Title })))
   .handler(async ({ data }) => {
     const [release] = await db
-      .select({ format: releases.format, last: sql<number | null>`(SELECT MAX(${tracks.position}) FROM ${tracks} WHERE ${tracks.releaseId} = ${releases.id})` })
+      .select({
+        format: releases.format,
+        last: sql<
+          number | null
+        >`(SELECT MAX(${tracks.position}) FROM ${tracks} WHERE ${tracks.releaseId} = ${releases.id})`,
+      })
       .from(releases)
       .where(eq(releases.id, data.releaseId))
     if (!release) throw notFound()
-    if (release.format === 'single') throw new Refusal('A single has one track. Make it an EP in Details to add another.')
+    if (release.format === 'single')
+      throw new Refusal('A single has one track. Make it an EP in Details to add another.')
     const id = crypto.randomUUID()
     const artistId = await defaultArtist()
     await db.batch([
@@ -262,15 +352,28 @@ export const addTrack = createServerFn({ method: 'POST' })
 export const updateRelease = createServerFn({ method: 'POST' })
   .validator(detailsInput)
   .handler(async ({ data }) => {
-    const [release] = await db.select({ releasedAt: releases.releasedAt }).from(releases).where(eq(releases.id, data.id))
+    const [release] = await db
+      .select({ releasedAt: releases.releasedAt })
+      .from(releases)
+      .where(eq(releases.id, data.id))
     if (!release) throw notFound()
     if ((release.releasedAt !== null) !== data.released) throw new Refusal('This release moved; reload it.')
     const own = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.releaseId, data.id))
-    if (data.tracks.some((t) => !own.some((o) => o.id === t.id))) throw new Refusal('A track here isn’t on this release.')
-    if (data.format === 'single' && own.length > 1) throw new Refusal('A single has one track. Make it an EP to keep them all.')
+    if (data.tracks.some((t) => !own.some((o) => o.id === t.id)))
+      throw new Refusal('A track here isn’t on this release.')
+    if (data.format === 'single' && own.length > 1)
+      throw new Refusal('A single has one track. Make it an EP to keep them all.')
     await db.batch([
-      db.update(releases).set({ title: data.title, format: data.format, releaseDate: data.releaseDate, upc: data.upc }).where(eq(releases.id, data.id)),
-      ...data.tracks.map((t) => db.update(tracks).set({ title: t.title, isrc: t.isrc, origin: t.origin, updatedAt: stampNow }).where(eq(tracks.id, t.id))),
+      db
+        .update(releases)
+        .set({ title: data.title, format: data.format, releaseDate: data.releaseDate, upc: data.upc })
+        .where(eq(releases.id, data.id)),
+      ...data.tracks.map((t) =>
+        db
+          .update(tracks)
+          .set({ title: t.title, isrc: t.isrc, origin: t.origin, updatedAt: stampNow })
+          .where(eq(tracks.id, t.id)),
+      ),
     ])
   })
 
@@ -281,7 +384,13 @@ export const fileVersion = createServerFn({ method: 'POST' })
   .validator(readWith(z.object({ versionId: Id(), to: z.enum(LANES, 'That isn’t a lane.') })))
   .handler(async ({ data: { versionId, to } }) => {
     const [version] = await db
-      .select({ trackId: versions.trackId, kind: versions.kind, content_type: versions.contentType, released: releases.releasedAt, is_final: finalOf(versions.id) })
+      .select({
+        trackId: versions.trackId,
+        kind: versions.kind,
+        content_type: versions.contentType,
+        released: releases.releasedAt,
+        is_final: finalOf(versions.id),
+      })
       .from(versions)
       .innerJoin(tracks, eq(tracks.id, versions.trackId))
       .innerJoin(releases, eq(releases.id, tracks.releaseId))
@@ -293,25 +402,40 @@ export const fileVersion = createServerFn({ method: 'POST' })
     const kind = to === 'mix' ? 'mix' : 'master'
     if (version.released) {
       if (await hasFinal(trackId)) throw new Refusal('This track has its final. Replace it instead.')
-      return void (await db.batch([db.update(versions).set({ kind, releasedAt: stampNow }).where(eq(versions.id, versionId)), ...pin(trackId, 'master', versionId), setAsideRest(trackId, versionId)]))
+      return void (await db.batch([
+        db.update(versions).set({ kind, releasedAt: stampNow }).where(eq(versions.id, versionId)),
+        ...pin(trackId, 'master', versionId),
+        setAsideRest(trackId, versionId),
+      ]))
     }
     await db.batch([
       db.update(versions).set({ kind }).where(eq(versions.id, versionId)),
-      ...(to === 'final' ? pin(trackId, 'master', versionId) : [db.delete(currentPins).where(eq(currentPins.versionId, versionId))]),
+      ...(to === 'final'
+        ? pin(trackId, 'master', versionId)
+        : [db.delete(currentPins).where(eq(currentPins.versionId, versionId))]),
     ])
   })
 
 /** 1 when a version is pinned as its track's final. */
-const finalOf = (id: SQL | typeof versions.id) => sql<number>`EXISTS (SELECT 1 FROM ${currentPins} p WHERE p.version_id = ${id} AND p.kind = 'master')`
+const finalOf = (id: SQL | typeof versions.id) =>
+  sql<number>`EXISTS (SELECT 1 FROM ${currentPins} p WHERE p.version_id = ${id} AND p.kind = 'master')`
 
 /** Whether a track has its final. */
 export const hasFinal = createServerOnlyFn(async (trackId: string) =>
-  Boolean((await db.select({ id: currentPins.versionId }).from(currentPins).where(and(eq(currentPins.trackId, trackId), eq(currentPins.kind, 'master'))))[0]),
+  Boolean(
+    (
+      await db
+        .select({ id: currentPins.versionId })
+        .from(currentPins)
+        .where(and(eq(currentPins.trackId, trackId), eq(currentPins.kind, 'master')))
+    )[0],
+  ),
 )
 
 /** Pins `versionId` as its track's `kind` (a master pin is the final), unpinning whatever held it. */
-export const pin = createServerOnlyFn((trackId: string, kind: string, versionId: string) =>
-  [unpin({ trackId, releaseId: null, kind }), db.insert(currentPins).values({ versionId, trackId, kind })] as const,
+export const pin = createServerOnlyFn(
+  (trackId: string, kind: string, versionId: string) =>
+    [unpin({ trackId, releaseId: null, kind }), db.insert(currentPins).values({ versionId, trackId, kind })] as const,
 )
 
 /** Sets aside everything on a released track that didn't ship but `versionId` (which is shipping now). */
@@ -319,14 +443,30 @@ export const setAsideRest = createServerOnlyFn((trackId: string, versionId: stri
   db
     .update(versions)
     .set({ prunedAt: stampNow })
-    .where(and(eq(versions.trackId, trackId), ne(versions.id, versionId), isNull(versions.releasedAt), isNull(versions.prunedAt), ne(versions.kind, 'license'))),
+    .where(
+      and(
+        eq(versions.trackId, trackId),
+        ne(versions.id, versionId),
+        isNull(versions.releasedAt),
+        isNull(versions.prunedAt),
+        ne(versions.kind, 'license'),
+      ),
+    ),
 )
 
 const unpin = (stack: { trackId: string | null; releaseId: string | null; kind: string }) =>
-  db.delete(currentPins).where(and(stack.trackId ? eq(currentPins.trackId, stack.trackId) : eq(currentPins.releaseId, stack.releaseId!), eq(currentPins.kind, stack.kind)))
+  db
+    .delete(currentPins)
+    .where(
+      and(
+        stack.trackId ? eq(currentPins.trackId, stack.trackId) : eq(currentPins.releaseId, stack.releaseId!),
+        eq(currentPins.kind, stack.kind),
+      ),
+    )
 
 /** D1 binds at most 100 values a statement: long ID lists go in slices. */
-const slices = (ids: string[]) => Array.from({ length: Math.ceil(ids.length / 90) }, (_, i) => ids.slice(i * 90, i * 90 + 90))
+const slices = (ids: string[]) =>
+  Array.from({ length: Math.ceil(ids.length / 90) }, (_, i) => ids.slice(i * 90, i * 90 + 90))
 
 /** Stamps a release out: its day, and the Released stamp on the release and on what shipped (each track's final and
  *  the current version of its other stacks, each pinned so it stays current). Everything else on its tracks (other
@@ -343,9 +483,14 @@ export const shipRelease = createServerOnlyFn(async (id: string, releasedOn: Loc
   const pruned = prunedOf(rows as VersionRow[])
   await db.batch([
     db.update(releases).set({ releasedAt: stampNow, releaseDate: releasedOn }).where(eq(releases.id, id)),
-    ...slices(shipped.map((v) => v.id)).map((ids) => db.update(versions).set({ releasedAt: stampNow }).where(inArray(versions.id, ids))),
+    ...slices(shipped.map((v) => v.id)).map((ids) =>
+      db.update(versions).set({ releasedAt: stampNow }).where(inArray(versions.id, ids)),
+    ),
     ...slices(pruned).map((ids) => db.update(versions).set({ prunedAt: stampNow }).where(inArray(versions.id, ids))),
-    ...shipped.flatMap((v) => [unpin({ trackId: v.track_id, releaseId: null, kind: v.kind }), db.insert(currentPins).values({ versionId: v.id, trackId: v.track_id, kind: v.kind })]),
+    ...shipped.flatMap((v) => [
+      unpin({ trackId: v.track_id, releaseId: null, kind: v.kind }),
+      db.insert(currentPins).values({ versionId: v.id, trackId: v.track_id, kind: v.kind }),
+    ]),
   ])
 })
 
@@ -354,10 +499,14 @@ export const unshipRelease = createServerOnlyFn(async (id: string, now = Date.no
   const [release] = await db.select({ releasedAt: releases.releasedAt }).from(releases).where(eq(releases.id, id))
   if (!release) throw notFound()
   if (!release.releasedAt) throw new Refusal('This release is already in Upcoming.')
-  if (!moveBackWindow(release.releasedAt, await keepDays(), now)) throw new Refusal('Its older versions are erased now, so it stays in Releases.')
+  if (!moveBackWindow(release.releasedAt, await keepDays(), now))
+    throw new Refusal('Its older versions are erased now, so it stays in Releases.')
   await db.batch([
     db.update(releases).set({ releasedAt: null }).where(eq(releases.id, id)),
-    db.update(versions).set({ releasedAt: null, prunedAt: null }).where(or(eq(versions.releaseId, id), inArray(versions.trackId, tracksOf(id)))),
+    db
+      .update(versions)
+      .set({ releasedAt: null, prunedAt: null })
+      .where(or(eq(versions.releaseId, id), inArray(versions.trackId, tracksOf(id)))),
   ])
 })
 
@@ -366,8 +515,19 @@ export const unshipRelease = createServerOnlyFn(async (id: string, now = Date.no
 const stampScene = (trackId: string, analysis: Measured) => {
   const fp = fingerprintOf(analysis)
   return [
-    db.update(tracks).set({ scene: fp }).where(and(eq(tracks.id, trackId), isNull(tracks.scene))),
-    db.update(releases).set({ scene: fp }).where(and(isNull(releases.scene), sql`${releases.id} = (SELECT ${tracks.releaseId} FROM ${tracks} WHERE ${tracks.id} = ${trackId})`)),
+    db
+      .update(tracks)
+      .set({ scene: fp })
+      .where(and(eq(tracks.id, trackId), isNull(tracks.scene))),
+    db
+      .update(releases)
+      .set({ scene: fp })
+      .where(
+        and(
+          isNull(releases.scene),
+          sql`${releases.id} = (SELECT ${tracks.releaseId} FROM ${tracks} WHERE ${tracks.id} = ${trackId})`,
+        ),
+      ),
   ] as const
 }
 
@@ -378,13 +538,18 @@ export const storeAnalysis = createServerOnlyFn(async (versionId: string, analys
   const written = await db
     .update(versions)
     .set({ analysis })
-    .where(and(
-      eq(versions.id, versionId), isNull(versions.prunedAt), inArray(versions.kind, AUDIO_KINDS),
-      sql`(${versions.analysis} IS NULL OR json_extract(${versions.analysis}, '$.meter') < ${analysis.meter})`,
-    ))
+    .where(
+      and(
+        eq(versions.id, versionId),
+        isNull(versions.prunedAt),
+        inArray(versions.kind, AUDIO_KINDS),
+        sql`(${versions.analysis} IS NULL OR json_extract(${versions.analysis}, '$.meter') < ${analysis.meter})`,
+      ),
+    )
     .returning({ id: versions.id, trackId: versions.trackId, kind: versions.kind })
   const row = written[0]
-  if (row?.trackId && isMeasured(analysis) && (row.kind === 'mix' || row.kind === 'master')) await db.batch([...stampScene(row.trackId, analysis)])
+  if (row?.trackId && isMeasured(analysis) && (row.kind === 'mix' || row.kind === 'master'))
+    await db.batch([...stampScene(row.trackId, analysis)])
   return written.length > 0
 })
 
@@ -399,11 +564,13 @@ const dueQuery = createServerOnlyFn((releaseId?: string) =>
   db
     .select({ id: tracks.id })
     .from(tracks)
-    .where(and(
-      isNull(tracks.scene),
-      releaseId ? eq(tracks.releaseId, releaseId) : undefined,
-      sql`EXISTS (SELECT 1 FROM ${versions} v WHERE v.track_id = ${tracks.id} AND v.kind IN ('mix', 'master') AND v.analysis IS NOT NULL)`,
-    ))
+    .where(
+      and(
+        isNull(tracks.scene),
+        releaseId ? eq(tracks.releaseId, releaseId) : undefined,
+        sql`EXISTS (SELECT 1 FROM ${versions} v WHERE v.track_id = ${tracks.id} AND v.kind IN ('mix', 'master') AND v.analysis IS NOT NULL)`,
+      ),
+    )
     .orderBy(asc(tracks.createdAt)),
 )
 

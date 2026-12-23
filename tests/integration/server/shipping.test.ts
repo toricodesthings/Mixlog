@@ -25,8 +25,11 @@ sqlite.exec(`
 `)
 
 const column = (column: 'pruned_at' | 'released_at') =>
-  (sqlite.prepare(`SELECT id FROM versions WHERE ${column} IS NOT NULL ORDER BY id`).all() as { id: string }[]).map((r) => r.id)
-const pins = () => sqlite.prepare("SELECT version_id, kind FROM current_pins WHERE track_id IN ('a', 'b') ORDER BY version_id").all()
+  (sqlite.prepare(`SELECT id FROM versions WHERE ${column} IS NOT NULL ORDER BY id`).all() as { id: string }[]).map(
+    (r) => r.id,
+  )
+const pins = () =>
+  sqlite.prepare("SELECT version_id, kind FROM current_pins WHERE track_id IN ('a', 'b') ORDER BY version_id").all()
 
 describe('moving a release to Releases', () => {
   it('waits for a final on every track', async () => {
@@ -36,7 +39,9 @@ describe('moving a release to Releases', () => {
 
   it('ships each stack’s current version, pins it, and prunes the rest; licenses and artwork stay', async () => {
     await shipRelease('ep', '2026-10-01')
-    expect(sqlite.prepare("SELECT release_date FROM releases WHERE id = 'ep' AND released_at IS NOT NULL").get()).toEqual({ release_date: '2026-10-01' })
+    expect(
+      sqlite.prepare("SELECT release_date FROM releases WHERE id = 'ep' AND released_at IS NOT NULL").get(),
+    ).toEqual({ release_date: '2026-10-01' })
     expect(column('pruned_at')).toEqual(['i1', 'm1', 'm3', 'x1'])
     expect(column('released_at')).toEqual(['bm', 'c1', 'i2', 'm2'])
     expect(pins()).toEqual([
@@ -57,7 +62,9 @@ describe('moving a release to Releases', () => {
 
   it('erases only what was pruned more than two weeks ago: files first, then rows', async () => {
     await shipRelease('ep', '2026-10-01')
-    sqlite.exec("UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-15 days') WHERE id IN ('m1', 'x1')")
+    sqlite.exec(
+      "UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-15 days') WHERE id IN ('m1', 'x1')",
+    )
     expect(await erasePruned()).toBe(2)
     expect(deletedKeys.sort()).toEqual(['k-m1', 'k-x1'])
     expect(sqlite.prepare("SELECT id FROM versions WHERE id IN ('m1', 'x1')").all()).toEqual([])
@@ -75,8 +82,14 @@ describe('Settings → Releases', () => {
       ('kx', 'k', NULL, 'mix', 3, 'k-kx', 'k mix.mp3', 'audio/mpeg', 1);
     INSERT INTO current_pins (version_id, track_id, kind) VALUES ('k2', 'k', 'master');
   `)
-  const keep = (value: string) => sqlite.exec(`INSERT OR REPLACE INTO settings (key, value) VALUES ('keep_after_release', '${value}')`)
-  const prunedOn = (track: string) => (sqlite.prepare(`SELECT id FROM versions WHERE track_id = ? AND pruned_at IS NOT NULL ORDER BY id`).all(track) as { id: string }[]).map((r) => r.id)
+  const keep = (value: string) =>
+    sqlite.exec(`INSERT OR REPLACE INTO settings (key, value) VALUES ('keep_after_release', '${value}')`)
+  const prunedOn = (track: string) =>
+    (
+      sqlite.prepare(`SELECT id FROM versions WHERE track_id = ? AND pruned_at IS NOT NULL ORDER BY id`).all(track) as {
+        id: string
+      }[]
+    ).map((r) => r.id)
 
   it('keeping everything still sets aside what didn’t ship, erases none of it, and can always move back', async () => {
     keep('forever')
@@ -92,7 +105,9 @@ describe('Settings → Releases', () => {
     await shipRelease('keep', '2026-10-01')
     expect(prunedOn('k')).toEqual(['k1', 'kx'])
     await expect(unshipRelease('keep', Date.now() + 8 * 86_400_000)).rejects.toThrow(/erased/)
-    sqlite.exec("UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-8 days') WHERE track_id = 'k' AND pruned_at IS NOT NULL")
+    sqlite.exec(
+      "UPDATE versions SET pruned_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-8 days') WHERE track_id = 'k' AND pruned_at IS NOT NULL",
+    )
     expect(await erasePruned()).toBe(2)
     expect(prunedOn('k')).toEqual([])
   })

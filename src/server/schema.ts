@@ -7,7 +7,8 @@ import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } fro
 
 /** The one way an Instant is written (ISO 8601 UTC with milliseconds, `2026-11-03T02:14:09.512Z`): now, or `days`
  *  before it. Every stamp, default and cutoff goes through here, so `lib/time.ts` reads one format everywhere. */
-export const stamp = (days = 0) => (days ? sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ${`-${days} days`}))` : sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
+export const stamp = (days = 0) =>
+  days ? sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ${`-${days} days`}))` : sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`
 /** Now, as an Instant: for defaults, and for a stamp set in a write. */
 export const stampNow = stamp()
 const createdAt = () => text('created_at').notNull().default(stampNow)
@@ -17,7 +18,9 @@ export const releases = sqliteTable(
   {
     id: text('id').primaryKey(),
     title: text('title').notNull(),
-    format: text('format', { enum: ['single', 'ep', 'album'] }).notNull().default('single'),
+    format: text('format', { enum: ['single', 'ep', 'album'] })
+      .notNull()
+      .default('single'),
     releaseDate: text('release_date'),
     upc: text('upc'),
     createdAt: createdAt(),
@@ -33,21 +36,25 @@ export const releases = sqliteTable(
 const TRACK_ORIGINS = ['original', 'cover', 'remix'] as const
 
 // A track is valid with only a title; everything else is optional.
-export const tracks = sqliteTable('tracks', {
-  id: text('id').primaryKey(),
-  releaseId: text('release_id').references(() => releases.id, { onDelete: 'set null' }),
-  position: integer('position'),
-  title: text('title').notNull(),
-  isrc: text('isrc'),
-  lyrics: text('lyrics'),
-  // Whose song it is: the artist's own, a cover of someone's, or a remix of one. A cover or remix carries its license.
-  origin: text('origin', { enum: TRACK_ORIGINS }).notNull().default('original'),
-  credits: text('credits'), // JSON: [{ "role": "Producer", "name": "…" }]
-  createdAt: createdAt(),
-  updatedAt: text('updated_at').notNull().default(stampNow),
-  // The track's night (1.3.0): its own first measured mix or master's fingerprint. See `releases.scene`.
-  scene: text('scene', { mode: 'json' }).$type<Fingerprint>(),
-}, (t) => [index('tracks_release').on(t.releaseId, t.position)])
+export const tracks = sqliteTable(
+  'tracks',
+  {
+    id: text('id').primaryKey(),
+    releaseId: text('release_id').references(() => releases.id, { onDelete: 'set null' }),
+    position: integer('position'),
+    title: text('title').notNull(),
+    isrc: text('isrc'),
+    lyrics: text('lyrics'),
+    // Whose song it is: the artist's own, a cover of someone's, or a remix of one. A cover or remix carries its license.
+    origin: text('origin', { enum: TRACK_ORIGINS }).notNull().default('original'),
+    credits: text('credits'), // JSON: [{ "role": "Producer", "name": "…" }]
+    createdAt: createdAt(),
+    updatedAt: text('updated_at').notNull().default(stampNow),
+    // The track's night (1.3.0): its own first measured mix or master's fingerprint. See `releases.scene`.
+    scene: text('scene', { mode: 'json' }).$type<Fingerprint>(),
+  },
+  (t) => [index('tracks_release').on(t.releaseId, t.position)],
+)
 
 export const artists = sqliteTable('artists', {
   id: text('id').primaryKey(),
@@ -68,8 +75,12 @@ export const TRACK_ARTIST_ROLES = ['artist', 'featured'] as const
 export const trackArtists = sqliteTable(
   'track_artists',
   {
-    trackId: text('track_id').notNull().references(() => tracks.id, { onDelete: 'cascade' }),
-    artistId: text('artist_id').notNull().references(() => artists.id, { onDelete: 'cascade' }),
+    trackId: text('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    artistId: text('artist_id')
+      .notNull()
+      .references(() => artists.id, { onDelete: 'cascade' }),
     role: text('role', { enum: TRACK_ARTIST_ROLES }).notNull().default('artist'),
     position: integer('position').notNull(),
   },
@@ -81,7 +92,18 @@ export const trackArtists = sqliteTable(
   ],
 )
 
-export const VERSION_KINDS = ['mix', 'master', 'instrumental', 'acapella', 'stems', 'artwork', 'canvas', 'video', 'license', 'other'] as const
+export const VERSION_KINDS = [
+  'mix',
+  'master',
+  'instrumental',
+  'acapella',
+  'stems',
+  'artwork',
+  'canvas',
+  'video',
+  'license',
+  'other',
+] as const
 
 // One immutable file. Belongs to a track (bounces, its license), or to a release (artwork, release video).
 // Rows are never updated except released_at, pruned_at, kind between mix and master (moving a bounce between
@@ -109,14 +131,25 @@ export const versions = sqliteTable(
     analysis: text('analysis', { mode: 'json' }).$type<Analysis>(),
   },
   (t) => [
-    check('versions_kind', sql`${t.kind} IN ('mix', 'master', 'instrumental', 'acapella', 'stems', 'artwork', 'canvas', 'video', 'license', 'other')`),
+    check(
+      'versions_kind',
+      sql`${t.kind} IN ('mix', 'master', 'instrumental', 'acapella', 'stems', 'artwork', 'canvas', 'video', 'license', 'other')`,
+    ),
     check('versions_owner', sql`(${t.trackId} IS NULL) <> (${t.releaseId} IS NULL)`),
-    uniqueIndex('versions_track_bounce').on(t.trackId, t.number).where(sql`${t.trackId} IS NOT NULL AND ${t.kind} IN ('mix', 'master')`),
-    uniqueIndex('versions_track_stack').on(t.trackId, t.kind, t.number).where(sql`${t.trackId} IS NOT NULL AND ${t.kind} NOT IN ('mix', 'master')`),
-    uniqueIndex('versions_release_stack').on(t.releaseId, t.kind, t.number).where(sql`${t.releaseId} IS NOT NULL`),
+    uniqueIndex('versions_track_bounce')
+      .on(t.trackId, t.number)
+      .where(sql`${t.trackId} IS NOT NULL AND ${t.kind} IN ('mix', 'master')`),
+    uniqueIndex('versions_track_stack')
+      .on(t.trackId, t.kind, t.number)
+      .where(sql`${t.trackId} IS NOT NULL AND ${t.kind} NOT IN ('mix', 'master')`),
+    uniqueIndex('versions_release_stack')
+      .on(t.releaseId, t.kind, t.number)
+      .where(sql`${t.releaseId} IS NOT NULL`),
     // The partial ones above can't serve a bound `kind = ?`: a track's newest, and its current, read this
     index('versions_track').on(t.trackId, t.kind, t.number),
-    index('versions_pruned').on(t.prunedAt).where(sql`${t.prunedAt} IS NOT NULL`),
+    index('versions_pruned')
+      .on(t.prunedAt)
+      .where(sql`${t.prunedAt} IS NOT NULL`),
   ],
 )
 
@@ -125,15 +158,21 @@ export const versions = sqliteTable(
 export const currentPins = sqliteTable(
   'current_pins',
   {
-    versionId: text('version_id').notNull().references(() => versions.id, { onDelete: 'cascade' }),
+    versionId: text('version_id')
+      .notNull()
+      .references(() => versions.id, { onDelete: 'cascade' }),
     trackId: text('track_id').references(() => tracks.id, { onDelete: 'cascade' }),
     releaseId: text('release_id').references(() => releases.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
   },
   (t) => [
     check('current_pins_owner', sql`(${t.trackId} IS NULL) <> (${t.releaseId} IS NULL)`),
-    uniqueIndex('current_pins_track').on(t.trackId, t.kind).where(sql`${t.trackId} IS NOT NULL`),
-    uniqueIndex('current_pins_release').on(t.releaseId, t.kind).where(sql`${t.releaseId} IS NOT NULL`),
+    uniqueIndex('current_pins_track')
+      .on(t.trackId, t.kind)
+      .where(sql`${t.trackId} IS NOT NULL`),
+    uniqueIndex('current_pins_release')
+      .on(t.releaseId, t.kind)
+      .where(sql`${t.releaseId} IS NOT NULL`),
     index('current_pins_version').on(t.versionId),
   ],
 )
@@ -143,7 +182,9 @@ export const notes = sqliteTable(
   'notes',
   {
     id: text('id').primaryKey(),
-    versionId: text('version_id').notNull().references(() => versions.id, { onDelete: 'cascade' }),
+    versionId: text('version_id')
+      .notNull()
+      .references(() => versions.id, { onDelete: 'cascade' }),
     atMs: integer('at_ms'),
     body: text('body').notNull(),
     createdAt: createdAt(),

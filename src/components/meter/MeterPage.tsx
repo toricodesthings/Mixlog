@@ -212,10 +212,19 @@ export function MeterPage() {
           )}
         </div>
       )}
-      <footer className={cn(passing, 'readout mx-auto flex items-center justify-center gap-1 pb-2 text-center text-ink-muted')}>
+      <footer
+        className={cn(
+          passing,
+          'readout mx-auto flex items-center justify-center gap-1 pb-2 text-center text-ink-muted',
+        )}
+      >
         <span>v{__APP_VERSION__}</span>
         <span aria-hidden="true">·</span>
-        <button type="button" onClick={() => setAbout(true)} className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 transition-colors hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden">
+        <button
+          type="button"
+          onClick={() => setAbout(true)}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 transition-colors hover:text-accent focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-hidden"
+        >
           built by tori
         </button>
       </footer>

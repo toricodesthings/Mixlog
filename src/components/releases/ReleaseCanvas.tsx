@@ -17,7 +17,8 @@ import { sectionOf } from './sections'
 const SPEC = { min: 3, max: 8, ratio: 9 / 16 }
 
 /** The frame's own controls, glass over the loop: big enough for a thumb, quiet enough to watch through. */
-const GLASS_BUTTON = 'glass flex size-9 items-center justify-center rounded-full text-ink opacity-85 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:opacity-40 pointer-coarse:size-11'
+const GLASS_BUTTON =
+  'glass flex size-9 items-center justify-center rounded-full text-ink opacity-85 transition-opacity hover:opacity-100 focus-visible:opacity-100 disabled:opacity-40 pointer-coarse:size-11'
 
 /** Every track's Canvas, side by side like phones on a desk. A single's release is its track: one frame. */
 export function CanvasSection({ release, tracks, versions }: ReleaseData) {
@@ -25,16 +26,28 @@ export function CanvasSection({ release, tracks, versions }: ReleaseData) {
   return (
     <section aria-labelledby="canvas" className="surface-card glass-edge flex flex-col gap-4 rounded-[2rem] p-4">
       <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 id="canvas" className="font-display text-xl font-semibold tracking-tight">Canvas</h2>
+        <h2 id="canvas" className="font-display text-xl font-semibold tracking-tight">
+          Canvas
+        </h2>
         <p className="readout text-ink-muted">MP4 · 3–8 s · 9:16</p>
       </div>
       {tracks.length === 0 ? (
         <p className="px-1 text-sm text-ink-muted">Each track gets its own Canvas once the release has tracks.</p>
       ) : (
-        <ul className={cn('grid gap-4', single ? 'max-w-60' : 'grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]')}>
+        <ul
+          className={cn(
+            'grid gap-4',
+            single ? 'max-w-60' : 'grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
+          )}
+        >
           {tracks.map((track, i) => (
             <li key={track.id} className="min-w-0">
-              <CanvasFrame track={track} number={single ? null : i + 1} released={sectionOf(release) === 'released'} versions={versions.filter((v) => v.track_id === track.id && v.kind === 'canvas')} />
+              <CanvasFrame
+                track={track}
+                number={single ? null : i + 1}
+                released={sectionOf(release) === 'released'}
+                versions={versions.filter((v) => v.track_id === track.id && v.kind === 'canvas')}
+              />
             </li>
           ))}
         </ul>
@@ -50,13 +63,23 @@ type Shape = { seconds: number; width: number; height: number }
  * is reduced). Click or drop an MP4 on the frame: in Upcoming it's the next version, every earlier one kept; in
  * Releases the slot holds one, so a new one asks first, naming both files.
  */
-function CanvasFrame({ track, number, released, versions }: { track: TrackRow; number: number | null; released: boolean; versions: VersionRow[] }) {
+function CanvasFrame({
+  track,
+  number,
+  released,
+  versions,
+}: {
+  track: TrackRow
+  number: number | null
+  released: boolean
+  versions: VersionRow[]
+}) {
   const router = useRouter()
   const reduced = Boolean(useReducedMotionConfig())
   const picker = useRef<HTMLInputElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const current = versions.find((v) => v.is_current) ?? null
-  const [shape, setShape] = useState<{ id: string } & Shape | null>(null)
+  const [shape, setShape] = useState<({ id: string } & Shape) | null>(null)
   const [playing, setPlaying] = useState(!reduced)
   const [sent, setSent] = useState<number | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -90,7 +113,11 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
   const toggle = () => {
     const el = video.current
     if (!el) return
-    if (el.paused) void el.play().then(() => setPlaying(true)).catch(() => {})
+    if (el.paused)
+      void el
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => {})
     else (el.pause(), setPlaying(false))
   }
   const measured = shape && current && shape.id === current.id ? shape : null
@@ -113,7 +140,9 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
         data-over={drop.over ? '' : undefined}
         className={cn(
           'group relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-room-void shadow-[0_18px_40px_-24px_rgb(0_0_0/0.7)]',
-          current ? 'border border-line-light transition-[border-color,box-shadow] duration-(--duration-normal) data-over:border-accent data-over:glow-accent' : 'drop-slot',
+          current
+            ? 'border border-line-light transition-[border-color,box-shadow] duration-(--duration-normal) data-over:border-accent data-over:glow-accent'
+            : 'drop-slot',
         )}
       >
         {current ? (
@@ -128,27 +157,60 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
               autoPlay={!reduced}
               preload="auto"
               aria-label={`${track.title}’s Canvas`}
-              onLoadedMetadata={(e) => setShape({ id: current.id, seconds: e.currentTarget.duration, width: e.currentTarget.videoWidth, height: e.currentTarget.videoHeight })}
+              onLoadedMetadata={(e) =>
+                setShape({
+                  id: current.id,
+                  seconds: e.currentTarget.duration,
+                  width: e.currentTarget.videoWidth,
+                  height: e.currentTarget.videoHeight,
+                })
+              }
               className="size-full object-cover"
             />
             {/* The scrim and the title sit over the loop the way a phone shows it, whatever the theme. */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/75 to-transparent" />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-3 truncate font-display text-sm font-semibold text-white drop-shadow">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/75 to-transparent"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 bottom-3 truncate font-display text-sm font-semibold text-white drop-shadow"
+            >
               {track.title}
             </span>
             <span className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
               <Tip label={playing ? 'Pause the loop' : 'Play the loop'}>
-                <button type="button" onClick={toggle} aria-label={playing ? 'Pause the loop' : 'Play the loop'} className={GLASS_BUTTON}>
-                  {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" className="translate-x-px" />}
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-label={playing ? 'Pause the loop' : 'Play the loop'}
+                  className={GLASS_BUTTON}
+                >
+                  {playing ? (
+                    <Pause size={14} aria-hidden="true" />
+                  ) : (
+                    <Play size={14} aria-hidden="true" className="translate-x-px" />
+                  )}
                 </button>
               </Tip>
               <Tip label={label}>
-                <button type="button" onClick={() => picker.current?.click()} disabled={busy} aria-label={label} className={GLASS_BUTTON}>
+                <button
+                  type="button"
+                  onClick={() => picker.current?.click()}
+                  disabled={busy}
+                  aria-label={label}
+                  className={GLASS_BUTTON}
+                >
                   {released ? <Replace size={14} aria-hidden="true" /> : <Upload size={14} aria-hidden="true" />}
                 </button>
               </Tip>
               <Tip label={`Download ${current.filename}`}>
-                <a href={downloadUrl(current.id)} download aria-label={`Download ${current.filename}`} className={GLASS_BUTTON}>
+                <a
+                  href={downloadUrl(current.id)}
+                  download
+                  aria-label={`Download ${current.filename}`}
+                  className={GLASS_BUTTON}
+                >
                   <Download size={14} aria-hidden="true" />
                 </a>
               </Tip>
@@ -165,7 +227,9 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
               <Plus size={20} aria-hidden="true" />
             </span>
             <span className="flex flex-col gap-0.5">
-              <span className="font-display text-[0.9375rem] font-semibold text-ink">{drop.over ? 'Let go to add it' : 'Add a Canvas'}</span>
+              <span className="font-display text-[0.9375rem] font-semibold text-ink">
+                {drop.over ? 'Let go to add it' : 'Add a Canvas'}
+              </span>
               <span className="text-[0.8125rem] text-ink-muted">Click, or drop an MP4</span>
             </span>
           </button>
@@ -182,10 +246,18 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
         {(number !== null || current) && (
           <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
             {number !== null && <span className="readout shrink-0 text-accent">{String(number).padStart(2, '0')}</span>}
-            <span className="truncate">{number !== null ? track.title : released ? 'Canvas' : `Canvas v${current!.number}`}</span>
+            <span className="truncate">
+              {number !== null ? track.title : released ? 'Canvas' : `Canvas v${current!.number}`}
+            </span>
           </p>
         )}
-        {current && <MetaLine wrap facts={[number !== null && !released ? `v${current.number}` : null, ...facts]} className="text-[0.8125rem] [&_.break-words]:whitespace-nowrap" />}
+        {current && (
+          <MetaLine
+            wrap
+            facts={[number !== null && !released ? `v${current.number}` : null, ...facts]}
+            className="text-[0.8125rem] [&_.break-words]:whitespace-nowrap"
+          />
+        )}
         {offSpec.map((note) => (
           <p key={note} className="flex items-start gap-1.5 text-[0.8125rem] leading-snug text-ink-soft">
             <Led tone="tube" className="mt-1.5" />
@@ -195,18 +267,38 @@ function CanvasFrame({ track, number, released, versions }: { track: TrackRow; n
       </div>
 
       {confirm && current && (
-        <div role="alertdialog" aria-label="Replace the Canvas" className="surface-item flex flex-col gap-2.5 rounded-2xl p-3">
+        <div
+          role="alertdialog"
+          aria-label="Replace the Canvas"
+          className="surface-item flex flex-col gap-2.5 rounded-2xl p-3"
+        >
           <p className="text-[0.8125rem] leading-relaxed text-ink-soft">
-            Replace <span className="font-semibold text-ink">{current.filename}</span> with <span className="font-semibold text-ink">{confirm.name}</span>? The old one is erased once the new one is stored.
+            Replace <span className="font-semibold text-ink">{current.filename}</span> with{' '}
+            <span className="font-semibold text-ink">{confirm.name}</span>? The old one is erased once the new one is
+            stored.
           </p>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setConfirm(null)}>Keep it</Button>
-            <Button size="sm" onClick={() => void send(confirm, current.id)}>Replace</Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirm(null)}>
+              Keep it
+            </Button>
+            <Button size="sm" onClick={() => void send(confirm, current.id)}>
+              Replace
+            </Button>
           </div>
         </div>
       )}
-      {problem && <p role="alert" className="px-1 text-[0.8125rem] text-feedback-error">{problem}</p>}
-      <input ref={picker} type="file" accept={CANVAS_ACCEPT} hidden onChange={(e) => (take([...(e.target.files ?? [])]), (e.target.value = ''))} />
+      {problem && (
+        <p role="alert" className="px-1 text-[0.8125rem] text-feedback-error">
+          {problem}
+        </p>
+      )}
+      <input
+        ref={picker}
+        type="file"
+        accept={CANVAS_ACCEPT}
+        hidden
+        onChange={(e) => (take([...(e.target.files ?? [])]), (e.target.value = ''))}
+      />
     </div>
   )
 }

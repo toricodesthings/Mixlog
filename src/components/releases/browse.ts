@@ -54,24 +54,37 @@ export const SORTS: Record<Section, { value: SortMode; label: string; icon: Luci
 }
 
 /** A saved value this section still offers, else its default. */
-export const sortOf = (section: Section, saved: string | null): SortMode => SORTS[section].find((s) => s.value === saved)?.value ?? 'newest'
+export const sortOf = (section: Section, saved: string | null): SortMode =>
+  SORTS[section].find((s) => s.value === saved)?.value ?? 'newest'
 
 /** Search (title, any word order, any case), then the format filter, then the order. Never mutates its input. */
-export function browse<R extends ReleaseRow>(section: Section, releases: R[], { query, format, sort, zone }: { query: string; format: FormatFilter; sort: SortMode; zone: Zone }) {
+export function browse<R extends ReleaseRow>(
+  section: Section,
+  releases: R[],
+  { query, format, sort, zone }: { query: string; format: FormatFilter; sort: SortMode; zone: Zone },
+) {
   const words = fold(query).split(/\s+/).filter(Boolean)
   const shown = releases.filter(
     (r) => (format === 'all' || r.format === format) && words.every((w) => fold(r.title).includes(w)),
   )
   // By day, then by which was added first that day.
   const byDate = (a: ReleaseRow, b: ReleaseRow) =>
-    releaseDay(section, a, zone).localeCompare(releaseDay(section, b, zone)) || Date.parse(a.created_at) - Date.parse(b.created_at)
-  const byTitle = (a: ReleaseRow, b: ReleaseRow) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+    releaseDay(section, a, zone).localeCompare(releaseDay(section, b, zone)) ||
+    Date.parse(a.created_at) - Date.parse(b.created_at)
+  const byTitle = (a: ReleaseRow, b: ReleaseRow) =>
+    a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
   const compare = {
     newest: (a: ReleaseRow, b: ReleaseRow) => byDate(b, a),
     oldest: byDate,
     // Dated first, soonest on top; undated after, newest started first.
     planned: (a: ReleaseRow, b: ReleaseRow) =>
-      a.release_date && b.release_date ? a.release_date.localeCompare(b.release_date) : a.release_date ? -1 : b.release_date ? 1 : byDate(b, a),
+      a.release_date && b.release_date
+        ? a.release_date.localeCompare(b.release_date)
+        : a.release_date
+          ? -1
+          : b.release_date
+            ? 1
+            : byDate(b, a),
     title: byTitle,
   }[sort]
   return [...shown].sort(compare)

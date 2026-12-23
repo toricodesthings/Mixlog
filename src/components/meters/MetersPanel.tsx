@@ -13,7 +13,8 @@ import { useMetersParam } from './use-meters-param'
 const noSubscribe = () => () => {}
 
 /** Where the rows' meter buttons are, so closing hands focus back to the one that opened them. */
-export const metersButton = (versionId: string) => document.querySelector<HTMLElement>(`[data-meters-for="${versionId}"]`)
+export const metersButton = (versionId: string) =>
+  document.querySelector<HTMLElement>(`[data-meters-for="${versionId}"]`)
 
 /** The release room's right edge (ReleaseLayout), where the wide panel docks, inside the room so it keeps its tint. */
 export const DOCK = 'meters-dock'
@@ -26,11 +27,16 @@ export const DOCK = 'meters-dock'
 export function WithMeters({ data, children }: { data: ReleaseData; children: ReactNode }) {
   const { mode } = useShellMode()
   const meters = useMetersParam()
-  const version = mode === 'wide' ? data.versions.find((v) => v.id === meters.open && v.content_type.startsWith('audio/')) : undefined
+  const version =
+    mode === 'wide' ? data.versions.find((v) => v.id === meters.open && v.content_type.startsWith('audio/')) : undefined
   const track = version && data.tracks.find((t) => t.id === version.track_id)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [version?.id])
-  const dock = useSyncExternalStore(noSubscribe, () => document.getElementById(DOCK), () => null)
+  const dock = useSyncExternalStore(
+    noSubscribe,
+    () => document.getElementById(DOCK),
+    () => null,
+  )
   // The panel's header is exactly as tall as the page's beside it, whatever the page's holds, so their rules meet.
   const [headerH, setHeaderH] = useState<number | null>(null)
   useEffect(() => {
@@ -51,29 +57,50 @@ export function WithMeters({ data, children }: { data: ReleaseData; children: Re
   return (
     <>
       {children}
-      {dock && createPortal(
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.aside
-              key="meters"
-              id={`meters-${version.id}`}
-              onKeyDown={(e) => e.key === 'Escape' && (full ? setFull(false) : close())}
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: full ? '100vw' : '26rem', opacity: 1, transition: SPRINGS.GLIDE }}
-              exit={{ width: 0, opacity: 0, transition: TWEENS.FADE }}
-              style={headerH ? ({ '--dock-header-h': `${headerH}px` } as CSSProperties) : undefined}
-              className={cn('meters-dock h-full shrink-0 overflow-hidden', full ? 'layer-fullscreen-surface fixed inset-y-0 right-0 bg-room-deep/80 backdrop-blur-3xl backdrop-saturate-150' : 'surface-shell')}
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div key={version.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={TWEENS.FADE} className={cn('h-full', full ? 'w-full' : 'w-[26rem]')}>
-                  <MeterBridge docked t={{ data, release: data.release, track, section: sectionOf(data.release) }} version={version} headingRef={heading} onClose={close} full={full} onFull={() => setFull((f) => !f)} />
-                </motion.div>
-              </AnimatePresence>
-            </motion.aside>
-          )}
-        </AnimatePresence>,
-        dock,
-      )}
+      {dock &&
+        createPortal(
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.aside
+                key="meters"
+                id={`meters-${version.id}`}
+                onKeyDown={(e) => e.key === 'Escape' && (full ? setFull(false) : close())}
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: full ? '100vw' : '26rem', opacity: 1, transition: SPRINGS.GLIDE }}
+                exit={{ width: 0, opacity: 0, transition: TWEENS.FADE }}
+                style={headerH ? ({ '--dock-header-h': `${headerH}px` } as CSSProperties) : undefined}
+                className={cn(
+                  'meters-dock h-full shrink-0 overflow-hidden',
+                  full
+                    ? 'layer-fullscreen-surface fixed inset-y-0 right-0 bg-room-deep/80 backdrop-blur-3xl backdrop-saturate-150'
+                    : 'surface-shell',
+                )}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={version.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={TWEENS.FADE}
+                    className={cn('h-full', full ? 'w-full' : 'w-[26rem]')}
+                  >
+                    <MeterBridge
+                      docked
+                      t={{ data, release: data.release, track, section: sectionOf(data.release) }}
+                      version={version}
+                      headingRef={heading}
+                      onClose={close}
+                      full={full}
+                      onFull={() => setFull((f) => !f)}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </motion.aside>
+            )}
+          </AnimatePresence>,
+          dock,
+        )}
       {open && dock && <PatchCable versionId={version.id} dock={dock} />}
     </>
   )
@@ -121,8 +148,8 @@ function PatchCable({ versionId, dock }: { versionId: string; dock: HTMLElement 
       el.style.opacity = sy > v.top && sy < v.bottom ? '1' : '0'
       for (const path of el.querySelectorAll('path')) path.setAttribute('d', d)
       const [a, b] = el.querySelectorAll('circle')
-      a.setAttribute('cx', `${sx}`), a.setAttribute('cy', `${sy}`)
-      b.setAttribute('cx', `${ex}`), b.setAttribute('cy', `${ey}`)
+      ;(a.setAttribute('cx', `${sx}`), a.setAttribute('cy', `${sy}`))
+      ;(b.setAttribute('cx', `${ex}`), b.setAttribute('cy', `${ey}`))
     }
     draw()
     return () => cancelAnimationFrame(frame)

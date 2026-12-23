@@ -32,10 +32,21 @@ export function ListeningTab() {
           }
         >
           <div className="flex flex-col items-stretch gap-3 sm:items-end">
-            <SegmentedControl ariaLabel="Match to" value={matchTo} onChange={(next: MatchTo) => set({ matchTo: next })} options={TARGETS} />
+            <SegmentedControl
+              ariaLabel="Match to"
+              value={matchTo}
+              onChange={(next: MatchTo) => set({ matchTo: next })}
+              options={TARGETS}
+            />
             <AnimatePresence initial={false}>
               {matchTo === 'custom' && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={SPRINGS.GLIDE} className="overflow-hidden p-0.5">
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={SPRINGS.GLIDE}
+                  className="overflow-hidden p-0.5"
+                >
                   <LufsInput value={customLufs} onChange={(customLufs) => set({ customLufs })} />
                 </motion.div>
               )}
@@ -66,7 +77,9 @@ function LufsInput({ value, onChange }: { value: number; onChange: (lufs: number
   }
   return (
     <label className="relative flex items-center">
-      <span className="sr-only">Custom level in LUFS, from {LUFS_RANGE[0]} to {LUFS_RANGE[1]}</span>
+      <span className="sr-only">
+        Custom level in LUFS, from {LUFS_RANGE[0]} to {LUFS_RANGE[1]}
+      </span>
       <Input
         value={text}
         inputMode="decimal"
@@ -76,7 +89,9 @@ function LufsInput({ value, onChange }: { value: number; onChange: (lufs: number
         data-numeric
         className="pr-16 text-right font-mono tabular-nums sm:w-40"
       />
-      <span aria-hidden="true" className="readout pointer-events-none absolute right-3.5 text-ink-muted">LUFS</span>
+      <span aria-hidden="true" className="readout pointer-events-none absolute right-3.5 text-ink-muted">
+        LUFS
+      </span>
     </label>
   )
 }

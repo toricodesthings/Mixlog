@@ -41,8 +41,13 @@ export const deviceZone = (): Zone => Intl.DateTimeFormat().resolvedOptions().ti
 /** The day a moment fell on in `zone`. */
 export function dayOf(instant: Instant | Date, zone: Zone): LocalDate {
   const parts: Record<string, string> = {}
-  const format = formatter(`day|${zone}`, { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-US')
-  for (const p of format.formatToParts(typeof instant === 'string' ? new Date(instant) : instant)) parts[p.type] = p.value
+  const format = formatter(
+    `day|${zone}`,
+    { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' },
+    'en-US',
+  )
+  for (const p of format.formatToParts(typeof instant === 'string' ? new Date(instant) : instant))
+    parts[p.type] = p.value
   return `${parts.year}-${parts.month}-${parts.day}`
 }
 
@@ -52,7 +57,12 @@ export const todayIn = (zone: Zone, now: Date = new Date()): LocalDate => dayOf(
 /** The only date formatter. A day has no zone, so it reads as stored everywhere: "Oct 12" this year, "Oct 12, 2025" otherwise. */
 export function formatDay(day: LocalDate, today: LocalDate, locale?: string): string {
   const [y, m, d] = day.split('-').map(Number)
-  const options: Intl.DateTimeFormatOptions = { timeZone: 'UTC', month: 'short', day: 'numeric', ...(day.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) }
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    ...(day.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }),
+  }
   return formatter(`${locale}|${JSON.stringify(options)}`, options, locale).format(new Date(Date.UTC(y, m - 1, d, 12)))
 }
 
@@ -60,7 +70,11 @@ export function formatDay(day: LocalDate, today: LocalDate, locale?: string): st
  *  many in a day. The day it landed in `zone`, said as `formatDay` says it, and the time there in the locale's own
  *  clock: "Nov 2 · 9:14 PM", "2 Nov · 21:14". For reading only: nothing ever parses it back; the Instant is the record. */
 export function formatMoment(instant: Instant, zone: Zone, today: LocalDate, locale?: string): string {
-  const time = formatter(`time|${locale}|${zone}`, { timeZone: zone, hour: 'numeric', minute: '2-digit' }, locale).format(new Date(instant))
+  const time = formatter(
+    `time|${locale}|${zone}`,
+    { timeZone: zone, hour: 'numeric', minute: '2-digit' },
+    locale,
+  ).format(new Date(instant))
   return `${formatDay(dayOf(instant, zone), today, locale)} · ${time}`
 }
 
@@ -90,7 +104,11 @@ function monthNamed(word: string, locale?: string): number | null {
   const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ.]/g, '').toLowerCase()
   for (const l of new Set([locale, 'en-US'])) {
     for (const width of ['long', 'short'] as const) {
-      const names = Array.from({ length: 12 }, (_, i) => fold(formatter(`mon|${l}|${width}`, { timeZone: 'UTC', month: width }, l).format(new Date(Date.UTC(2006, i, 15)))))
+      const names = Array.from({ length: 12 }, (_, i) =>
+        fold(
+          formatter(`mon|${l}|${width}`, { timeZone: 'UTC', month: width }, l).format(new Date(Date.UTC(2006, i, 15))),
+        ),
+      )
       const hit = names.findIndex((n) => n.startsWith(fold(word)) || fold(word).startsWith(n))
       if (hit >= 0) return hit + 1
     }

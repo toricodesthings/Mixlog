@@ -12,7 +12,16 @@ export type Crumb = { label: string; link: LinkOptions }
  * Every page: a header with the trail to it, then its scrolling content.
  * Desktop shows the whole trail; compact, or a page whose title is said elsewhere, shows only the way back up.
  */
-export function Page({ title, crumbs = [], lead, meta, actions, bar, bleed, children }: {
+export function Page({
+  title,
+  crumbs = [],
+  lead,
+  meta,
+  actions,
+  bar,
+  bleed,
+  children,
+}: {
   /** Its name; a skeleton while the page is on its way (`releases/Pending`). Left out where a panel beside it names
    *  the page (a release on desktop). */
   title?: ReactNode
@@ -44,7 +53,16 @@ export function Page({ title, crumbs = [], lead, meta, actions, bar, bleed, chil
       {lead}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {crumbs.length > 0 && <Breadcrumbs crumbs={back ? crumbs.slice(-1) : crumbs} back={back} />}
-        {!bleed && title && <h1 className={cn('line-clamp-2 text-balance font-display font-semibold leading-tight tracking-tight', isCompact ? 'text-[1.375rem]' : 'text-2xl')}>{title}</h1>}
+        {!bleed && title && (
+          <h1
+            className={cn(
+              'line-clamp-2 text-balance font-display font-semibold leading-tight tracking-tight',
+              isCompact ? 'text-[1.375rem]' : 'text-2xl',
+            )}
+          >
+            {title}
+          </h1>
+        )}
         {meta}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -53,7 +71,12 @@ export function Page({ title, crumbs = [], lead, meta, actions, bar, bleed, chil
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {!bleed && header}
-      <main className={cn('min-h-0 flex-1 overflow-y-auto', bleed ? 'relative flex flex-col' : ['px-4 py-6 sm:px-6 lg:px-8'])}>
+      <main
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto',
+          bleed ? 'relative flex flex-col' : ['px-4 py-6 sm:px-6 lg:px-8'],
+        )}
+      >
         {bleed ? (
           <div className="layer-shell-base absolute inset-x-0 top-0">
             {header}

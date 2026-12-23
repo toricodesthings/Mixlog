@@ -8,11 +8,17 @@ import { DatabaseSync } from 'node:sqlite'
 
 export const sqlite = new DatabaseSync(':memory:')
 sqlite.exec('PRAGMA foreign_keys = ON')
-for (const file of readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()) sqlite.exec(readFileSync(`migrations/${file}`, 'utf8'))
+for (const file of readdirSync('migrations')
+  .filter((f) => f.endsWith('.sql'))
+  .sort())
+  sqlite.exec(readFileSync(`migrations/${file}`, 'utf8'))
 
 type Value = string | number | bigint | null | Uint8Array
 class Statement {
-  constructor(readonly query: string, readonly params: Value[] = []) {}
+  constructor(
+    readonly query: string,
+    readonly params: Value[] = [],
+  ) {}
   bind(...params: Value[]) {
     // As D1: at most 100 bound values a statement
     if (params.length > 100) throw new Error('D1_ERROR: too many SQL variables')
@@ -41,7 +47,10 @@ type Range = { offset: number; length?: number } | { suffix: number }
 /** What's in the bucket, by key. */
 export const objects = new Map<string, Stored>()
 /** Multipart uploads started and not yet completed or aborted, by upload ID. */
-export const multiparts = new Map<string, { key: string; options?: Omit<Stored, 'bytes'>; parts: Map<number, Uint8Array<ArrayBuffer>> }>()
+export const multiparts = new Map<
+  string,
+  { key: string; options?: Omit<Stored, 'bytes'>; parts: Map<number, Uint8Array<ArrayBuffer>> }
+>()
 /** The R2 keys deleted so far. */
 export const deletedKeys: string[] = []
 
@@ -60,7 +69,16 @@ function objectOf(key: string, stored: Stored, range?: Range) {
   const offset = !range ? 0 : 'suffix' in range ? Math.max(0, size - range.suffix) : range.offset
   const end = !range ? size : 'suffix' in range ? size : range.length === undefined ? size : offset + range.length
   const bytes = stored.bytes.slice(offset, end)
-  return { key, size, httpEtag: `"${key}"`, httpMetadata: stored.httpMetadata, customMetadata: stored.customMetadata, range, body: new Blob([bytes]).stream(), arrayBuffer: async () => bytes.buffer }
+  return {
+    key,
+    size,
+    httpEtag: `"${key}"`,
+    httpMetadata: stored.httpMetadata,
+    customMetadata: stored.customMetadata,
+    range,
+    body: new Blob([bytes]).stream(),
+    arrayBuffer: async () => bytes.buffer,
+  }
 }
 
 const PNG = [0x89, 0x50, 0x4e, 0x47]
@@ -80,7 +98,8 @@ export const env = {
     },
   },
   FILES: {
-    put: async (key: string, body: BodyInit, options?: Omit<Stored, 'bytes'>) => void objects.set(key, { bytes: await read(body), ...options }),
+    put: async (key: string, body: BodyInit, options?: Omit<Stored, 'bytes'>) =>
+      void objects.set(key, { bytes: await read(body), ...options }),
     get: async (key: string, options?: { range?: Headers | Range }) => {
       const stored = objects.get(key)
       const range = options?.range instanceof Headers ? rangeOf(options.range.get('range')) : options?.range
@@ -92,7 +111,7 @@ export const env = {
     },
     list: async () => ({ objects: [...objects.keys()].map((key) => ({ key })), truncated: false, cursor: undefined }),
     delete: async (keys: string | string[]) => {
-      for (const key of [keys].flat()) objects.delete(key), deletedKeys.push(key)
+      for (const key of [keys].flat()) (objects.delete(key), deletedKeys.push(key))
     },
     createMultipartUpload: async (key: string, options?: Omit<Stored, 'bytes'>) => {
       const uploadId = crypto.randomUUID()
@@ -112,8 +131,12 @@ export const env = {
         },
         complete: async (parts: { partNumber: number; etag: string }[]) => {
           const { parts: sent, options } = upload()
-          if (parts.some((p) => p.etag !== `${uploadId}-${p.partNumber}` || !sent.has(p.partNumber))) throw new Error('InvalidPart')
-          const stored = { bytes: new Uint8Array(await new Blob(parts.map((p) => sent.get(p.partNumber)!)).arrayBuffer()), ...options }
+          if (parts.some((p) => p.etag !== `${uploadId}-${p.partNumber}` || !sent.has(p.partNumber)))
+            throw new Error('InvalidPart')
+          const stored = {
+            bytes: new Uint8Array(await new Blob(parts.map((p) => sent.get(p.partNumber)!)).arrayBuffer()),
+            ...options,
+          }
           multiparts.delete(uploadId)
           objects.set(key, stored)
           return objectOf(key, { bytes: stored.bytes })

@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { moveBackWindow, prunedOf, shippedOf } from '#/server/shipping'
 
-const v = (id: string, kind: string, number: number, content_type: string, is_current = 0, track_id: string | null = 't', is_final = 0) =>
-  ({ id, track_id, kind, number, content_type, is_current, is_final })
+const v = (
+  id: string,
+  kind: string,
+  number: number,
+  content_type: string,
+  is_current = 0,
+  track_id: string | null = 't',
+  is_final = 0,
+) => ({ id, track_id, kind, number, content_type, is_current, is_final })
 
 describe('what ships', () => {
   const rows = [
@@ -24,7 +31,9 @@ describe('what ships', () => {
 describe('moveBackWindow', () => {
   const out = Date.parse('2026-10-01T12:00:00.000Z')
   it('stays open until the keep window has passed, and always when everything is kept', () => {
-    expect(moveBackWindow('2026-10-01T12:00:00.000Z', 7, out + 7 * 86_400_000 - 1)).toEqual({ until: '2026-10-08T12:00:00.000Z' })
+    expect(moveBackWindow('2026-10-01T12:00:00.000Z', 7, out + 7 * 86_400_000 - 1)).toEqual({
+      until: '2026-10-08T12:00:00.000Z',
+    })
     expect(moveBackWindow('2026-10-01T12:00:00.000Z', 7, out + 7 * 86_400_000)).toBeNull()
     expect(moveBackWindow(out, null, out + 1e12)).toEqual({ until: null })
   })

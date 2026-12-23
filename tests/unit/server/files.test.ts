@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { MAX_ARTWORK_BYTES, MAX_AUDIO_BYTES, MAX_LICENSE_BYTES, artworkProblem, audioProblem, audioTypeOf, contentRange, fileKey, licenseProblem, licenseTypeOf, startsLike } from '#/server/files'
+import {
+  MAX_ARTWORK_BYTES,
+  MAX_AUDIO_BYTES,
+  MAX_LICENSE_BYTES,
+  artworkProblem,
+  audioProblem,
+  audioTypeOf,
+  contentRange,
+  fileKey,
+  licenseProblem,
+  licenseTypeOf,
+  startsLike,
+} from '#/server/files'
 
 describe('artworkProblem', () => {
   it('takes a picture within the cap', () => {
@@ -42,7 +54,6 @@ describe('audio uploads', () => {
     expect(audioProblem('mix', 'image/png', 1)).not.toBeNull()
     expect(audioProblem('mix', 'audio/mpeg', MAX_AUDIO_BYTES + 1)).toMatch('4 GB')
   })
-
 })
 
 describe('fileKey', () => {

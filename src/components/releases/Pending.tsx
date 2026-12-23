@@ -20,7 +20,11 @@ export function PagePending() {
   const [, top, releaseId] = useLocation({ select: (l) => l.pathname.split('/') })
   const section: Section | null = top === 'upcoming' ? 'upcoming' : top === 'releases' ? 'released' : null
   if (section) return releaseId ? <ReleasePending section={section} /> : <ReleaseListPending section={section} />
-  return <span role="status" className="sr-only">Loading</span>
+  return (
+    <span role="status" className="sr-only">
+      Loading
+    </span>
+  )
 }
 
 /** Upcoming or Releases on its way, in the view it was left in: Card's cards or List's rows. */

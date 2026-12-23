@@ -14,13 +14,22 @@ export function TubeBody({ glass, rim, base }: { glass: string; rim: string; bas
 }
 
 /** A small tube in the scene: on a post, its filament glowing in the room's lamp colour (`glowing`: the amp's warm one). */
-export function TubeShape({ glowing, className, style, ...rest }: { glowing?: boolean; className?: string; style?: CSSProperties } & HTMLAttributes<HTMLSpanElement>) {
+export function TubeShape({
+  glowing,
+  className,
+  style,
+  ...rest
+}: { glowing?: boolean; className?: string; style?: CSSProperties } & HTMLAttributes<HTMLSpanElement>) {
   const light = glowing ? 'var(--scene-window)' : 'var(--scene-lamp)'
   return (
     <span aria-hidden="true" className={className} style={style} {...rest}>
       <svg viewBox="-14 -44 28 52" className="block w-full overflow-visible">
         <circle cy="-14" r="13" fill={light} opacity=".22" className="scene-tube-glow" />
-        <TubeBody glass="color-mix(in oklab, var(--land-rim) 18%, transparent)" rim="color-mix(in oklab, var(--land-rim) 60%, transparent)" base="var(--land-fore)" />
+        <TubeBody
+          glass="color-mix(in oklab, var(--land-rim) 18%, transparent)"
+          rim="color-mix(in oklab, var(--land-rim) 60%, transparent)"
+          base="var(--land-fore)"
+        />
         <rect x="-.7" y="-18.5" width="1.4" height="8" rx=".7" fill={light} />
         {!glowing && <rect x="-.8" y="0" width="1.6" height="8" fill="var(--land-fore)" />}
       </svg>

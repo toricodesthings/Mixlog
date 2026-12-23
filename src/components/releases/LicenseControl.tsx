@@ -26,7 +26,13 @@ function useLicenseParam() {
   return {
     open,
     /** Opening adds a history entry; switching versions replaces it, so Back closes the license. */
-    show: (id: string) => navigate({ to: '.', search: (prev: Search) => ({ ...prev, license: id }), replace: open !== null, resetScroll: false }),
+    show: (id: string) =>
+      navigate({
+        to: '.',
+        search: (prev: Search) => ({ ...prev, license: id }),
+        replace: open !== null,
+        resetScroll: false,
+      }),
     close: () => navigate({ to: '.', search: ({ license: _, ...rest }: Search) => rest, resetScroll: false }),
   }
 }
@@ -35,7 +41,9 @@ function useLicenseParam() {
 function useLicenseUpload(trackId: string, onStored: (id: string) => void) {
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
-  const [state, setState] = useState<{ status: 'idle' } | { status: 'sending'; sent: number } | { status: 'failed'; message: string }>({ status: 'idle' })
+  const [state, setState] = useState<
+    { status: 'idle' } | { status: 'sending'; sent: number } | { status: 'failed'; message: string }
+  >({ status: 'idle' })
   const sending = state.status === 'sending'
 
   const send = async (file: File | undefined) => {
@@ -53,11 +61,20 @@ function useLicenseUpload(trackId: string, onStored: (id: string) => void) {
     }
   }
   const { over, props: drop } = useDropTarget({
-    onFiles: (files) => (files.length > 1 ? setState({ status: 'failed', message: 'One license at a time: drop a single PDF or Word document.' }) : void send(files[0])),
+    onFiles: (files) =>
+      files.length > 1
+        ? setState({ status: 'failed', message: 'One license at a time: drop a single PDF or Word document.' })
+        : void send(files[0]),
     enabled: !sending,
   })
   const picker = (
-    <input ref={input} type="file" accept={LICENSE_ACCEPT} hidden onChange={(e) => (void send(e.target.files?.[0]), (e.target.value = ''))} />
+    <input
+      ref={input}
+      type="file"
+      accept={LICENSE_ACCEPT}
+      hidden
+      onChange={(e) => (void send(e.target.files?.[0]), (e.target.value = ''))}
+    />
   )
   return { state, sending, over, drop, picker, pick: () => input.current?.click() }
 }
@@ -71,10 +88,19 @@ export function LicenseControl({ trackId, licenses }: { trackId: string; license
   return (
     <span className="flex flex-wrap items-center gap-2">
       {top ? (
-        <Button type="button" variant="secondary" size="sm" onClick={() => void show(top.id)} {...upload.drop} className={cn('gap-1.5', upload.over && 'ring-2 ring-accent glow-accent')}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => void show(top.id)}
+          {...upload.drop}
+          className={cn('gap-1.5', upload.over && 'ring-2 ring-accent glow-accent')}
+        >
           <FileBadge size={14} aria-hidden="true" />
           License
-          <span className="readout text-ink-muted">v{top.number} · {formatOf(top.filename)}</span>
+          <span className="readout text-ink-muted">
+            v{top.number} · {formatOf(top.filename)}
+          </span>
         </Button>
       ) : (
         <Button
@@ -102,10 +128,17 @@ function UploadState({ state }: { state: ReturnType<typeof useLicenseUpload>['st
     return (
       <span className="flex items-center gap-2">
         <Transfer direction="up" value={state.sent} label="Sending the license" className="text-lg" />
-        <span data-numeric className="readout w-14 text-ink-muted">{state.sent < 1 ? `${Math.round(state.sent * 100)}%` : 'Storing'}</span>
+        <span data-numeric className="readout w-14 text-ink-muted">
+          {state.sent < 1 ? `${Math.round(state.sent * 100)}%` : 'Storing'}
+        </span>
       </span>
     )
-  if (state.status === 'failed') return <span role="alert" className="text-sm text-feedback-error">{state.message}</span>
+  if (state.status === 'failed')
+    return (
+      <span role="alert" className="text-sm text-feedback-error">
+        {state.message}
+      </span>
+    )
   return null
 }
 
@@ -114,11 +147,31 @@ function UploadState({ state }: { state: ReturnType<typeof useLicenseUpload>['st
 export function LicenseDialog({ tracks, versions }: { tracks: TrackRow[]; versions: VersionRow[] }) {
   const { open, show, close } = useLicenseParam()
   const version = versions.find((v) => v.id === open && v.kind === 'license')
-  return version ? <LicenseSheet version={version} track={tracks.find((t) => t.id === version.track_id)} stack={licensesOf(version.track_id!, versions)} show={show} close={() => void close()} /> : null
+  return version ? (
+    <LicenseSheet
+      version={version}
+      track={tracks.find((t) => t.id === version.track_id)}
+      stack={licensesOf(version.track_id!, versions)}
+      show={show}
+      close={() => void close()}
+    />
+  ) : null
 }
 
 /** The license full size (`Viewer`): which version on top, the license below on its desk. */
-function LicenseSheet({ version, track, stack, show, close }: { version: VersionRow; track?: TrackRow; stack: VersionRow[]; show: (id: string) => void; close: () => void }) {
+function LicenseSheet({
+  version,
+  track,
+  stack,
+  show,
+  close,
+}: {
+  version: VersionRow
+  track?: TrackRow
+  stack: VersionRow[]
+  show: (id: string) => void
+  close: () => void
+}) {
   const upload = useLicenseUpload(version.track_id!, show)
   const zone = deviceZone()
   return (
@@ -133,7 +186,17 @@ function LicenseSheet({ version, track, stack, show, close }: { version: Version
           <span className="max-sm:hidden"> · Added {formatMoment(version.created_at, zone, todayIn(zone))}</span>
         </>
       }
-      band={stack.length > 1 && <SegmentedControl ariaLabel="License version" size="sm" value={version.id} onChange={show} options={stack.map((v) => ({ value: v.id, label: `v${v.number}` }))} />}
+      band={
+        stack.length > 1 && (
+          <SegmentedControl
+            ariaLabel="License version"
+            size="sm"
+            value={version.id}
+            onChange={show}
+            options={stack.map((v) => ({ value: v.id, label: `v${v.number}` }))}
+          />
+        )
+      }
       status={
         <>
           <UploadState state={upload.state} />
@@ -143,8 +206,22 @@ function LicenseSheet({ version, track, stack, show, close }: { version: Version
       actions={
         <>
           {/* Takes a dropped PDF or Word document too. */}
-          <ViewerButton icon={FilePlus2} label="New version" variant="ghost" onClick={upload.pick} disabled={upload.sending} {...upload.drop} className={cn(upload.over && 'ring-2 ring-accent')} />
-          <ViewerButton icon={Download} label="Download" name={`Download ${version.filename}`} href={downloadUrl(version.id)} download={version.filename} />
+          <ViewerButton
+            icon={FilePlus2}
+            label="New version"
+            variant="ghost"
+            onClick={upload.pick}
+            disabled={upload.sending}
+            {...upload.drop}
+            className={cn(upload.over && 'ring-2 ring-accent')}
+          />
+          <ViewerButton
+            icon={Download}
+            label="Download"
+            name={`Download ${version.filename}`}
+            href={downloadUrl(version.id)}
+            download={version.filename}
+          />
         </>
       }
     >
@@ -159,11 +236,17 @@ function LicenseSheet({ version, track, stack, show, close }: { version: Version
  *  page draws. One look from the click to the page, so opening never flickers between loaders. */
 export function Reading({ arrived, className }: { arrived: number; className?: string }) {
   return (
-    <div role="status" className={cn('flex size-full flex-col items-center justify-center gap-4 p-8 text-center', className)}>
+    <div
+      role="status"
+      className={cn('flex size-full flex-col items-center justify-center gap-4 p-8 text-center', className)}
+    >
       <Transfer direction="down" value={arrived} className="text-5xl" />
       <p className="readout text-ink-muted">
         Reading the license
-        <span aria-hidden="true" data-numeric> · {Math.round(arrived * 100)}%</span>
+        <span aria-hidden="true" data-numeric>
+          {' '}
+          · {Math.round(arrived * 100)}%
+        </span>
       </p>
     </div>
   )

@@ -16,7 +16,10 @@ export function idInput(id: unknown): string {
 /** A no in the artist's words (bad input, a rule the move breaks): their answer, not a bug. Its `status` keeps Start
  *  from logging it, and `server/log.ts` lets it through untouched. */
 export class Refusal extends Error {
-  constructor(message: string, readonly status = 400) {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
     super(message)
   }
 }

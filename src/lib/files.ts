@@ -13,12 +13,16 @@ export const downloadUrl = (versionId: string) => `${fileUrl(versionId)}?downloa
 
 /** A version's bytes, for a viewer that reads them itself (a license's PDF or Word document). `onProgress` gets the
  *  share arrived (0–1), measured against the `size` it was uploaded at, which is what arrives once any compression is undone. */
-export async function readFile(versionId: string, size: number, onProgress: (arrived: number) => void = () => {}): Promise<ArrayBuffer> {
+export async function readFile(
+  versionId: string,
+  size: number,
+  onProgress: (arrived: number) => void = () => {},
+): Promise<ArrayBuffer> {
   const response = await fetch(fileUrl(versionId))
   if (!response.ok || !response.body) throw new Error('Couldn’t open this file. Try again.')
   const chunks: Uint8Array<ArrayBuffer>[] = []
   let arrived = 0
-  for (const reader = response.body.getReader(); ; ) {
+  for (const reader = response.body.getReader(); ;) {
     const { done, value } = await reader.read()
     if (done) break
     chunks.push(value)
@@ -29,21 +33,41 @@ export async function readFile(versionId: string, size: number, onProgress: (arr
 
 /** Sends a body with XHR, not fetch: only XHR reports bytes as they leave (`fetch` can't, in every browser), and
  *  that's what a progress bar needs. `onSent` gets the bytes sent so far. Rejects only when the connection drops. */
-function sendWithProgress(method: string, url: string, body: Blob, headers: Record<string, string>, onSent: (bytes: number) => void) {
+function sendWithProgress(
+  method: string,
+  url: string,
+  body: Blob,
+  headers: Record<string, string>,
+  onSent: (bytes: number) => void,
+) {
   return new Promise<{ ok: boolean; status: number; text: string }>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open(method, url)
     for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value)
     xhr.upload.onprogress = (event) => onSent(event.loaded)
-    xhr.onload = () => resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, text: xhr.responseText })
+    xhr.onload = () =>
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, text: xhr.responseText })
     xhr.onerror = xhr.ontimeout = () => reject(new Error('The connection dropped. Try again.'))
     xhr.send(body)
   })
 }
 
 /** Sends a file whole as one request. Resolves with the stored version; rejects with the Worker's reason. */
-async function sendOne(url: string, file: File, type: string, fallback: string, onProgress: (sent: number) => void, headers: Record<string, string> = {}): Promise<{ id: string; number: number }> {
-  const response = await sendWithProgress('POST', url, file, { ...headers, 'content-type': type, 'x-filename': file.name.slice(0, 255) }, (bytes) => onProgress(bytes / file.size))
+async function sendOne(
+  url: string,
+  file: File,
+  type: string,
+  fallback: string,
+  onProgress: (sent: number) => void,
+  headers: Record<string, string> = {},
+): Promise<{ id: string; number: number }> {
+  const response = await sendWithProgress(
+    'POST',
+    url,
+    file,
+    { ...headers, 'content-type': type, 'x-filename': file.name.slice(0, 255) },
+    (bytes) => onProgress(bytes / file.size),
+  )
   if (!response.ok) throw new Error(response.text || fallback)
   return JSON.parse(response.text)
 }
@@ -58,17 +82,41 @@ export const uploadArtistProfile = (artistId: string, file: File, onProgress: (s
 
 /** Sends a PDF or Word document as the track's next license. Typed by extension: browsers disagree on a .doc's. */
 export const uploadLicense = (trackId: string, file: File, onProgress: (sent: number) => void = () => {}) =>
-  sendOne(`/api/tracks/${trackId}/license`, file, licenseTypeOf(file.name) ?? file.type, 'Couldn’t add the license.', onProgress)
+  sendOne(
+    `/api/tracks/${trackId}/license`,
+    file,
+    licenseTypeOf(file.name) ?? file.type,
+    'Couldn’t add the license.',
+    onProgress,
+  )
 
 /** Sends an MP4 as the track's Canvas: the next version in Upcoming; in Releases its slot's file, `replaces` naming the
  *  one it overwrites once the artist has confirmed it. */
-export const uploadCanvas = (trackId: string, file: File, onProgress: (sent: number) => void = () => {}, replaces?: string) =>
-  sendOne(`/api/tracks/${trackId}/canvas`, file, 'video/mp4', 'Couldn’t add the Canvas.', onProgress, replaces ? { 'x-replaces': replaces } : {})
+export const uploadCanvas = (
+  trackId: string,
+  file: File,
+  onProgress: (sent: number) => void = () => {},
+  replaces?: string,
+) =>
+  sendOne(
+    `/api/tracks/${trackId}/canvas`,
+    file,
+    'video/mp4',
+    'Couldn’t add the Canvas.',
+    onProgress,
+    replaces ? { 'x-replaces': replaces } : {},
+  )
 
-const failed = async (response: Response, fallback: string) => new Error((await response.text().catch(() => '')) || fallback)
+const failed = async (response: Response, fallback: string) =>
+  new Error((await response.text().catch(() => '')) || fallback)
 
 /** Sends one part, trying again a few times: a dropped connection on the bus shouldn't lose the upload. */
-async function sendPart(query: string, part: number, body: Blob, onSent: (bytes: number) => void): Promise<{ partNumber: number; etag: string }> {
+async function sendPart(
+  query: string,
+  part: number,
+  body: Blob,
+  onSent: (bytes: number) => void,
+): Promise<{ partNumber: number; etag: string }> {
   for (let attempt = 1; ; attempt++) {
     let response
     try {
@@ -78,7 +126,8 @@ async function sendPart(query: string, part: number, body: Blob, onSent: (bytes:
     }
     if (response?.ok) return JSON.parse(response.text)
     // Refused (4xx) is final; a server error is tried again like a dropped connection.
-    if (response && (response.status < 500 || attempt === 3)) throw new Error(response.text || 'Couldn’t send part of the file.')
+    if (response && (response.status < 500 || attempt === 3))
+      throw new Error(response.text || 'Couldn’t send part of the file.')
     onSent(0) // a retry starts the part over
     await new Promise((resolve) => setTimeout(resolve, attempt * 1000))
   }
@@ -92,8 +141,24 @@ const MEASURE_WAIT = 30_000
  *  The meter reads it on this device as it goes; `onPhase` says when it's waiting on that, then storing. A reading
  *  that isn't in by MEASURE_WAIT comes back as `late`, for the caller to save once it lands (`saveLate`). */
 export async function uploadAudio(
-  { trackId, kind, file, contentType, durationMs, note, final, replaces }: {
-    trackId: string; kind: AudioKind; file: File; contentType: string; durationMs: number | null; note?: string; final?: boolean; replaces?: string
+  {
+    trackId,
+    kind,
+    file,
+    contentType,
+    durationMs,
+    note,
+    final,
+    replaces,
+  }: {
+    trackId: string
+    kind: AudioKind
+    file: File
+    contentType: string
+    durationMs: number | null
+    note?: string
+    final?: boolean
+    replaces?: string
   },
   onProgress: (sent: number) => void,
   onPhase?: (phase: 'measuring' | 'storing') => void,
@@ -101,7 +166,15 @@ export async function uploadAudio(
   const started = await fetch('/api/uploads', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ trackId, kind, filename: file.name.slice(0, 255), contentType, size: file.size, final, replaces }),
+    body: JSON.stringify({
+      trackId,
+      kind,
+      filename: file.name.slice(0, 255),
+      contentType,
+      size: file.size,
+      final,
+      replaces,
+    }),
   })
   if (!started.ok) throw await failed(started, 'Couldn’t start the upload.')
   // The upload is its track, stack and version ID: the Worker keeps where in storage that goes.
@@ -112,7 +185,11 @@ export async function uploadAudio(
   try {
     const parts = []
     for (let offset = 0, part = 1; offset < file.size; offset += UPLOAD_PART_BYTES, part++) {
-      parts.push(await sendPart(query, part, file.slice(offset, offset + UPLOAD_PART_BYTES), (bytes) => onProgress(Math.min(1, (offset + bytes) / file.size))))
+      parts.push(
+        await sendPart(query, part, file.slice(offset, offset + UPLOAD_PART_BYTES), (bytes) =>
+          onProgress(Math.min(1, (offset + bytes) / file.size)),
+        ),
+      )
     }
     // Measured alongside sending; waited for at most MEASURE_WAIT after the last part, so it never holds a bounce back.
     let analysis = await Promise.race([reading, Promise.resolve(undefined)])
@@ -125,7 +202,15 @@ export async function uploadAudio(
     const done = await fetch('/api/uploads/complete', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...upload, parts, durationMs: measured?.ms ?? durationMs, note, final, replaces, analysis }),
+      body: JSON.stringify({
+        ...upload,
+        parts,
+        durationMs: measured?.ms ?? durationMs,
+        note,
+        final,
+        replaces,
+        analysis,
+      }),
     })
     if (!done.ok) throw await failed(done, 'Couldn’t finish the upload.')
     return { ...(await done.json()), late: analysis === undefined ? reading : undefined }

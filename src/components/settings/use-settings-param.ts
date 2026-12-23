@@ -10,7 +10,12 @@ export function useSettingsParam() {
     settings,
     /** Opening adds a history entry; moving between tabs replaces it, so Back closes Settings. */
     open: (tab: string) =>
-      navigate({ to: '.', search: (prev: Search) => ({ ...prev, settings: tab }), replace: settings !== null, resetScroll: false }),
+      navigate({
+        to: '.',
+        search: (prev: Search) => ({ ...prev, settings: tab }),
+        replace: settings !== null,
+        resetScroll: false,
+      }),
     close: () => navigate({ to: '.', search: ({ settings: _, ...rest }: Search) => rest, resetScroll: false }),
   }
 }

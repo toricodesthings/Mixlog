@@ -53,7 +53,8 @@ const Lyrics = z
   .transform((text) => (text?.trim() ? text.replace(/\s+$/, '') : null))
 /** A calendar day, read through `lib/time` like every date. */
 export const LocalDay = z.string('That isn’t a day.').refine(isLocalDate, 'That isn’t a day.')
-const Tracks = <T extends z.ZodType>(track: T) => z.array(track, 'A release has at most 100 tracks.').max(100, 'A release has at most 100 tracks.')
+const Tracks = <T extends z.ZodType>(track: T) =>
+  z.array(track, 'A release has at most 100 tracks.').max(100, 'A release has at most 100 tracks.')
 const SINGLE = 'A single has one track. Make it an EP to keep them all.'
 
 /** A field that may be left empty (null), or else must read as `parse` says. */
@@ -75,7 +76,14 @@ const Details = z
     format: Format,
     releaseDate: z.union([LocalDay, z.literal(''), z.null(), z.undefined()]).transform((day) => day || null),
     upc: optional(upcOf, () => 'That isn’t a UPC: 12 digits (13 for an EAN), as your distributor gave it.'),
-    tracks: Tracks(z.object({ id: Id('Not a track.'), title: z.string().optional(), isrc: optional(isrcOf, (v) => `“${v}” isn’t an ISRC (CC-XXX-YY-NNNNN).`), origin: Origin })),
+    tracks: Tracks(
+      z.object({
+        id: Id('Not a track.'),
+        title: z.string().optional(),
+        isrc: optional(isrcOf, (v) => `“${v}” isn’t an ISRC (CC-XXX-YY-NNNNN).`),
+        origin: Origin,
+      }),
+    ),
     released: z.boolean().default(false),
     zone: z.string().optional(),
   })
@@ -84,11 +92,17 @@ const Details = z
     if (d.released && (d.releaseDate === null || !isZone(d.zone) || d.releaseDate > todayIn(d.zone)))
       ctx.addIssue({ code: 'custom', message: 'A release went out on a day that has come.' })
     // A single's track is named like it; an EP's are titles like any other.
-    if (d.format !== 'single' && d.tracks.some((t) => !Title.safeParse(t.title).success)) ctx.addIssue({ code: 'custom', message: TITLE })
+    if (d.format !== 'single' && d.tracks.some((t) => !Title.safeParse(t.title).success))
+      ctx.addIssue({ code: 'custom', message: TITLE })
   })
   .transform(({ zone: _, ...d }) => ({
     ...d,
-    tracks: d.tracks.map((t) => ({ id: t.id, title: d.format === 'single' ? d.title : Title.parse(t.title), isrc: t.isrc, origin: t.origin })),
+    tracks: d.tracks.map((t) => ({
+      id: t.id,
+      title: d.format === 'single' ? d.title : Title.parse(t.title),
+      isrc: t.isrc,
+      origin: t.origin,
+    })),
   }))
 
 /** Checks a Details save. `released` says which section it's in; `zone` is the artist's, for "not ahead of today". */

@@ -11,7 +11,8 @@ export function useMoveParam() {
   const navigate = useNavigate()
   return {
     open: useSearch({ strict: false }).move === true,
-    show: () => navigate({ to: '.', search: (prev: { move?: true }) => ({ ...prev, move: true as const }), resetScroll: false }),
+    show: () =>
+      navigate({ to: '.', search: (prev: { move?: true }) => ({ ...prev, move: true as const }), resetScroll: false }),
     close: () => navigate({ to: '.', search: ({ move: _, ...rest }: { move?: true }) => rest, resetScroll: false }),
   }
 }
@@ -19,7 +20,8 @@ export function useMoveParam() {
 /** A release is upcoming until it's stamped released; then it's a done deal under Releases. */
 export type Section = 'upcoming' | 'released'
 
-export const sectionOf = (release: { released_at: string | null }): Section => (release.released_at ? 'released' : 'upcoming')
+export const sectionOf = (release: { released_at: string | null }): Section =>
+  release.released_at ? 'released' : 'upcoming'
 
 export const SECTIONS = {
   upcoming: { label: 'Upcoming', index: { to: '/upcoming' } },
@@ -44,6 +46,9 @@ export function trackLink(section: Section, releaseId: string, trackId: string):
     : { to: '/releases/$releaseId/tracks/$trackId', params: { releaseId, trackId } }
 }
 
-export const sectionCrumb = (section: Section): Crumb => ({ label: SECTIONS[section].label, link: SECTIONS[section].index })
+export const sectionCrumb = (section: Section): Crumb => ({
+  label: SECTIONS[section].label,
+  link: SECTIONS[section].index,
+})
 
 export const FORMAT_LABEL = { single: 'Single', ep: 'EP', album: 'Album' } as const

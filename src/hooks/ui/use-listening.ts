@@ -21,7 +21,8 @@ export function lufsOf(text: string): number | null {
 }
 
 /** The ceiling Level match aims for, or null for "the quieter one". */
-export const ceilingOf = (l: Listening) => (l.matchTo === 'streaming' ? STREAMING_LUFS : l.matchTo === 'custom' ? l.customLufs : null)
+export const ceilingOf = (l: Listening) =>
+  l.matchTo === 'streaming' ? STREAMING_LUFS : l.matchTo === 'custom' ? l.customLufs : null
 
 let cached: { raw: string | null; value: Listening } = { raw: null, value: DEFAULTS }
 function read(): Listening {
@@ -37,7 +38,10 @@ function read(): Listening {
       sync: typeof saved.sync === 'boolean' ? saved.sync : DEFAULTS.sync,
       match: typeof saved.match === 'boolean' ? saved.match : DEFAULTS.match,
       matchTo: saved.matchTo === 'streaming' || saved.matchTo === 'custom' ? saved.matchTo : 'quieter',
-      customLufs: typeof saved.customLufs === 'number' ? (lufsOf(String(saved.customLufs)) ?? DEFAULTS.customLufs) : DEFAULTS.customLufs,
+      customLufs:
+        typeof saved.customLufs === 'number'
+          ? (lufsOf(String(saved.customLufs)) ?? DEFAULTS.customLufs)
+          : DEFAULTS.customLufs,
       hold: typeof saved.hold === 'boolean' ? saved.hold : DEFAULTS.hold,
     }
   } catch {}

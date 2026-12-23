@@ -13,7 +13,10 @@ export function saveLate(versionId: string, late: Promise<Analysis | null> | und
 }
 
 /** Measure, on a version without a reading: reads it on this device and saves what it read. */
-export async function measureAndSave(version: { id: string; size: number; filename: string }, onProgress?: (share: number) => void) {
+export async function measureAndSave(
+  version: { id: string; size: number; filename: string },
+  onProgress?: (share: number) => void,
+) {
   const analysis = await measureStored(version, onProgress)
   if (analysis) await saveAnalysis({ data: { versionId: version.id, analysis } })
   return analysis

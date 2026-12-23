@@ -12,7 +12,12 @@ type Platform = {
 
 const DAY = 60 * 60 * 24
 // Upstream pages and pictures are cached at the edge for a day; the picture follows the artist within one.
-const get = (url: string) => fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; Mixlog)' }, signal: AbortSignal.timeout(8000), cf: { cacheTtl: DAY, cacheEverything: true } } as RequestInit)
+const get = (url: string) =>
+  fetch(url, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; Mixlog)' },
+    signal: AbortSignal.timeout(8000),
+    cf: { cacheTtl: DAY, cacheEverything: true },
+  } as RequestInit)
 
 /** The page's `og:image`, whichever order its attributes come in. */
 export function ogImage(html: string): string | null {
@@ -24,12 +29,14 @@ export function ogImage(html: string): string | null {
   return null
 }
 
-const fromPage = (resize: (image: string) => string = (i) => i) => async (link: URL) => {
-  const page = await get(link.href)
-  if (!page.ok) return null
-  const image = ogImage(await page.text())
-  return image && resize(image)
-}
+const fromPage =
+  (resize: (image: string) => string = (i) => i) =>
+  async (link: URL) => {
+    const page = await get(link.href)
+    if (!page.ok) return null
+    const image = ogImage(await page.text())
+    return image && resize(image)
+  }
 
 /** Sharpest first: the switch names, and reads, the first of these the artist links to. */
 const PLATFORMS: Platform[] = [
@@ -60,7 +67,15 @@ const PLATFORMS: Platform[] = [
 ]
 
 /** The image hosts a found picture may come from; anything else is not fetched. */
-const IMAGE_HOSTS = ['mzstatic.com', 'googleusercontent.com', 'ggpht.com', 'sndcdn.com', 'dzcdn.net', 'resources.tidal.com', 'i.scdn.co']
+const IMAGE_HOSTS = [
+  'mzstatic.com',
+  'googleusercontent.com',
+  'ggpht.com',
+  'sndcdn.com',
+  'dzcdn.net',
+  'resources.tidal.com',
+  'i.scdn.co',
+]
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 const on = (host: string, hosts: string[]) => hosts.some((h) => host === h || host.endsWith(`.${h}`))

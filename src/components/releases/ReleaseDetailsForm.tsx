@@ -19,7 +19,13 @@ import { licensesOf } from './stacks'
 
 /** Details left in memory until the server has them: a quick Save and exit that fails comes back to its draft. */
 const drafts = new Map<string, DetailsForm>()
-type DetailsForm = { title: string; format: ReleaseFormat; releaseDate: string; upc: string; tracks: { id: string; title: string; isrc: string; origin: TrackOrigin }[] }
+type DetailsForm = {
+  title: string
+  format: ReleaseFormat
+  releaseDate: string
+  upc: string
+  tracks: { id: string; title: string; isrc: string; origin: TrackOrigin }[]
+}
 const FORMATS: { value: ReleaseFormat; icon: LucideIcon; size: string }[] = [
   { value: 'single', icon: Music, size: 'One track' },
   { value: 'ep', icon: Disc3, size: 'A few tracks' },
@@ -51,12 +57,18 @@ export function ReleaseDetailsForm({ release, tracks, versions, artists }: Relea
   // What's saved, as far as this screen knows: Save moves it at once and the server catches up behind it.
   const [initial, setInitial] = useState(fromProps)
   const [form, setForm] = useState(() => drafts.get(release.id) ?? fromProps)
-  const [state, setState] = useState<{ status: 'idle' | 'saved' } | { status: 'failed'; message: string }>({ status: 'idle' })
+  const [state, setState] = useState<{ status: 'idle' | 'saved' } | { status: 'failed'; message: string }>({
+    status: 'idle',
+  })
   // A field's problem is said after it's been left (or on Save), never while it's being typed.
   const [touched, setTouched] = useState<Record<string, true>>({})
   const touch = (key: string) => setTouched((t) => ({ ...t, [key]: true }))
-  const upcProblem = touched.upc && form.upc && !upcOf(form.upc) ? 'A UPC is 12 digits (13 for an EAN), ending in its check digit.' : null
-  const isrcProblem = (t: { id: string; isrc: string }) => (touched[t.id] && t.isrc && !isrcOf(t.isrc) ? 'An ISRC looks like CC-XXX-YY-NNNNN.' : null)
+  const upcProblem =
+    touched.upc && form.upc && !upcOf(form.upc)
+      ? 'A UPC is 12 digits (13 for an EAN), ending in its check digit.'
+      : null
+  const isrcProblem = (t: { id: string; isrc: string }) =>
+    touched[t.id] && t.isrc && !isrcOf(t.isrc) ? 'An ISRC looks like CC-XXX-YY-NNNNN.' : null
   const dirty = JSON.stringify(form) !== JSON.stringify(initial)
   const { guard, allow } = useLeaveGuard(dirty, `${form.title.trim() || 'this release'}’s details`)
   const change = (next: Partial<typeof form>) => (setForm((f) => ({ ...f, ...next })), setState({ status: 'idle' }))
@@ -88,7 +100,10 @@ export function ReleaseDetailsForm({ release, tracks, versions, artists }: Relea
           if (exit) {
             toast.error(`Couldn’t save ${sent.title}’s details`, {
               description: message,
-              action: { label: 'Back to Details', onClick: () => void navigate(releaseLink(sectionOf(release), release.id, 'details')) },
+              action: {
+                label: 'Back to Details',
+                onClick: () => void navigate(releaseLink(sectionOf(release), release.id, 'details')),
+              },
             })
           } else {
             drafts.delete(release.id)
@@ -102,100 +117,176 @@ export function ReleaseDetailsForm({ release, tracks, versions, artists }: Relea
 
   return (
     <>
-    {guard}
-    <form
-      id={DETAILS_FORM}
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        save((e.nativeEvent as SubmitEvent).submitter?.hasAttribute('data-exit'))
-      }}
-    >
-      <Sheet title="Release" readout={released ? 'Out · as shipped' : 'In progress'}>
-        <Field label="Title" className="md:col-span-full">
-          <Input value={form.title} maxLength={200} required onChange={(e) => change({ title: e.target.value })} className="font-display text-base font-semibold" />
-        </Field>
-        <FormatPicker value={form.format} onChange={(format) => change({ format })} tracks={tracks.length} />
-        <Field label={released ? 'Release day' : 'Planned release day'} hint={released ? undefined : 'Optional. Nothing is late without one.'}>
-          <DayInput value={form.releaseDate} max={released ? today : undefined} required={released} onChange={(releaseDate) => change({ releaseDate })} />
-        </Field>
-        {released && (
-          <Field label="UPC" hint="12 digits, or 13 for an EAN. From your distributor." problem={upcProblem}>
-            <Input value={form.upc} inputMode="numeric" autoComplete="off" spellCheck={false} placeholder="0 12345 67890 5" aria-invalid={Boolean(upcProblem)} onChange={(e) => change({ upc: e.target.value })} onBlur={() => (touch('upc'), change({ upc: groupUpc(form.upc) }))} className="font-mono tracking-wider" />
+      {guard}
+      <form
+        id={DETAILS_FORM}
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save((e.nativeEvent as SubmitEvent).submitter?.hasAttribute('data-exit'))
+        }}
+      >
+        <Sheet title="Release" readout={released ? 'Out · as shipped' : 'In progress'}>
+          <Field label="Title" className="md:col-span-full">
+            <Input
+              value={form.title}
+              maxLength={200}
+              required
+              onChange={(e) => change({ title: e.target.value })}
+              className="font-display text-base font-semibold"
+            />
           </Field>
-        )}
-        {sole && (
-          <Field label="Origin" as="div" hint={needsLicense(sole.origin) ? undefined : 'Your own song. A cover or a remix carries its license.'}>
-            <OriginControl origin={sole.origin} onChange={(origin) => changeTrack(sole.id, { origin })} label="Origin" licenses={licensesOf(sole.id, versions)} trackId={sole.id} />
+          <FormatPicker value={form.format} onChange={(format) => change({ format })} tracks={tracks.length} />
+          <Field
+            label={released ? 'Release day' : 'Planned release day'}
+            hint={released ? undefined : 'Optional. Nothing is late without one.'}
+          >
+            <DayInput
+              value={form.releaseDate}
+              max={released ? today : undefined}
+              required={released}
+              onChange={(releaseDate) => change({ releaseDate })}
+            />
           </Field>
-        )}
-      </Sheet>
-
-      {form.tracks.length > 0 && (
-        <Sheet title="Tracks" readout={released ? 'Titles · Artists · ISRCs · Lyrics' : 'Titles · Artists · Lyrics'}>
-          <ol className="flex flex-col gap-2 md:col-span-full">
-            {form.tracks.map((track, i) => (
-              <li key={track.id} className="surface-item flex flex-col gap-3 rounded-2xl p-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="readout w-6 shrink-0 text-accent">{String(i + 1).padStart(2, '0')}</span>
-                  {single ? (
-                    <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">{form.title}</span>
-                  ) : (
-                    <Input aria-label={`Track ${i + 1} title`} value={track.title} maxLength={200} required onChange={(e) => changeTrack(track.id, { title: e.target.value })} className="h-10 min-w-40 flex-1" />
-                  )}
-                  {released && (
-                    <Input
-                      aria-label={`Track ${i + 1} ISRC`}
-                      aria-invalid={Boolean(isrcProblem(track))}
-                      aria-describedby={isrcProblem(track) ? `isrc-${track.id}` : undefined}
-                      value={track.isrc}
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                      placeholder="ISRC  CC-XXX-YY-NNNNN"
-                      onChange={(e) => changeTrack(track.id, { isrc: e.target.value })}
-                      onBlur={() => (touch(track.id), changeTrack(track.id, { isrc: groupIsrc(track.isrc) }))}
-                      className={cn('h-10 w-56 font-mono text-[0.8125rem] tracking-wider uppercase', isrcProblem(track) && 'border-feedback-error/60')}
-                    />
-                  )}
-                  {!sole && <OriginControl origin={track.origin} onChange={(origin) => changeTrack(track.id, { origin })} label={`Track ${i + 1} origin`} licenses={licensesOf(track.id, versions)} trackId={track.id} />}
-                </div>
-                {isrcProblem(track) && <p id={`isrc-${track.id}`} className="text-sm text-feedback-error">{isrcProblem(track)}</p>}
-                <div className="pl-9"><TrackArtistsButton trackId={track.id} lineup={lineup.of(track.id)} label={`Track ${i + 1} artists`} /></div>
-                <LyricsPanel trackId={track.id} title={single ? form.title : track.title} initial={tracks[i].lyrics ?? ''} />
-              </li>
-            ))}
-          </ol>
+          {released && (
+            <Field label="UPC" hint="12 digits, or 13 for an EAN. From your distributor." problem={upcProblem}>
+              <Input
+                value={form.upc}
+                inputMode="numeric"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="0 12345 67890 5"
+                aria-invalid={Boolean(upcProblem)}
+                onChange={(e) => change({ upc: e.target.value })}
+                onBlur={() => (touch('upc'), change({ upc: groupUpc(form.upc) }))}
+                className="font-mono tracking-wider"
+              />
+            </Field>
+          )}
+          {sole && (
+            <Field
+              label="Origin"
+              as="div"
+              hint={needsLicense(sole.origin) ? undefined : 'Your own song. A cover or a remix carries its license.'}
+            >
+              <OriginControl
+                origin={sole.origin}
+                onChange={(origin) => changeTrack(sole.id, { origin })}
+                label="Origin"
+                licenses={licensesOf(sole.id, versions)}
+                trackId={sole.id}
+              />
+            </Field>
+          )}
         </Sheet>
-      )}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 px-1">
-        {state.status === 'failed' && <p role="alert" className="mr-auto text-sm text-feedback-error">{state.message}</p>}
-        {state.status === 'saved' && !dirty && (
-          <p className="readout mr-auto flex items-center gap-2 text-ink-muted" aria-live="polite">
-            <Led />
-            Saved
-          </p>
+        {form.tracks.length > 0 && (
+          <Sheet title="Tracks" readout={released ? 'Titles · Artists · ISRCs · Lyrics' : 'Titles · Artists · Lyrics'}>
+            <ol className="flex flex-col gap-2 md:col-span-full">
+              {form.tracks.map((track, i) => (
+                <li key={track.id} className="surface-item flex flex-col gap-3 rounded-2xl p-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="readout w-6 shrink-0 text-accent">{String(i + 1).padStart(2, '0')}</span>
+                    {single ? (
+                      <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">{form.title}</span>
+                    ) : (
+                      <Input
+                        aria-label={`Track ${i + 1} title`}
+                        value={track.title}
+                        maxLength={200}
+                        required
+                        onChange={(e) => changeTrack(track.id, { title: e.target.value })}
+                        className="h-10 min-w-40 flex-1"
+                      />
+                    )}
+                    {released && (
+                      <Input
+                        aria-label={`Track ${i + 1} ISRC`}
+                        aria-invalid={Boolean(isrcProblem(track))}
+                        aria-describedby={isrcProblem(track) ? `isrc-${track.id}` : undefined}
+                        value={track.isrc}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        placeholder="ISRC  CC-XXX-YY-NNNNN"
+                        onChange={(e) => changeTrack(track.id, { isrc: e.target.value })}
+                        onBlur={() => (touch(track.id), changeTrack(track.id, { isrc: groupIsrc(track.isrc) }))}
+                        className={cn(
+                          'h-10 w-56 font-mono text-[0.8125rem] tracking-wider uppercase',
+                          isrcProblem(track) && 'border-feedback-error/60',
+                        )}
+                      />
+                    )}
+                    {!sole && (
+                      <OriginControl
+                        origin={track.origin}
+                        onChange={(origin) => changeTrack(track.id, { origin })}
+                        label={`Track ${i + 1} origin`}
+                        licenses={licensesOf(track.id, versions)}
+                        trackId={track.id}
+                      />
+                    )}
+                  </div>
+                  {isrcProblem(track) && (
+                    <p id={`isrc-${track.id}`} className="text-sm text-feedback-error">
+                      {isrcProblem(track)}
+                    </p>
+                  )}
+                  <div className="pl-9">
+                    <TrackArtistsButton
+                      trackId={track.id}
+                      lineup={lineup.of(track.id)}
+                      label={`Track ${i + 1} artists`}
+                    />
+                  </div>
+                  <LyricsPanel
+                    trackId={track.id}
+                    title={single ? form.title : track.title}
+                    initial={tracks[i].lyrics ?? ''}
+                  />
+                </li>
+              ))}
+            </ol>
+          </Sheet>
         )}
-        {dirty && (
-          <Button type="button" variant="ghost" onClick={() => (setForm(initial), setState({ status: 'idle' }))}>
-            Undo changes
+
+        <div className="flex flex-wrap items-center justify-end gap-3 px-1">
+          {state.status === 'failed' && (
+            <p role="alert" className="mr-auto text-sm text-feedback-error">
+              {state.message}
+            </p>
+          )}
+          {state.status === 'saved' && !dirty && (
+            <p className="readout mr-auto flex items-center gap-2 text-ink-muted" aria-live="polite">
+              <Led />
+              Saved
+            </p>
+          )}
+          {dirty && (
+            <Button type="button" variant="ghost" onClick={() => (setForm(initial), setState({ status: 'idle' }))}>
+              Undo changes
+            </Button>
+          )}
+          <Button type="submit" disabled={!dirty}>
+            Save
           </Button>
-        )}
-        <Button type="submit" disabled={!dirty}>Save</Button>
-      </div>
-    </form>
-    <LicenseDialog tracks={tracks} versions={versions} />
-    {picking >= 0 && (
-      <ArtistPicker
-        key={lineup.open}
-        trackTitle={single ? form.title : form.tracks[picking].title}
-        number={picking + 1}
-        lineup={lineup.of(lineup.open!)}
-        onDone={(next) => lineup.save(lineup.open!, next)}
-      />
-    )}
-    {lineup.problem && <p role="alert" className="px-1 text-sm text-feedback-error">{lineup.problem}</p>}
+        </div>
+      </form>
+      <LicenseDialog tracks={tracks} versions={versions} />
+      {picking >= 0 && (
+        <ArtistPicker
+          key={lineup.open}
+          trackTitle={single ? form.title : form.tracks[picking].title}
+          number={picking + 1}
+          lineup={lineup.of(lineup.open!)}
+          onDone={(next) => lineup.save(lineup.open!, next)}
+        />
+      )}
+      {lineup.problem && (
+        <p role="alert" className="px-1 text-sm text-feedback-error">
+          {lineup.problem}
+        </p>
+      )}
     </>
   )
 }
@@ -222,7 +313,15 @@ function useLineup(artists: TrackArtist[]) {
       setTrackArtists({ data: { trackId, artists: lineup.map((a) => ({ id: a.id, role: a.role })) } })
         .then(() => router.invalidate())
         .then(() => forget(trackId))
-        .catch((error) => (forget(trackId), setProblem((error instanceof Error && error.message) || 'Couldn’t save the track’s artists. Nothing changed; try again.')))
+        .catch(
+          (error) => (
+            forget(trackId),
+            setProblem(
+              (error instanceof Error && error.message) ||
+                'Couldn’t save the track’s artists. Nothing changed; try again.',
+            )
+          ),
+        )
     },
   }
 }
@@ -242,19 +341,45 @@ function Sheet({ title, readout, children }: { title: string; readout: string; c
 }
 
 /** A labelled field. `as="div"` for a group of controls, which names itself (a label can hold only one). */
-function Field({ label, hint, problem, className, as: Tag = 'label', children }: { label: string; hint?: string; problem?: string | null; className?: string; as?: 'label' | 'div'; children: ReactNode }) {
+function Field({
+  label,
+  hint,
+  problem,
+  className,
+  as: Tag = 'label',
+  children,
+}: {
+  label: string
+  hint?: string
+  problem?: string | null
+  className?: string
+  as?: 'label' | 'div'
+  children: ReactNode
+}) {
   return (
     <Tag className={cn('flex flex-col gap-2', className)}>
       <span className="readout text-ink-muted">{label}</span>
       {children}
-      {problem ? <span className="text-sm text-feedback-error">{problem}</span> : hint && <span className="text-sm text-ink-muted">{hint}</span>}
+      {problem ? (
+        <span className="text-sm text-feedback-error">{problem}</span>
+      ) : (
+        hint && <span className="text-sm text-ink-muted">{hint}</span>
+      )}
     </Tag>
   )
 }
 
 /** The format as three panels, each its own icon: radios underneath, so arrows and a screen reader work as ever.
  *  A single holds one track, so it can't be picked while the release has more. */
-function FormatPicker({ value, onChange, tracks }: { value: ReleaseFormat; onChange: (format: ReleaseFormat) => void; tracks: number }) {
+function FormatPicker({
+  value,
+  onChange,
+  tracks,
+}: {
+  value: ReleaseFormat
+  onChange: (format: ReleaseFormat) => void
+  tracks: number
+}) {
   return (
     <fieldset className="flex flex-col gap-2 md:col-span-full">
       <legend className="readout mb-2 text-ink-muted">Format</legend>
@@ -271,13 +396,28 @@ function FormatPicker({ value, onChange, tracks }: { value: ReleaseFormat; onCha
                 locked && 'cursor-not-allowed opacity-45 hover:border-line/40',
               )}
             >
-              <input type="radio" name="format" value={format} checked={value === format} disabled={locked} onChange={() => onChange(format)} className="peer sr-only" />
+              <input
+                type="radio"
+                name="format"
+                value={format}
+                checked={value === format}
+                disabled={locked}
+                onChange={() => onChange(format)}
+                className="peer sr-only"
+              />
               <span className="flex size-11 items-center justify-center rounded-xl bg-white/[0.05] text-ink-muted transition-colors duration-200 group-has-checked:bg-accent group-has-checked:text-room-void">
                 <Icon size={20} aria-hidden="true" />
               </span>
-              <span className="font-display text-[0.9375rem] font-semibold text-ink-soft group-has-checked:text-ink">{FORMAT_LABEL[format]}</span>
+              <span className="font-display text-[0.9375rem] font-semibold text-ink-soft group-has-checked:text-ink">
+                {FORMAT_LABEL[format]}
+              </span>
               <span className="text-xs text-ink-muted">{locked ? `This one has ${tracks}` : size}</span>
-              <Check size={14} strokeWidth={3} aria-hidden="true" className="absolute top-2.5 right-2.5 hidden rounded-full bg-accent p-0.5 text-room-void group-has-checked:block size-[18px]" />
+              <Check
+                size={14}
+                strokeWidth={3}
+                aria-hidden="true"
+                className="absolute top-2.5 right-2.5 hidden rounded-full bg-accent p-0.5 text-room-void group-has-checked:block size-[18px]"
+              />
             </label>
           )
         })}
@@ -288,7 +428,19 @@ function FormatPicker({ value, onChange, tracks }: { value: ReleaseFormat; onCha
 
 /** Original, cover or remix; a cover or a remix gets its License beside it. One already there stays in reach
  *  whatever the origin says: a license is never hidden by a change of mind. */
-function OriginControl({ origin, onChange, label, trackId, licenses }: { origin: TrackOrigin; onChange: (origin: TrackOrigin) => void; label: string; trackId: string; licenses: ReturnType<typeof licensesOf> }) {
+function OriginControl({
+  origin,
+  onChange,
+  label,
+  trackId,
+  licenses,
+}: {
+  origin: TrackOrigin
+  onChange: (origin: TrackOrigin) => void
+  label: string
+  trackId: string
+  licenses: ReturnType<typeof licensesOf>
+}) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SegmentedControl ariaLabel={label} value={origin} onChange={onChange} options={ORIGINS} size="sm" />

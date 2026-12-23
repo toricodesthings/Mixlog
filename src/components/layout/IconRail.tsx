@@ -41,7 +41,9 @@ export function IconRail() {
           aria-current={d.owns(pathname) ? 'page' : undefined}
           className={cn(
             className,
-            d.owns(pathname) ? 'bg-accent-soft text-accent glow-accent' : 'text-ink-muted hover:bg-accent-dim hover:text-ink',
+            d.owns(pathname)
+              ? 'bg-accent-soft text-accent glow-accent'
+              : 'text-ink-muted hover:bg-accent-dim hover:text-ink',
           )}
         >
           {content}
@@ -77,16 +79,30 @@ export function IconRail() {
             type="button"
             onClick={() => void settings.open('appearance')}
             aria-haspopup="dialog"
-            className={cn(className, settings.settings ? 'bg-accent-soft text-accent glow-accent' : 'text-ink-muted hover:bg-accent-dim hover:text-ink')}
+            className={cn(
+              className,
+              settings.settings
+                ? 'bg-accent-soft text-accent glow-accent'
+                : 'text-ink-muted hover:bg-accent-dim hover:text-ink',
+            )}
           >
             {content}
           </button>
         )}
       </RailItem>
       <Divider />
-      <RailItem icon={expanded ? PanelLeftClose : PanelLeftOpen} label={expanded ? 'Collapse' : 'Expand'} expanded={expanded}>
+      <RailItem
+        icon={expanded ? PanelLeftClose : PanelLeftOpen}
+        label={expanded ? 'Collapse' : 'Expand'}
+        expanded={expanded}
+      >
         {(content, className) => (
-          <button type="button" onClick={toggle} aria-expanded={expanded} className={cn(className, 'text-ink-muted hover:bg-accent-dim hover:text-ink')}>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={expanded}
+            className={cn(className, 'text-ink-muted hover:bg-accent-dim hover:text-ink')}
+          >
             {content}
           </button>
         )}
@@ -117,7 +133,11 @@ function DevMenu({ expanded }: { expanded: boolean }) {
       <RailItem icon={FlaskConical} label={busy ? 'Working…' : 'Developer'} busy={busy} expanded={expanded}>
         {(content, className) => (
           <DropdownMenu.Trigger asChild disabled={busy}>
-            <button type="button" aria-busy={busy} className={cn(className, 'text-ink-muted hover:bg-accent-dim hover:text-ink')}>
+            <button
+              type="button"
+              aria-busy={busy}
+              className={cn(className, 'text-ink-muted hover:bg-accent-dim hover:text-ink')}
+            >
               {content}
             </button>
           </DropdownMenu.Trigger>
@@ -132,7 +152,10 @@ function DevMenu({ expanded }: { expanded: boolean }) {
         <DropdownMenu.Item
           variant="danger"
           className="gap-2.5"
-          onSelect={() => window.confirm('Wipe every release, track and file on this dev machine? This can’t be undone.') && void run(() => wipeDev())}
+          onSelect={() =>
+            window.confirm('Wipe every release, track and file on this dev machine? This can’t be undone.') &&
+            void run(() => wipeDev())
+          }
         >
           <Eraser size={16} aria-hidden="true" />
           Wipe everything
@@ -162,14 +185,27 @@ function RailItem({
 }) {
   const content = (
     <>
-      <Led lit={lit} className={cn('absolute left-[3px] transition-opacity duration-(--duration-normal)', lit ? 'opacity-100' : 'opacity-0')} />
-      {busy ? <Tuning className="w-[18px] text-[0.75rem]" /> : <Icon size={18} aria-hidden="true" className="shrink-0" />}
+      <Led
+        lit={lit}
+        className={cn(
+          'absolute left-[3px] transition-opacity duration-(--duration-normal)',
+          lit ? 'opacity-100' : 'opacity-0',
+        )}
+      />
+      {busy ? (
+        <Tuning className="w-[18px] text-[0.75rem]" />
+      ) : (
+        <Icon size={18} aria-hidden="true" className="shrink-0" />
+      )}
       <Label expanded={expanded}>{label}</Label>
     </>
   )
   return (
     <Tip label={label} disabled={expanded}>
-      {children(content, 'press relative flex h-11 w-full shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-[13px] text-sm font-medium transition-colors')}
+      {children(
+        content,
+        'press relative flex h-11 w-full shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-[13px] text-sm font-medium transition-colors',
+      )}
     </Tip>
   )
 }
@@ -177,7 +213,13 @@ function RailItem({
 /** Stays in the accessible name while collapsed; only its paint fades. */
 function Label({ expanded, className, children }: { expanded: boolean; className?: string; children: ReactNode }) {
   return (
-    <span className={cn('truncate whitespace-nowrap transition-opacity duration-(--duration-normal)', expanded ? 'opacity-100' : 'opacity-0', className)}>
+    <span
+      className={cn(
+        'truncate whitespace-nowrap transition-opacity duration-(--duration-normal)',
+        expanded ? 'opacity-100' : 'opacity-0',
+        className,
+      )}
+    >
       {children}
     </span>
   )

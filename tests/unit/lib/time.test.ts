@@ -18,7 +18,9 @@ describe('time', () => {
     // 02:05 UTC on Aug 1 is still Jul 31 in Toronto: the day and the time move together.
     expect(formatMoment('2026-08-01T02:05:00.000Z', 'America/Toronto', '2026-10-30', 'en-GB')).toBe('31 Jul · 22:05')
     expect(formatMoment('2026-08-01T02:05:00.000Z', 'Asia/Kolkata', '2026-10-30', 'en-GB')).toBe('1 Aug · 7:35')
-    expect(formatMoment('2025-12-31T23:30:00.000Z', 'UTC', '2026-10-30', 'en-US').replace(/\s/g, ' ')).toBe('Dec 31, 2025 · 11:30 PM')
+    expect(formatMoment('2025-12-31T23:30:00.000Z', 'UTC', '2026-10-30', 'en-US').replace(/\s/g, ' ')).toBe(
+      'Dec 31, 2025 · 11:30 PM',
+    )
   })
 
   it('knows a day and a zone when it sees one', () => {
@@ -46,6 +48,7 @@ describe('parseDay', () => {
     expect(parseDay('yesterday', '2026-03-01')).toBe('2026-02-28')
   })
   it('says no to what isn’t a day', () => {
-    for (const text of ['', 'soon', '13/13/2026', 'Feb 30', '2026-02-31', '1/2/3/4']) expect(parseDay(text, today, 'en-US')).toBeNull()
+    for (const text of ['', 'soon', '13/13/2026', 'Feb 30', '2026-02-31', '1/2/3/4'])
+      expect(parseDay(text, today, 'en-US')).toBeNull()
   })
 })

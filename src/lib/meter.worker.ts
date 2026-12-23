@@ -45,12 +45,17 @@ async function measure(job: Job): Promise<object> {
     pump?.free()
     throw error
   }
-  return whole ? measure_seekable(got, (at: number, length: number) => whole.subarray(at, at + length), job.hint) : pump!.finish()
+  return whole
+    ? measure_seekable(got, (at: number, length: number) => whole.subarray(at, at + length), job.hint)
+    : pump!.finish()
 }
 
 scope.onmessage = (event) => {
   measure(event.data).then(
     (reading) => scope.postMessage({ reading }),
-    (error: unknown) => scope.postMessage(error instanceof Error && error.message === 'unreadable' ? { unreadable: true } : { error: String(error) }),
+    (error: unknown) =>
+      scope.postMessage(
+        error instanceof Error && error.message === 'unreadable' ? { unreadable: true } : { error: String(error) },
+      ),
   )
 }

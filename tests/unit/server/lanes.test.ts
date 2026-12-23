@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { LANES, lanesOf, moveProblem, moved, nextLane, playOf, type Lane } from '#/server/lanes'
 
-const v = (id: string, kind: string, number: number, content_type = 'audio/mpeg', is_final = 0, is_current = 0) => ({ id, track_id: 't', kind, number, content_type, is_final, is_current })
+const v = (id: string, kind: string, number: number, content_type = 'audio/mpeg', is_final = 0, is_current = 0) => ({
+  id,
+  track_id: 't',
+  kind,
+  number,
+  content_type,
+  is_final,
+  is_current,
+})
 const WAV = 'audio/wav'
 
 describe('a track’s lanes', () => {
@@ -22,13 +30,25 @@ describe('a track’s lanes', () => {
     expect(lanes.final?.id).toBe('m4')
     expect(lanes.master.map((r) => r.id)).toEqual(['m3'])
     expect(lanes.mix.map((r) => r.id)).toEqual(['x2', 'x1'])
-    expect(lanes.alternates.map((a) => [a.kind, a.top.id, a.earlier.map((r) => r.id)])).toEqual([['instrumental', 'i2', ['i1']]])
+    expect(lanes.alternates.map((a) => [a.kind, a.top.id, a.earlier.map((r) => r.id)])).toEqual([
+      ['instrumental', 'i2', ['i1']],
+    ])
   })
 
   it('plays the final, else the newest master, else the newest mix', () => {
     expect(playOf('t', rows)?.id).toBe('m4')
-    expect(playOf('t', rows.filter((r) => r.id !== 'm4'))?.id).toBe('m3')
-    expect(playOf('t', rows.filter((r) => r.kind === 'mix'))?.id).toBe('x2')
+    expect(
+      playOf(
+        't',
+        rows.filter((r) => r.id !== 'm4'),
+      )?.id,
+    ).toBe('m3')
+    expect(
+      playOf(
+        't',
+        rows.filter((r) => r.kind === 'mix'),
+      )?.id,
+    ).toBe('x2')
     expect(playOf('t', [])).toBeNull()
   })
 })
@@ -59,7 +79,11 @@ describe('moving between lanes', () => {
   })
 
   it('steps up and down one lane, and stops at the edges', () => {
-    expect(LANES.map((l) => [nextLane(l, -1), nextLane(l, 1)])).toEqual([[null, 'master'], ['final', 'mix'], ['master', null]])
+    expect(LANES.map((l) => [nextLane(l, -1), nextLane(l, 1)])).toEqual([
+      [null, 'master'],
+      ['final', 'mix'],
+      ['master', null],
+    ])
   })
 })
 

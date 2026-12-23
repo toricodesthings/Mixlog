@@ -14,7 +14,8 @@ function run(job: Job, onProgress?: (share: number) => void, signal?: AbortSigna
     worker.onmessage = ({ data }: MessageEvent<Answer>) => {
       if ('progress' in data) return onProgress?.(data.progress)
       if ('unreadable' in data) resolve({ meter: METER, unreadable: true })
-      else if ('reading' in data) resolve(analysisInput.safeParse({ ...data.reading, meter: METER, source: 'device' }).data ?? null)
+      else if ('reading' in data)
+        resolve(analysisInput.safeParse({ ...data.reading, meter: METER, source: 'device' }).data ?? null)
       else resolve(null)
     }
     worker.onerror = () => resolve(null)
@@ -27,5 +28,7 @@ export const measure = (file: File, onProgress?: (share: number) => void, signal
   run({ file, hint: hintOf(file.name) }, onProgress, signal)
 
 /** What the meter reads from a version already stored (Measure): streamed from the Worker, read here. */
-export const measureStored = (version: { id: string; size: number; filename: string }, onProgress?: (share: number) => void) =>
-  run({ url: fileUrl(version.id), size: version.size, hint: hintOf(version.filename) }, onProgress)
+export const measureStored = (
+  version: { id: string; size: number; filename: string },
+  onProgress?: (share: number) => void,
+) => run({ url: fileUrl(version.id), size: version.size, hint: hintOf(version.filename) }, onProgress)

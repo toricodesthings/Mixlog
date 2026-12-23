@@ -1,7 +1,17 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { AudioLines, ChevronDown, ChevronsUpDown, Disc3, Link2, Plus, Scale, SquareSplitHorizontal, Upload } from 'lucide-react'
+import {
+  AudioLines,
+  ChevronDown,
+  ChevronsUpDown,
+  Disc3,
+  Link2,
+  Plus,
+  Scale,
+  SquareSplitHorizontal,
+  Upload,
+} from 'lucide-react'
 
 import { useListening } from '../../hooks/ui/use-listening'
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
@@ -102,7 +112,12 @@ function Room({ onLower }: { onLower: () => void }) {
 
   return (
     // Focus lands on Play, the room's one action, rather than on the way out
-    <DialogStage onOpenAutoFocus={(event) => (event.preventDefault(), document.querySelector<HTMLElement>('[data-room-play]')?.focus())}>
+    <DialogStage
+      onOpenAutoFocus={(event) => (
+        event.preventDefault(),
+        document.querySelector<HTMLElement>('[data-room-play]')?.focus()
+      )}
+    >
       <motion.div
         data-listening-room
         className="layer-fullscreen-surface fixed inset-0 overflow-hidden outline-hidden"
@@ -111,34 +126,66 @@ function Room({ onLower }: { onLower: () => void }) {
         initial={{ y: below }}
         animate={{ y: 0, transition: RISE }}
         exit={{ y: below, transition: FALL }}
-        onAnimationComplete={(definition) => definition && typeof definition === 'object' && 'y' in definition && definition.y === 0 && setRisen(true)}
+        onAnimationComplete={(definition) =>
+          definition && typeof definition === 'object' && 'y' in definition && definition.y === 0 && setRisen(true)
+        }
       >
         <div ref={roomRef} className="art-room h-full" data-palette={settled ? undefined : 'pending'} style={room}>
-          <div data-signal={ab ? undefined : 'readers'} className="art-scene @container relative isolate flex h-full flex-col overflow-hidden" data-room-scene>
-            {!ab && <Sky sceneId={lead.sceneId} fp={leadScene} zone={isDesktop ? ZONES.roomDesktop : ZONES.roomCompact} frame={frame} />}
+          <div
+            data-signal={ab ? undefined : 'readers'}
+            className="art-scene @container relative isolate flex h-full flex-col overflow-hidden"
+            data-room-scene
+          >
+            {!ab && (
+              <Sky
+                sceneId={lead.sceneId}
+                fp={leadScene}
+                zone={isDesktop ? ZONES.roomDesktop : ZONES.roomCompact}
+                frame={frame}
+              />
+            )}
             {/* The night dims toward the edges, so the eye lands on the record */}
-            <div aria-hidden="true" data-signal-read className="room-vignette pointer-events-none absolute inset-0 z-[1]" />
+            <div
+              aria-hidden="true"
+              data-signal-read
+              className="room-vignette pointer-events-none absolute inset-0 z-[1]"
+            />
 
             {/* Floats over the sky, so the record has the whole height above the land */}
             <header className="safe-header-top absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-4 pt-3 sm:px-10 sm:pt-6">
               <Tip label="Lower the room">
-                <button type="button" onClick={onLower} aria-label="Lower the listening room" className="press flex size-11 items-center justify-center rounded-full bg-room-void/40 text-ink backdrop-blur-md hover:bg-room-void/60">
+                <button
+                  type="button"
+                  onClick={onLower}
+                  aria-label="Lower the listening room"
+                  className="press flex size-11 items-center justify-center rounded-full bg-room-void/40 text-ink backdrop-blur-md hover:bg-room-void/60"
+                >
                   <ChevronDown size={22} aria-hidden="true" />
                 </button>
               </Tip>
               {/* Split, it stays narrower than the gap between the records, so nothing in it runs over one */}
               <div className={cn('min-w-0 flex-1 text-center', ab && 'mx-auto max-w-[16rem]')}>
-                <DialogTitle className="readout text-ink-soft">{ab ? 'Listening room · A/B' : 'Listening room'}</DialogTitle>
+                <DialogTitle className="readout text-ink-soft">
+                  {ab ? 'Listening room · A/B' : 'Listening room'}
+                </DialogTitle>
                 {ab ? (
-                  <Link {...lead.link} onClick={onLower} className="mt-0.5 block truncate font-display text-lg leading-tight font-semibold text-ink hover:underline hover:underline-offset-4">
+                  <Link
+                    {...lead.link}
+                    onClick={onLower}
+                    className="mt-0.5 block truncate font-display text-lg leading-tight font-semibold text-ink hover:underline hover:underline-offset-4"
+                  >
                     {twoSongs ? lead.release : lead.title}
                   </Link>
                 ) : (
                   // A single's release is named like its track, which is said below
                   lead.release !== lead.title && (
-                  <Link {...lead.link} onClick={onLower} className="mt-0.5 block truncate text-sm text-ink-muted hover:text-ink hover:underline hover:underline-offset-4">
-                    From {lead.release}
-                  </Link>
+                    <Link
+                      {...lead.link}
+                      onClick={onLower}
+                      className="mt-0.5 block truncate text-sm text-ink-muted hover:text-ink hover:underline hover:underline-offset-4"
+                    >
+                      From {lead.release}
+                    </Link>
                   )
                 )}
               </div>
@@ -152,7 +199,10 @@ function Room({ onLower }: { onLower: () => void }) {
                     onClick={ab ? listen.unsplit : compare}
                     aria-pressed={ab !== null}
                     aria-label="Compare two versions, A/B"
-                    className={cn('press flex size-11 items-center justify-center rounded-full backdrop-blur-md', ab ? 'bg-accent-soft text-accent' : 'bg-room-void/40 text-ink hover:bg-room-void/60')}
+                    className={cn(
+                      'press flex size-11 items-center justify-center rounded-full backdrop-blur-md',
+                      ab ? 'bg-accent-soft text-accent' : 'bg-room-void/40 text-ink hover:bg-room-void/60',
+                    )}
                   >
                     <SquareSplitHorizontal size={20} aria-hidden="true" />
                   </button>
@@ -167,17 +217,36 @@ function Room({ onLower }: { onLower: () => void }) {
                 {/* The table: one record, sized by the room it's left (a size container), so it never runs under the title
                     or the hills; the tonearm's reach (~12% above, ~8% right) is in the margins. */}
                 <div className="flex min-h-0 flex-1 items-center justify-center px-6 pt-20 pb-2 [container-type:size] sm:pt-24">
-                  <motion.figure layoutId="room-record-a" transition={SPRINGS.GLIDE} className="flex flex-col items-center gap-4">
-                    <Vinyl title={lead.release} releaseId={lead.releaseId} artworkId={lead.artworkId} spinning={playing} className="size-[min(90cqh,76cqw)]" />
+                  <motion.figure
+                    layoutId="room-record-a"
+                    transition={SPRINGS.GLIDE}
+                    className="flex flex-col items-center gap-4"
+                  >
+                    <Vinyl
+                      title={lead.release}
+                      releaseId={lead.releaseId}
+                      artworkId={lead.artworkId}
+                      spinning={playing}
+                      className="size-[min(90cqh,76cqw)]"
+                    />
                   </motion.figure>
                 </div>
                 {/* Low and quiet under the record (scene-calm), and melting into the ground the transport stands on */}
-                <Land sceneId={lead.sceneId} fp={leadScene} zone={isDesktop ? ZONES.roomDesktop : ZONES.roomCompact} frame={frame} className="scene-calm relative block h-[clamp(8rem,10.5cqw,13.5rem)] w-full shrink-0" />
+                <Land
+                  sceneId={lead.sceneId}
+                  fp={leadScene}
+                  zone={isDesktop ? ZONES.roomDesktop : ZONES.roomCompact}
+                  frame={frame}
+                  className="scene-calm relative block h-[clamp(8rem,10.5cqw,13.5rem)] w-full shrink-0"
+                />
               </>
             )}
 
             <div
-              className={cn('scene-ground relative z-[2] shrink-0 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-7', ab && 'room-pair-ground')}
+              className={cn(
+                'scene-ground relative z-[2] shrink-0 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-7',
+                ab && 'room-pair-ground',
+              )}
               style={ab ? ({ '--scene-glow-x': ab.live === 'a' ? '25%' : '75%' } as CSSProperties) : undefined}
             >
               {/* The idle side's veil carries on into the ground under it, so its land meets the ground without an edge */}
@@ -188,29 +257,49 @@ function Room({ onLower }: { onLower: () => void }) {
                     aria-hidden="true"
                     data-side={side}
                     data-idle={ab.live === side ? undefined : ''}
-                    className={cn('room-ground-veil pointer-events-none absolute top-0 -z-[1] h-36 w-1/2', side === 'a' ? 'left-0' : 'right-0')}
+                    className={cn(
+                      'room-ground-veil pointer-events-none absolute top-0 -z-[1] h-36 w-1/2',
+                      side === 'a' ? 'left-0' : 'right-0',
+                    )}
                   />
                 ))}
-              <div className={cn('mx-auto flex w-full flex-col items-center text-center', ab ? 'room-ground mt-1 max-w-6xl gap-2.5' : '-mt-6 max-w-3xl gap-3')}>
+              <div
+                className={cn(
+                  'mx-auto flex w-full flex-col items-center text-center',
+                  ab ? 'room-ground mt-1 max-w-6xl gap-2.5' : '-mt-6 max-w-3xl gap-3',
+                )}
+              >
                 {ab ? (
                   <PairGround ab={ab} isDesktop={isDesktop} />
                 ) : (
                   <>
                     <div className="min-w-0 max-w-full">
-                      <p className="truncate font-display text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-4xl">{lead.title}</p>
-                      {lead.name !== lead.title && <p className="mt-1 truncate text-base text-ink-soft sm:text-lg">{lead.name}</p>}
+                      <p className="truncate font-display text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-4xl">
+                        {lead.title}
+                      </p>
+                      {lead.name !== lead.title && (
+                        <p className="mt-1 truncate text-base text-ink-soft sm:text-lg">{lead.name}</p>
+                      )}
                       <p className="readout mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ink-soft">
                         <span className="flex items-center gap-1.5">
                           <AudioLines size={13} aria-hidden="true" className="text-accent" />
                           {lead.label}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          {lead.released ? <Disc3 size={13} aria-hidden="true" className="text-accent" /> : <Upload size={13} aria-hidden="true" className="text-accent" />}
+                          {lead.released ? (
+                            <Disc3 size={13} aria-hidden="true" className="text-accent" />
+                          ) : (
+                            <Upload size={13} aria-hidden="true" className="text-accent" />
+                          )}
                           {lead.day}
                         </span>
                       </p>
                     </div>
-                    {lead.wave ? <LoudnessWave item={lead} wave={lead.wave} size="room" className="mt-2" /> : <Scrubber className="mt-1" />}
+                    {lead.wave ? (
+                      <LoudnessWave item={lead} wave={lead.wave} size="room" className="mt-2" />
+                    ) : (
+                      <Scrubber className="mt-1" />
+                    )}
                     <Transport isDesktop={isDesktop} />
                   </>
                 )}
@@ -219,7 +308,9 @@ function Room({ onLower }: { onLower: () => void }) {
             <Said />
           </div>
         </div>
-        {ab && listen.pick && <Pick side={listen.pick} ab={ab} data={data} failed={failed} onRetry={retry} tone={room} />}
+        {ab && listen.pick && (
+          <Pick side={listen.pick} ab={ab} data={data} failed={failed} onRetry={retry} tone={room} />
+        )}
       </motion.div>
     </DialogStage>
   )
@@ -268,7 +359,12 @@ function useRelease(id: string | null) {
   }, [id, attempt])
   const current = data && data.release.id === id ? data : null
   // An earlier read of this release is still worth listing; the failure only shows when there's nothing to list
-  return { data: current, fresh: current !== null && readFor === id, failed: !current && failed === id, retry: () => (setFailed(null), setAttempt((n) => n + 1)) }
+  return {
+    data: current,
+    fresh: current !== null && readFor === id,
+    failed: !current && failed === id,
+    retry: () => (setFailed(null), setAttempt((n) => n + 1)),
+  }
 }
 
 /** Compare: B prefilled with `partnerOf` what's playing (the bounce before it when it's the newest, else the newest), so
@@ -340,7 +436,19 @@ function PairTable({ ab, playing, isDesktop }: { ab: AB; playing: boolean; isDes
   )
 }
 
-function Half({ side, ab, playing, sync, isDesktop }: { side: Side; ab: AB; playing: boolean; sync: boolean; isDesktop: boolean }) {
+function Half({
+  side,
+  ab,
+  playing,
+  sync,
+  isDesktop,
+}: {
+  side: Side
+  ab: AB
+  playing: boolean
+  sync: boolean
+  isDesktop: boolean
+}) {
   const listen = useListenParam()
   const { bind } = useAuditionContext()
   const deck = ab[side]
@@ -355,7 +463,9 @@ function Half({ side, ab, playing, sync, isDesktop }: { side: Side; ab: AB; play
   const mirrored = (side === 'a') === moonRight ? '-scale-x-100' : undefined
   // The header ends at 4.5rem on desktop; on a phone it's pushed down by the safe area, so the record is too. The
   // caption takes exactly 5rem under it (the gap, the 44 px chip, the gap, the 20 px readout line; 6.25rem on a phone, where it's two lines); the record keeps 92% of what's left, so the ground below has some air.
-  const size = isDesktop ? 'size-[min(calc((100cqh-5rem)*0.92),57cqw)]' : 'size-[min(calc((100cqh-6.25rem)*0.92),72cqw)]'
+  const size = isDesktop
+    ? 'size-[min(calc((100cqh-5rem)*0.92),57cqw)]'
+    : 'size-[min(calc((100cqh-6.25rem)*0.92),72cqw)]'
   return (
     <section
       aria-label={`Side ${name}`}
@@ -370,7 +480,12 @@ function Half({ side, ab, playing, sync, isDesktop }: { side: Side; ab: AB; play
         <Sky sceneId={scene.sceneId} fp={fresh} zone={ZONES.roomPair} frame={frame} />
       </div>
       {/* A figure, so the caption under the record is its caption */}
-      <figure className={cn('relative z-[2] flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-3 pb-1 [container-type:size]', isDesktop ? 'pt-[4.5rem]' : 'pt-[calc(4rem+env(safe-area-inset-top))]')}>
+      <figure
+        className={cn(
+          'relative z-[2] flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-3 pb-1 [container-type:size]',
+          isDesktop ? 'pt-[4.5rem]' : 'pt-[calc(4rem+env(safe-area-inset-top))]',
+        )}
+      >
         {deck ? (
           <motion.button
             type="button"
@@ -384,8 +499,17 @@ function Half({ side, ab, playing, sync, isDesktop }: { side: Side; ab: AB; play
             {...bind(side)}
             className="room-record ab-press relative shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
           >
-            <Vinyl title={deck.release} releaseId={deck.releaseId} artworkId={deck.artworkId} spinning={playing && (sync || heard)} armDown={playing && heard} className={size} />
-            {ab.pending === side && <Fetching side={side} className="absolute inset-[42%] size-auto text-[var(--accent)]" />}
+            <Vinyl
+              title={deck.release}
+              releaseId={deck.releaseId}
+              artworkId={deck.artworkId}
+              spinning={playing && (sync || heard)}
+              armDown={playing && heard}
+              className={size}
+            />
+            {ab.pending === side && (
+              <Fetching side={side} className="absolute inset-[42%] size-auto text-[var(--accent)]" />
+            )}
           </motion.button>
         ) : (
           // The chip under it says "Pick a version": the only place the words appear
@@ -395,14 +519,27 @@ function Half({ side, ab, playing, sync, isDesktop }: { side: Side; ab: AB; play
             animate={{ opacity: 1 }}
             onClick={() => listen.openPick(side)}
             aria-label={`Pick a version for ${name}`}
-            className={cn('room-empty press flex shrink-0 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60', size)}
+            className={cn(
+              'room-empty press flex shrink-0 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60',
+              size,
+            )}
           >
             <Plus size={28} aria-hidden="true" className="text-[var(--accent)]" />
           </motion.button>
         )}
         <Caption side={side} ab={ab} isDesktop={isDesktop} />
       </figure>
-      <Land sceneId={scene.sceneId} fp={fresh} zone={ZONES.roomPair} frame={frame} className={cn('room-scene scene-calm relative block w-full shrink-0', isDesktop ? 'h-[clamp(4rem,7cqw,8rem)]' : 'h-14', mirrored)} />
+      <Land
+        sceneId={scene.sceneId}
+        fp={fresh}
+        zone={ZONES.roomPair}
+        frame={frame}
+        className={cn(
+          'room-scene scene-calm relative block w-full shrink-0',
+          isDesktop ? 'h-[clamp(4rem,7cqw,8rem)]' : 'h-14',
+          mirrored,
+        )}
+      />
       {/* Over its night only, never the record or its words */}
       <div aria-hidden="true" className="room-veil pointer-events-none absolute inset-0 z-[1]" />
     </section>
@@ -428,18 +565,46 @@ function Caption({ side, ab, isDesktop }: { side: Side; ab: AB; isDesktop: boole
         aria-label={`Change ${name}: ${deck ? `${label}, ${deck.label}` : 'nothing yet'}`}
         className="press flex h-11 max-w-full min-w-0 items-center gap-2 rounded-full bg-room-void/40 pr-3 pl-2 backdrop-blur-md hover:bg-room-void/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
       >
-        <span aria-hidden="true" className="readout flex size-6 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]">
+        <span
+          aria-hidden="true"
+          className="readout flex size-6 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]"
+        >
           {name}
         </span>
         {/* A phone's half is narrow: the name takes two lines in the chip's height rather than being cut */}
-        <span className={cn(deck ? (isDesktop ? 'truncate text-[0.9375rem] font-medium' : 'line-clamp-2 text-left text-[0.8125rem] leading-tight font-medium break-words') : 'readout truncate', 'text-ink')}>{label ?? 'Pick a version'}</span>
+        <span
+          className={cn(
+            deck
+              ? isDesktop
+                ? 'truncate text-[0.9375rem] font-medium'
+                : 'line-clamp-2 text-left text-[0.8125rem] leading-tight font-medium break-words'
+              : 'readout truncate',
+            'text-ink',
+          )}
+        >
+          {label ?? 'Pick a version'}
+        </span>
         <ChevronsUpDown size={14} aria-hidden="true" className="shrink-0 text-ink-muted" />
       </button>
       {/* One line on desktop; two on a phone's narrow half, so the loudness is never the part cut off */}
-      <span data-numeric aria-hidden={deck ? undefined : true} className={cn('readout flex max-w-full min-w-0 items-center justify-center gap-x-3 text-ink-soft', isDesktop ? 'h-5' : 'h-10 flex-wrap content-center')}>
-        {deck && <span className={cn('truncate', !isDesktop && 'basis-full')}>{deck.label}{isDesktop && ' ·'}</span>}
+      <span
+        data-numeric
+        aria-hidden={deck ? undefined : true}
+        className={cn(
+          'readout flex max-w-full min-w-0 items-center justify-center gap-x-3 text-ink-soft',
+          isDesktop ? 'h-5' : 'h-10 flex-wrap content-center',
+        )}
+      >
+        {deck && (
+          <span className={cn('truncate', !isDesktop && 'basis-full')}>
+            {deck.label}
+            {isDesktop && ' ·'}
+          </span>
+        )}
         {deck && <span className="shrink-0">{deck.lufs === null ? 'Not measured' : `${reading(deck.lufs)} LUFS`}</span>}
-        {deck && trim !== null && trim < 0 && <span className="shrink-0 text-accent-tertiary">trimmed {reading(trim)} dB</span>}
+        {deck && trim !== null && trim < 0 && (
+          <span className="shrink-0 text-accent-tertiary">trimmed {reading(trim)} dB</span>
+        )}
       </span>
     </figcaption>
   )
@@ -467,7 +632,17 @@ function PairGround({ ab, isDesktop }: { ab: AB; isDesktop: boolean }) {
 
 /** One side's playhead: its badge (Change, as the chip under its record does), then its wave; the Scrubber until it's
  *  measured; a flat trace while the side is empty. The last two stand at the pair wave's height (56 px × 1.2). */
-function DeckStrip({ side, deck, axis, twoSongs }: { side: Side; deck: Playable | null; axis?: number; twoSongs: boolean }) {
+function DeckStrip({
+  side,
+  deck,
+  axis,
+  twoSongs,
+}: {
+  side: Side
+  deck: Playable | null
+  axis?: number
+  twoSongs: boolean
+}) {
   const listen = useListenParam()
   const name = side.toUpperCase()
   return (
@@ -497,7 +672,8 @@ function DeckStrip({ side, deck, axis, twoSongs }: { side: Side; deck: Playable 
 /** Sync and Level match are console keys: solid (the switch's top highlight), one width so they mirror about the axis
  *  (Level match's LED, icon and label need ~151 px), lit while they act. On compact each takes up to that width and
  *  they meet at the centre. */
-const KEY = 'press glass-edge readout flex h-11 shrink-0 items-center whitespace-nowrap justify-center gap-2 rounded-xl border transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50'
+const KEY =
+  'press glass-edge readout flex h-11 shrink-0 items-center whitespace-nowrap justify-center gap-2 rounded-xl border transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50'
 const LIT = 'surface-control-accent raise border-accent/45 text-ink'
 const UNLIT = 'surface-control border-line/30 text-ink-soft hover:text-ink'
 const useKeyWidth = () => (useShellMode().isCompact ? 'w-full max-w-40' : 'w-40')
@@ -509,7 +685,12 @@ function SyncToggle({ className }: { className?: string }) {
   const width = useKeyWidth()
   return (
     <Tip label={sync ? 'One playhead under both' : 'Each side keeps its own place'} side="top">
-      <button type="button" aria-pressed={sync} onClick={() => set({ sync: !sync })} className={cn(KEY, width, sync ? LIT : UNLIT, className)}>
+      <button
+        type="button"
+        aria-pressed={sync}
+        onClick={() => set({ sync: !sync })}
+        className={cn(KEY, width, sync ? LIT : UNLIT, className)}
+      >
         <Led lit={sync} />
         <Link2 size={14} aria-hidden="true" />
         Sync
@@ -526,7 +707,13 @@ function MatchToggle({ ab, className }: { ab: AB; className?: string }) {
   const measured = ab.a.lufs !== null && ab.b !== null && ab.b.lufs !== null
   const can = canTrim && measured
   const reason = !canTrim ? 'Can’t trim on this device' : !measured ? 'Not measured yet' : null
-  const tip = reason ?? (matchTo === 'streaming' ? 'Both at streaming level, or the quieter one' : matchTo === 'custom' ? `Both at ${customLufs} LUFS, or the quieter one` : 'Both at the quieter one’s loudness')
+  const tip =
+    reason ??
+    (matchTo === 'streaming'
+      ? 'Both at streaming level, or the quieter one'
+      : matchTo === 'custom'
+        ? `Both at ${customLufs} LUFS, or the quieter one`
+        : 'Both at the quieter one’s loudness')
   const lit = can && match
   return (
     <Tip label={tip} side="top" toggle={!can}>
@@ -535,7 +722,12 @@ function MatchToggle({ ab, className }: { ab: AB; className?: string }) {
         aria-pressed={lit}
         aria-disabled={!can || undefined}
         onClick={() => can && set({ match: !match })}
-        className={cn(KEY, width, lit ? LIT : can ? UNLIT : 'surface-control cursor-default border-line/30 text-ink-muted', className)}
+        className={cn(
+          KEY,
+          width,
+          lit ? LIT : can ? UNLIT : 'surface-control cursor-default border-line/30 text-ink-muted',
+          className,
+        )}
       >
         <Led lit={lit} />
         <Scale size={14} aria-hidden="true" />
@@ -547,7 +739,21 @@ function MatchToggle({ ab, className }: { ab: AB; className?: string }) {
 }
 
 /** The picker for a side (`&pick=a|b`), in the room's light: choosing a row puts it there and closes. */
-function Pick({ side, ab, data, failed, onRetry, tone }: { side: Side; ab: AB; data: ReleaseData | null; failed: boolean; onRetry: () => void; tone: CSSProperties }) {
+function Pick({
+  side,
+  ab,
+  data,
+  failed,
+  onRetry,
+  tone,
+}: {
+  side: Side
+  ab: AB
+  data: ReleaseData | null
+  failed: boolean
+  onRetry: () => void
+  tone: CSSProperties
+}) {
   const player = usePlayer()
   const listen = useListenParam()
   return (

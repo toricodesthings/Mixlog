@@ -5,7 +5,12 @@ export function useObjectFile() {
   const [file, setFile] = useState<File | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const held = useRef<string | null>(null)
-  useEffect(() => () => { if (held.current) URL.revokeObjectURL(held.current) }, [])
+  useEffect(
+    () => () => {
+      if (held.current) URL.revokeObjectURL(held.current)
+    },
+    [],
+  )
   const set = (next: File | null) => {
     if (held.current) URL.revokeObjectURL(held.current)
     held.current = next ? URL.createObjectURL(next) : null

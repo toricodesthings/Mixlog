@@ -12,7 +12,13 @@ describe('the loudness waveform', () => {
   })
   it('keeps the loudest reading of each share', () => {
     expect(pool([-30, -10, -20, -25], 2)).toEqual([-10, -20])
-    expect(pool(Array.from({ length: 256 }, (_, i) => -i / 10), 64)).toHaveLength(64)
+    expect(
+      pool(
+        Array.from({ length: 256 }, (_, i) => -i / 10),
+        64,
+      ),
+    ).toHaveLength(64)
   })
-  it('repeats neighbours when there are more bars than readings', () => expect(pool([-10, -20], 4)).toEqual([-10, -10, -20, -20]))
+  it('repeats neighbours when there are more bars than readings', () =>
+    expect(pool([-10, -20], 4)).toEqual([-10, -10, -20, -20]))
 })

@@ -27,7 +27,9 @@ export function AccountTab() {
   const [draft, setDraft] = useState('')
 
   useEffect(() => {
-    getProfile().then(setProfile).catch(() => setProblem('Couldn’t read your profile. Close Settings and try again.'))
+    getProfile()
+      .then(setProfile)
+      .catch(() => setProblem('Couldn’t read your profile. Close Settings and try again.'))
   }, [])
 
   /** The name changes at once and the server catches up behind it; a failure puts it back and says why. */
@@ -39,7 +41,9 @@ export function AccountTab() {
     setRenaming(false)
     saveDisplayName({ data: next }).catch((error) => {
       setProfile(before)
-      toast.error('Couldn’t save the name', { description: error instanceof Error ? error.message : 'Nothing changed; try again.' })
+      toast.error('Couldn’t save the name', {
+        description: error instanceof Error ? error.message : 'Nothing changed; try again.',
+      })
     })
   }
 
@@ -61,13 +65,27 @@ export function AccountTab() {
             <div className="absolute -bottom-24 -left-24 size-96 rounded-full bg-accent-tertiary opacity-[0.12] blur-[80px]" />
             <div className="absolute inset-x-0 bottom-0 flex h-full items-end justify-between gap-1 px-4 [mask-image:linear-gradient(90deg,transparent,black_30%,black_70%,transparent)]">
               {WAVE.map((height, i) => (
-                <span key={i} style={{ height: `${height}%` }} className={i % 5 === 2 ? 'w-1 flex-1 rounded-full bg-accent-tertiary/30' : 'w-1 flex-1 rounded-full bg-accent/25'} />
+                <span
+                  key={i}
+                  style={{ height: `${height}%` }}
+                  className={
+                    i % 5 === 2
+                      ? 'w-1 flex-1 rounded-full bg-accent-tertiary/30'
+                      : 'w-1 flex-1 rounded-full bg-accent/25'
+                  }
+                />
               ))}
             </div>
           </div>
           <div className="absolute -bottom-10 left-6 z-10 rounded-full border-4 border-room-surface bg-room-base">
             {profile ? (
-              <ArtistAvatar id={profile.face?.id ?? shown} name={shown} src={profile.face?.profile_image_url ?? null} size="pick" className="size-20 text-3xl shadow-none" />
+              <ArtistAvatar
+                id={profile.face?.id ?? shown}
+                name={shown}
+                src={profile.face?.profile_image_url ?? null}
+                size="pick"
+                className="size-20 text-3xl shadow-none"
+              />
             ) : (
               <Skeleton className="size-20 rounded-full" />
             )}
@@ -75,7 +93,9 @@ export function AccountTab() {
         </div>
         <div className="relative px-6 pt-14 pb-6">
           {/* The avatar's 4px ring melts into the card, so the name lines up with the circle you see (24px + 4px). */}
-          <h3 className="pl-1 font-display text-xl font-semibold break-words text-ink">{profile ? shown : <Skeleton className="h-7 w-40" />}</h3>
+          <h3 className="pl-1 font-display text-xl font-semibold break-words text-ink">
+            {profile ? shown : <Skeleton className="h-7 w-40" />}
+          </h3>
 
           <div className="mt-8 flex flex-col gap-4 rounded-xl border border-line bg-black/20 p-4">
             <div className="flex min-h-11 items-center justify-between gap-3">
@@ -83,7 +103,12 @@ export function AccountTab() {
                 <p className="readout mb-1 text-ink-muted">Display name</p>
                 <p className="text-sm text-ink">{profile ? shown : '…'}</p>
               </div>
-              <Button variant="ghost" size="sm" disabled={!profile} onClick={() => (setDraft(profile?.name ?? ''), setRenaming(true))}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!profile}
+                onClick={() => (setDraft(profile?.name ?? ''), setRenaming(true))}
+              >
                 Edit
               </Button>
             </div>
@@ -100,7 +125,10 @@ export function AccountTab() {
 
       <SettingsSection title="Sign-in" className="mb-0">
         <SettingsList>
-          <SettingsRow title="Cloudflare Access" description="The only door to your Mixlog. It never sees a password, and keeps no session or account of its own.">
+          <SettingsRow
+            title="Cloudflare Access"
+            description="The only door to your Mixlog. It never sees a password, and keeps no session or account of its own."
+          >
             <span className="flex items-center gap-2 text-sm text-ink-soft">
               <Led /> {profile?.email ? 'Signed in' : 'Open on this machine'}
             </span>
@@ -123,7 +151,14 @@ export function AccountTab() {
         description="Shown here only. Blank goes back to your default artist’s name."
         submit={{ label: 'Save', onSubmit: rename, disabled: !profile || draft.trim() === (profile.name ?? '') }}
       >
-        <Input value={draft} maxLength={100} autoFocus aria-label="Display name" onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && (event.preventDefault(), rename())} />
+        <Input
+          value={draft}
+          maxLength={100}
+          autoFocus
+          aria-label="Display name"
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && (event.preventDefault(), rename())}
+        />
       </Composer>
     </div>
   )

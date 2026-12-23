@@ -1,5 +1,15 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Album, ChevronRight, LayoutGrid, LayoutList, ListMusic, Music, Timer, Upload, type LucideIcon } from 'lucide-react'
+import {
+  Album,
+  ChevronRight,
+  LayoutGrid,
+  LayoutList,
+  ListMusic,
+  Music,
+  Timer,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react'
 import { useMemo, useState, type PointerEvent } from 'react'
 
 import type { ListedRelease } from '#/server/releases'
@@ -17,12 +27,29 @@ import { NewReleaseDialog } from '../uploads/NewReleaseDialog'
 import { ReleaseArt } from './ReleaseArt'
 import { deviceZone } from '../../lib/time'
 import { cn } from '../../lib/utils'
-import { SORTS, browse, listSearch, dateLabel, formatLength, releaseFacts, sortOf, type FormatFilter, type ListSearch, type View } from './browse'
+import {
+  SORTS,
+  browse,
+  listSearch,
+  dateLabel,
+  formatLength,
+  releaseFacts,
+  sortOf,
+  type FormatFilter,
+  type ListSearch,
+  type View,
+} from './browse'
 import { FORMAT_LABEL, SECTIONS, releaseLink, type Section } from './sections'
 
 const EMPTY = {
-  upcoming: ['Nothing in progress', 'Drop a bounce anywhere here to start a single or EP. MP3 tests while it’s moving, the final WAV once it’s right.'],
-  released: ['No releases yet', 'Drop what’s already out anywhere here, with the day it went out. New music starts in Upcoming.'],
+  upcoming: [
+    'Nothing in progress',
+    'Drop a bounce anywhere here to start a single or EP. MP3 tests while it’s moving, the final WAV once it’s right.',
+  ],
+  released: [
+    'No releases yet',
+    'Drop what’s already out anywhere here, with the day it went out. New music starts in Upcoming.',
+  ],
 } as const
 
 const FORMATS: { value: FormatFilter; label: string }[] = [
@@ -33,8 +60,16 @@ const FORMATS: { value: FormatFilter; label: string }[] = [
 ]
 
 const VIEWS = [
-  { value: 'card', label: <span className="max-sm:sr-only">Card</span>, icon: <LayoutGrid size={16} aria-hidden="true" /> },
-  { value: 'list', label: <span className="max-sm:sr-only">List</span>, icon: <LayoutList size={16} aria-hidden="true" /> },
+  {
+    value: 'card',
+    label: <span className="max-sm:sr-only">Card</span>,
+    icon: <LayoutGrid size={16} aria-hidden="true" />,
+  },
+  {
+    value: 'list',
+    label: <span className="max-sm:sr-only">List</span>,
+    icon: <LayoutList size={16} aria-hidden="true" />,
+  },
 ] as const
 
 /** Upcoming or Releases: search, filter and sort above the releases, as cards or as a list. */
@@ -44,7 +79,12 @@ export function ReleaseList({ section, releases }: { section: Section; releases:
   const navigate = useNavigate()
   // Refining the list replaces the entry (typing shouldn't flood Back); opening the dialog adds one, so Back closes it.
   const set = (next: Partial<ListSearch>, replace = true) =>
-    void navigate({ to: '.', search: (prev: Record<string, unknown>) => listSearch({ ...prev, ...next }), replace, resetScroll: false })
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => listSearch({ ...prev, ...next }),
+      replace,
+      resetScroll: false,
+    })
   const query = search.q ?? ''
   const view: View = search.view ?? 'card'
   const format: FormatFilter = search.format ?? 'all'
@@ -53,7 +93,10 @@ export function ReleaseList({ section, releases }: { section: Section; releases:
   const setView = (v: View) => set({ view: v === 'list' ? 'list' : undefined })
   const setFormat = (f: FormatFilter | null) => set({ format: f === 'all' || f === null ? undefined : f })
   const setSort = (s: string) => set({ sort: s as ListSearch['sort'] })
-  const shown = useMemo(() => browse(section, releases, { query, format, sort, zone: deviceZone() }), [section, releases, query, format, sort])
+  const shown = useMemo(
+    () => browse(section, releases, { query, format, sort, zone: deviceZone() }),
+    [section, releases, query, format, sort],
+  )
   const [title, body] = EMPTY[section]
   const slide = useHoverSlide()
   const formatLabel = format === 'ep' ? 'EPs' : FORMATS.find((f) => f.value === format)!.label.toLowerCase()
@@ -83,7 +126,13 @@ export function ReleaseList({ section, releases }: { section: Section; releases:
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
-            <SearchField value={query} onValueChange={setQuery} aria-label={`Search ${SECTIONS[section].label}`} placeholder="Search by title" className="min-w-0 basis-full sm:basis-64 sm:flex-1" />
+            <SearchField
+              value={query}
+              onValueChange={setQuery}
+              aria-label={`Search ${SECTIONS[section].label}`}
+              placeholder="Search by title"
+              className="min-w-0 basis-full sm:basis-64 sm:flex-1"
+            />
             <div className="-mx-1 flex min-w-0 flex-1 overflow-x-auto px-1 [scrollbar-width:none] max-sm:[mask-image:linear-gradient(90deg,black_80%,transparent)] sm:flex-none">
               <SegmentedControl ariaLabel="Format" value={format} onChange={setFormat} options={FORMATS} />
             </div>
@@ -106,7 +155,9 @@ export function ReleaseList({ section, releases }: { section: Section; releases:
                 </Button>
               }
             >
-              {query.trim() ? `Nothing ${format === 'all' ? '' : `in ${formatLabel} `}has “${query.trim()}” in its title.` : `No ${formatLabel} here yet.`}
+              {query.trim()
+                ? `Nothing ${format === 'all' ? '' : `in ${formatLabel} `}has “${query.trim()}” in its title.`
+                : `No ${formatLabel} here yet.`}
             </EmptyState>
           ) : view === 'list' ? (
             <ul className="surface-card relative flex flex-col gap-1 rounded-3xl p-2" {...slide.group}>
@@ -135,13 +186,24 @@ export function ReleaseList({ section, releases }: { section: Section; releases:
 /** Like a streaming app's track row: the cover, the title large, the facts under it. */
 function ReleaseRowLink({ section, release }: { section: Section; release: ListedRelease }) {
   return (
-    <Link {...releaseLink(section, release.id)} className="group playhead-sweep press flex min-h-18 items-center gap-4 rounded-2xl p-2 pr-3">
+    <Link
+      {...releaseLink(section, release.id)}
+      className="group playhead-sweep press flex min-h-18 items-center gap-4 rounded-2xl p-2 pr-3"
+    >
       <ReleaseArt title={release.title} id={release.id} artworkId={release.artwork_id} size="row" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate font-display text-lg font-semibold tracking-tight text-ink">{release.title}</span>
-        <ByLine release={release} facts={[dateLabel(section, release, deviceZone()), ...releaseFacts(release, FORMAT_LABEL[release.format])]} className="text-sm" />
+        <ByLine
+          release={release}
+          facts={[dateLabel(section, release, deviceZone()), ...releaseFacts(release, FORMAT_LABEL[release.format])]}
+          className="text-sm"
+        />
       </span>
-      <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent" />
+      <ChevronRight
+        size={18}
+        aria-hidden="true"
+        className="shrink-0 text-ink-muted transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-accent"
+      />
     </Link>
   )
 }
@@ -159,7 +221,8 @@ function lean(event: PointerEvent<HTMLElement>) {
   card.style.setProperty('--ry', `${(0.5 - x) * 5}deg`)
 }
 
-const settle = (event: PointerEvent<HTMLElement>) => ['--rx', '--ry'].forEach((p) => event.currentTarget.style.removeProperty(p))
+const settle = (event: PointerEvent<HTMLElement>) =>
+  ['--rx', '--ry'].forEach((p) => event.currentTarget.style.removeProperty(p))
 
 /** The cover first, then lit chips: format, tracks, length (each named for screen readers; the icon says it at a glance). */
 function ReleasePanel({ section, release }: { section: Section; release: ListedRelease }) {
@@ -178,8 +241,17 @@ function ReleasePanel({ section, release }: { section: Section; release: ListedR
       className="surface-card glass-edge glass-card group relative flex h-full flex-col gap-2.5 rounded-3xl p-3"
     >
       <span className="relative block overflow-hidden rounded-xl">
-        <ReleaseArt title={release.title} id={release.id} artworkId={release.artwork_id} size="panel" className="glass-card-art" />
-        <span aria-hidden="true" className="glass absolute right-3 bottom-3 flex items-center rounded-full px-2.5 py-2 opacity-0 transition-opacity duration-(--duration-normal) group-hover:opacity-100 group-focus-visible:opacity-100">
+        <ReleaseArt
+          title={release.title}
+          id={release.id}
+          artworkId={release.artwork_id}
+          size="panel"
+          className="glass-card-art"
+        />
+        <span
+          aria-hidden="true"
+          className="glass absolute right-3 bottom-3 flex items-center rounded-full px-2.5 py-2 opacity-0 transition-opacity duration-(--duration-normal) group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
           <Meter className="h-3.5" />
         </span>
       </span>
@@ -211,7 +283,14 @@ function Artists({ artists, className }: { artists: ListedRelease['artists']; cl
     <span className={cn('flex min-w-0 items-center gap-2', className)}>
       <span className="flex shrink-0 -space-x-1.5">
         {artists.slice(0, 3).map((a) => (
-          <ArtistAvatar key={a.id} id={a.id} name={a.name} src={a.profile_image_url} size="tiny" className="shadow-none ring-2 ring-room-base" />
+          <ArtistAvatar
+            key={a.id}
+            id={a.id}
+            name={a.name}
+            src={a.profile_image_url}
+            size="tiny"
+            className="shadow-none ring-2 ring-room-base"
+          />
         ))}
       </span>
       <span className="min-w-0 truncate text-ink-soft">{artists.map((a) => a.name).join(', ')}</span>
@@ -221,13 +300,24 @@ function Artists({ artists, className }: { artists: ListedRelease['artists']; cl
 
 /** Who it's by, as a streaming app says it under a title: their faces overlapped (three at most) and their names, the
  *  the facts giving way first. Without artists, just the facts, on the same one line. */
-function ByLine({ release, facts, className }: { release: ListedRelease; facts: (string | null)[]; className?: string }) {
+function ByLine({
+  release,
+  facts,
+  className,
+}: {
+  release: ListedRelease
+  facts: (string | null)[]
+  className?: string
+}) {
   const by = release.artists
   if (!by.length) return <MetaLine facts={facts} className={className} />
   return (
     <span className={cn('flex min-w-0 items-center gap-2 text-ink-muted', className)}>
       <Artists artists={by} className="max-w-[50%] shrink-0" />
-      <span aria-hidden="true" className="size-[3px] shrink-0 rounded-full bg-accent/70 shadow-[0_0_6px_var(--accent)]" />
+      <span
+        aria-hidden="true"
+        className="size-[3px] shrink-0 rounded-full bg-accent/70 shadow-[0_0_6px_var(--accent)]"
+      />
       <span className="sr-only">, </span>
       <MetaLine facts={facts} className={cn('min-w-0 flex-1', className)} />
     </span>

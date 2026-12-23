@@ -27,12 +27,12 @@
     "toricodesthings": {
       "source": {
         "source": "github",
-        "repo": "toricodesthings/toris-design"
+        "repo": "toricodesthings/toris-stack"
       }
     }
   },
   "enabledPlugins": {
-    "tori-design@toricodesthings": true
+    "tori-stack@toricodesthings": true
   },
   "permissions": {
     "deny": [

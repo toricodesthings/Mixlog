@@ -4,7 +4,14 @@ import { Scope } from '../primitives'
 
 /** A quiet fact about what isn't here yet. Never an error, never a nag.
  *  A scope screen tops it: `flat` when there's no signal yet; `readout` is the channel-strip line above the title. */
-export function EmptyState({ title, readout, flat, phantom, action, children }: {
+export function EmptyState({
+  title,
+  readout,
+  flat,
+  phantom,
+  action,
+  children,
+}: {
   title: string
   readout?: string
   flat?: boolean

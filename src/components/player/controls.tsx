@@ -18,7 +18,15 @@ export function Fetching({ side, className }: { side?: Side; className?: string 
 }
 
 /** Play or pause what's loaded: the one solid Signal fill in the transport. Waiting on the file, it fetches visibly. */
-export function PlayToggle({ size = 'md', className, ...rest }: { size?: 'sm' | 'md' | 'lg'; className?: string; 'data-room-play'?: boolean }) {
+export function PlayToggle({
+  size = 'md',
+  className,
+  ...rest
+}: {
+  size?: 'sm' | 'md' | 'lg'
+  className?: string
+  'data-room-play'?: boolean
+}) {
   const { playing, loading, toggle } = usePlayer()
   const box = { sm: 'size-11', md: 'size-10', lg: 'size-16' }[size]
   const icon = size === 'lg' ? 26 : 18
@@ -31,7 +39,13 @@ export function PlayToggle({ size = 'md', className, ...rest }: { size?: 'sm' | 
       {...rest}
       className={cn('accent-fill press flex shrink-0 items-center justify-center rounded-full', box, className)}
     >
-      {loading ? <Fetching className="size-[88%] text-current" /> : playing ? <Pause size={icon} aria-hidden="true" fill="currentColor" /> : <Play size={icon} aria-hidden="true" fill="currentColor" className="translate-x-[1.5px]" />}
+      {loading ? (
+        <Fetching className="size-[88%] text-current" />
+      ) : playing ? (
+        <Pause size={icon} aria-hidden="true" fill="currentColor" />
+      ) : (
+        <Play size={icon} aria-hidden="true" fill="currentColor" className="translate-x-[1.5px]" />
+      )}
     </button>
   )
 }
@@ -47,10 +61,17 @@ export function SkipButton({ by, size = 'md' }: { by: number; size?: 'md' | 'lg'
         type="button"
         onClick={() => skip(by)}
         aria-label={label}
-        className={cn('press relative flex shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink', size === 'lg' ? 'size-12' : 'size-10')}
+        className={cn(
+          'press relative flex shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-ink',
+          size === 'lg' ? 'size-12' : 'size-10',
+        )}
       >
         <Icon size={size === 'lg' ? 30 : 24} strokeWidth={1.6} aria-hidden="true" />
-        <span aria-hidden="true" data-numeric className={cn('absolute pt-px font-semibold', size === 'lg' ? 'text-[0.59375rem]' : 'text-[0.5rem]')}>
+        <span
+          aria-hidden="true"
+          data-numeric
+          className={cn('absolute pt-px font-semibold', size === 'lg' ? 'text-[0.59375rem]' : 'text-[0.5rem]')}
+        >
           {Math.abs(by)}
         </span>
       </button>
@@ -67,10 +88,13 @@ export function Scrubber({ deck, className }: { deck?: Side; className?: string 
   const player = usePlayer()
   const { time, duration, buffered } = usePlayhead(deck)
   const share = duration ? time / duration : 0
-  const go = (value: number) => (deck ? (player.seekTo((value / 1000) * duration, deck), player.listen(deck)) : player.seek(value / 1000))
+  const go = (value: number) =>
+    deck ? (player.seekTo((value / 1000) * duration, deck), player.listen(deck)) : player.seek(value / 1000)
   return (
     <div className={cn('flex w-full items-center gap-3', deck && 'h-[67.2px]', className)}>
-      <span data-numeric className="w-10 shrink-0 text-right text-xs text-ink-muted">{clock(time)}</span>
+      <span data-numeric className="w-10 shrink-0 text-right text-xs text-ink-muted">
+        {clock(time)}
+      </span>
       <input
         type="range"
         min={0}
@@ -82,9 +106,16 @@ export function Scrubber({ deck, className }: { deck?: Side; className?: string 
         aria-valuetext={`${clock(time)} of ${clock(duration)}`}
         data-playhead={deck ?? true}
         className="scrubber min-w-0 flex-1"
-        style={{ '--fill': `${share * 100}%`, '--buffered': `${duration ? (buffered / duration) * 100 : 0}%` } as CSSProperties}
+        style={
+          {
+            '--fill': `${share * 100}%`,
+            '--buffered': `${duration ? (buffered / duration) * 100 : 0}%`,
+          } as CSSProperties
+        }
       />
-      <span data-numeric className="w-10 shrink-0 text-xs text-ink-muted">{duration ? clock(duration) : '–:––'}</span>
+      <span data-numeric className="w-10 shrink-0 text-xs text-ink-muted">
+        {duration ? clock(duration) : '–:––'}
+      </span>
     </div>
   )
 }
@@ -97,7 +128,12 @@ export function VolumeControl({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
       <Tip label={muted ? 'Unmute' : 'Mute'}>
-        <button type="button" onClick={() => setMuted(!muted)} aria-label={muted ? 'Unmute' : 'Mute'} className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink">
+        <button
+          type="button"
+          onClick={() => setMuted(!muted)}
+          aria-label={muted ? 'Unmute' : 'Mute'}
+          className="press flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink"
+        >
           <Icon size={18} aria-hidden="true" />
         </button>
       </Tip>

@@ -6,7 +6,8 @@ import { createArtist, getArtist, updateArtist } from '#/server/artists'
 import { addTrack, createRelease, getRelease, listUpcoming } from '#/server/releases'
 import { getSettings, saveDefaultArtist } from '#/server/settings'
 
-const onTrack = (trackId: string) => sqlite.prepare('SELECT artist_id, role FROM track_artists WHERE track_id = ?').all(trackId)
+const onTrack = (trackId: string) =>
+  sqlite.prepare('SELECT artist_id, role FROM track_artists WHERE track_id = ?').all(trackId)
 
 describe('the default artist', () => {
   it('starts every new track with them, unless the dialog says otherwise', async () => {
@@ -37,10 +38,18 @@ describe('the default artist', () => {
 describe('an artist’s roles and links', () => {
   it('keeps supporting roles apart from the main one, and emails as mailto', async () => {
     const { id } = await call(createArtist, { name: 'Roles', role: 'Producer' })
-    await call(updateArtist, { id, name: 'Roles', role: 'Producer', otherRoles: ['Songwriter', 'Producer', 'Songwriter'], links: ['someone@gmail.com', 'open.spotify.com/artist/x'] })
+    await call(updateArtist, {
+      id,
+      name: 'Roles',
+      role: 'Producer',
+      otherRoles: ['Songwriter', 'Producer', 'Songwriter'],
+      links: ['someone@gmail.com', 'open.spotify.com/artist/x'],
+    })
     const artist = await call(getArtist, id)
     expect(artist.other_roles).toEqual(['Songwriter'])
     expect(artist.links).toEqual(['mailto:someone@gmail.com', 'https://open.spotify.com/artist/x'])
-    await expect(call(updateArtist, { id, name: 'Roles', role: null, otherRoles: [], links: ['javascript:alert(1)'] })).rejects.toThrow()
+    await expect(
+      call(updateArtist, { id, name: 'Roles', role: null, otherRoles: [], links: ['javascript:alert(1)'] }),
+    ).rejects.toThrow()
   })
 })

@@ -7,11 +7,19 @@ type Search = { meters?: string }
 export function useMetersParam() {
   const navigate = useNavigate()
   const open = (useSearch({ strict: false }) as Search).meters ?? null
-  const close = () => navigate({ to: '.', search: ({ meters: _, ...rest }: Search) => rest, replace: true, resetScroll: false })
+  const close = () =>
+    navigate({ to: '.', search: ({ meters: _, ...rest }: Search) => rest, replace: true, resetScroll: false })
   return {
     open,
     close,
     toggle: (id: string) =>
-      id === open ? close() : navigate({ to: '.', search: (prev: Search) => ({ ...prev, meters: id }), replace: open !== null, resetScroll: false }),
+      id === open
+        ? close()
+        : navigate({
+            to: '.',
+            search: (prev: Search) => ({ ...prev, meters: id }),
+            replace: open !== null,
+            resetScroll: false,
+          }),
   }
 }

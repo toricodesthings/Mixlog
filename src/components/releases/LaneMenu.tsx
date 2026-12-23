@@ -14,7 +14,15 @@ export const TARGET_ICON: Record<Target, LucideIcon> = { ...KIND_ICON, final: FI
  * moving a version (its Move button), choosing where a new file lands (the new-release dialog) and which alternate to
  * add. `test` marks a test bounce: its Final item says it asks for the WAV instead of filing the test.
  */
-export function LaneMenu({ title, value, options, onChange, test, align = 'end', children }: {
+export function LaneMenu({
+  title,
+  value,
+  options,
+  onChange,
+  test,
+  align = 'end',
+  children,
+}: {
   title?: string
   value: Target | null
   options: readonly Target[]

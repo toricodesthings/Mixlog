@@ -17,10 +17,22 @@ import { MetaLine } from '../shared/MetaLine'
 import { ArtworkButton } from './ArtworkButton'
 import { dateLabel, releaseFacts } from './browse'
 import type { ReleaseData } from './loaders'
-import { DETAILS_FORM, FORMAT_LABEL, releaseLink, SECTIONS, sectionCrumb, sectionOf, useMoveParam, type Part, type Section } from './sections'
+import {
+  DETAILS_FORM,
+  FORMAT_LABEL,
+  releaseLink,
+  SECTIONS,
+  sectionCrumb,
+  sectionOf,
+  useMoveParam,
+  type Part,
+  type Section,
+} from './sections'
 
 // Its code (and the Lane it shows) loads after the page, not before it
-const MoveToReleasesDialog = lazy(() => import('./MoveToReleasesDialog').then((m) => ({ default: m.MoveToReleasesDialog })))
+const MoveToReleasesDialog = lazy(() =>
+  import('./MoveToReleasesDialog').then((m) => ({ default: m.MoveToReleasesDialog })),
+)
 
 const PARTS: { part: Part; label: string; icon: LucideIcon }[] = [
   { part: 'summary', label: 'Summary', icon: Sparkles },
@@ -44,21 +56,38 @@ export function ReleaseLayout(data: ReleaseData) {
   const path = useLocation({ select: (l) => l.pathname.replace(/\/$/, '') })
   const onSummary = path.endsWith(release.id)
   // Upload sits in the header wherever one track's lanes are the page: a single's Tracks, or a track of an EP or album.
-  const oneTrack = section === 'upcoming' && (/\/tracks\/[^/]+$/.test(path) || (release.format === 'single' && path.endsWith('/tracks')))
+  const oneTrack =
+    section === 'upcoming' &&
+    (/\/tracks\/[^/]+$/.test(path) || (release.format === 'single' && path.endsWith('/tracks')))
   const count = release.format === 'single' ? null : tracks.length
   const slide = useHoverSlide('rounded-xl bg-accent-dim')
   const { style: room, settled } = useRoom(release.id, release.artwork_id)
-  const cover = <ArtworkButton releaseId={release.id} title={release.title} artworkId={release.artwork_id} onFailure={setArtFailure} />
+  const cover = (
+    <ArtworkButton
+      releaseId={release.id}
+      title={release.title}
+      artworkId={release.artwork_id}
+      onFailure={setArtFailure}
+    />
+  )
   const facts = artFailure ? (
     <p role="alert" className="truncate text-[0.8125rem] text-feedback-error">
       {artFailure} Tap the cover to try again.
     </p>
   ) : (
-    <MetaLine wrap={!isDesktop} className={isDesktop ? 'text-xs' : undefined} facts={[dateLabel(section, release, deviceZone()), ...releaseFacts(release, FORMAT_LABEL[release.format])]} />
+    <MetaLine
+      wrap={!isDesktop}
+      className={isDesktop ? 'text-xs' : undefined}
+      facts={[dateLabel(section, release, deviceZone()), ...releaseFacts(release, FORMAT_LABEL[release.format])]}
+    />
   )
 
   return (
-    <div className="art-room flex min-w-0 flex-1" data-palette={settled ? undefined : 'pending'} style={isDesktop ? ({ ...room, '--shell-header-h': 'calc(5.5rem + 1px)' } as CSSProperties) : room}>
+    <div
+      className="art-room flex min-w-0 flex-1"
+      data-palette={settled ? undefined : 'pending'}
+      style={isDesktop ? ({ ...room, '--shell-header-h': 'calc(5.5rem + 1px)' } as CSSProperties) : room}
+    >
       {isDesktop && (
         <aside aria-label={release.title} className="flex h-full w-64 shrink-0 flex-col border-r border-line/60">
           {/* The release itself, on every part: its cover, title and facts, level with the page's header beside it (the
@@ -68,38 +97,48 @@ export function ReleaseLayout(data: ReleaseData) {
             {cover}
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               {onSummary ? (
-                <p className="truncate font-display text-lg font-semibold leading-tight tracking-tight">{release.title}</p>
+                <p className="truncate font-display text-lg font-semibold leading-tight tracking-tight">
+                  {release.title}
+                </p>
               ) : (
-                <h1 className="truncate font-display text-lg font-semibold leading-tight tracking-tight">{release.title}</h1>
+                <h1 className="truncate font-display text-lg font-semibold leading-tight tracking-tight">
+                  {release.title}
+                </h1>
               )}
               {facts}
             </div>
           </header>
           <ScrollArea.Root className="flex-1">
             <ScrollArea.Viewport>
-          <nav aria-label="Release parts">
-            <ul className="relative space-y-0.5 p-2 pt-4" {...slide.group}>
-              {slide.light}
-              {PARTS.map(({ part, label, icon: Icon }) => (
-                <li key={part} className="relative" {...slide.row}>
-                  <Link
-                    {...releaseLink(section, release.id, part)}
-                    activeOptions={{ exact: part === 'summary' }}
-                    className="group press relative flex h-12 items-center gap-3 rounded-xl px-3 text-[0.9375rem] text-ink-soft transition-colors hover:text-ink data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Led lit={isActive} className={cn('absolute left-0.5', !isActive && 'opacity-0')} />
-                        <Icon size={18} aria-hidden="true" className={isActive ? 'text-accent' : 'text-ink-muted group-hover:text-ink-soft'} />
-                        <span className="min-w-0 flex-1 truncate">{label}</span>
-                        {part === 'tracks' && count !== null && <span className="readout text-ink-muted">{String(count).padStart(2, '0')}</span>}
-                      </>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+              <nav aria-label="Release parts">
+                <ul className="relative space-y-0.5 p-2 pt-4" {...slide.group}>
+                  {slide.light}
+                  {PARTS.map(({ part, label, icon: Icon }) => (
+                    <li key={part} className="relative" {...slide.row}>
+                      <Link
+                        {...releaseLink(section, release.id, part)}
+                        activeOptions={{ exact: part === 'summary' }}
+                        className="group press relative flex h-12 items-center gap-3 rounded-xl px-3 text-[0.9375rem] text-ink-soft transition-colors hover:text-ink data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <Led lit={isActive} className={cn('absolute left-0.5', !isActive && 'opacity-0')} />
+                            <Icon
+                              size={18}
+                              aria-hidden="true"
+                              className={isActive ? 'text-accent' : 'text-ink-muted group-hover:text-ink-soft'}
+                            />
+                            <span className="min-w-0 flex-1 truncate">{label}</span>
+                            {part === 'tracks' && count !== null && (
+                              <span className="readout text-ink-muted">{String(count).padStart(2, '0')}</span>
+                            )}
+                          </>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </ScrollArea.Viewport>
             <ScrollArea.Scrollbar>
               <ScrollArea.Thumb />
@@ -131,19 +170,25 @@ export function ReleaseLayout(data: ReleaseData) {
         bleed={onSummary}
         bar={
           !isDesktop && (
-                <nav aria-label="Release parts" className={cn('edge-fade-x flex shrink-0 snap-x gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:px-6', onSummary ? 'pb-3' : '-mx-4 -mt-2 mb-5 sm:-mx-6')}>
-                  {PARTS.map(({ part, label, icon: Icon }) => (
-                    <Link
-                      key={part}
-                      {...releaseLink(section, release.id, part)}
-                      activeOptions={{ exact: part === 'summary' }}
-                      className="surface-control press flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border border-line/40 px-4 text-sm text-ink-soft data-[status=active]:border-accent/40 data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
-                    >
-                      <Icon size={15} aria-hidden="true" className="text-accent" />
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
+            <nav
+              aria-label="Release parts"
+              className={cn(
+                'edge-fade-x flex shrink-0 snap-x gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:px-6',
+                onSummary ? 'pb-3' : '-mx-4 -mt-2 mb-5 sm:-mx-6',
+              )}
+            >
+              {PARTS.map(({ part, label, icon: Icon }) => (
+                <Link
+                  key={part}
+                  {...releaseLink(section, release.id, part)}
+                  activeOptions={{ exact: part === 'summary' }}
+                  className="surface-control press flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border border-line/40 px-4 text-sm text-ink-soft data-[status=active]:border-accent/40 data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink"
+                >
+                  <Icon size={15} aria-hidden="true" className="text-accent" />
+                  {label}
+                </Link>
+              ))}
+            </nav>
           )
         }
       >
@@ -194,7 +239,12 @@ function MoveToReleases({ compact }: { compact?: boolean }) {
   const label = 'Move to Releases'
   return (
     <Tip label="Stamp it released, with exactly what shipped">
-      <Button variant="cardPrimary" aria-label={compact ? label : undefined} onClick={() => void show()} className={compact ? 'size-11 px-0' : 'w-full'}>
+      <Button
+        variant="cardPrimary"
+        aria-label={compact ? label : undefined}
+        onClick={() => void show()}
+        className={compact ? 'size-11 px-0' : 'w-full'}
+      >
         <Disc3 size={16} aria-hidden="true" />
         {!compact && label}
       </Button>
@@ -207,7 +257,9 @@ function MoveToReleases({ compact }: { compact?: boolean }) {
 function MoveBack({ release, pruned, keepDays, compact }: ReleaseData & { compact?: boolean }) {
   const navigate = useNavigate()
   const router = useRouter()
-  const [state, setState] = useState<{ status: 'idle' | 'moving' } | { status: 'failed'; message: string }>({ status: 'idle' })
+  const [state, setState] = useState<{ status: 'idle' | 'moving' } | { status: 'failed'; message: string }>({
+    status: 'idle',
+  })
   const back = release.released_at ? moveBackWindow(release.released_at, keepDays) : null
   if (!back) return null
   const zone = deviceZone()
@@ -225,7 +277,10 @@ function MoveBack({ release, pruned, keepDays, compact }: ReleaseData & { compac
       await router.invalidate()
       await navigate({ ...releaseLink('upcoming', release.id, 'tracks'), replace: true })
     } catch (error) {
-      setState({ status: 'failed', message: (error instanceof Error && error.message) || 'Couldn’t move it back. Try again.' })
+      setState({
+        status: 'failed',
+        message: (error instanceof Error && error.message) || 'Couldn’t move it back. Try again.',
+      })
     }
   }
   return (
@@ -236,7 +291,11 @@ function MoveBack({ release, pruned, keepDays, compact }: ReleaseData & { compac
         aria-busy={state.status === 'moving'}
         disabled={state.status === 'moving'}
         onClick={() => void move()}
-        className={cn('gap-2', compact ? 'size-11 px-0' : 'w-full', state.status === 'failed' && 'ring-2 ring-feedback-error/60')}
+        className={cn(
+          'gap-2',
+          compact ? 'size-11 px-0' : 'w-full',
+          state.status === 'failed' && 'ring-2 ring-feedback-error/60',
+        )}
       >
         {state.status === 'moving' ? <Tuning /> : <CalendarClock size={16} aria-hidden="true" />}
         {!compact && label}

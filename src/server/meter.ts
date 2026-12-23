@@ -19,11 +19,15 @@ const RANGE_BYTES = 8 * 1024 ** 2
 
 let ready = false
 const meter = () => {
-  if (!ready) initSync({ module: wasm }), (ready = true)
+  if (!ready) (initSync({ module: wasm }), (ready = true))
 }
 
 /** What the meter reads from bytes `read` hands over, stamped with this meter; `unreadable` when it can't decode them. */
-async function reading(size: number, hint: string, read: (at: number, length: number) => Promise<Uint8Array>): Promise<Analysis> {
+async function reading(
+  size: number,
+  hint: string,
+  read: (at: number, length: number) => Promise<Uint8Array>,
+): Promise<Analysis> {
   meter()
   try {
     let raw: unknown
@@ -49,7 +53,10 @@ async function reading(size: number, hint: string, read: (at: number, length: nu
 
 /** Measures one stored version and saves it, unless a reading from this meter is already there. */
 export async function measureStored(versionId: string): Promise<void> {
-  const [v] = await db.select({ r2Key: versions.r2Key, filename: versions.filename, size: versions.size }).from(versions).where(eq(versions.id, versionId))
+  const [v] = await db
+    .select({ r2Key: versions.r2Key, filename: versions.filename, size: versions.size })
+    .from(versions)
+    .where(eq(versions.id, versionId))
   if (!v) return
   const hint = v.filename.split('.').pop()?.toLowerCase() ?? ''
   const analysis = await reading(v.size, hint, async (offset, length) => {
@@ -66,10 +73,13 @@ export async function measureMissing(limit = 10): Promise<number> {
   const due = await db
     .select({ id: versions.id })
     .from(versions)
-    .where(and(
-      isNull(versions.prunedAt), inArray(versions.kind, AUDIO_KINDS),
-      or(isNull(versions.analysis), sql`json_extract(${versions.analysis}, '$.meter') < ${METER}`),
-    ))
+    .where(
+      and(
+        isNull(versions.prunedAt),
+        inArray(versions.kind, AUDIO_KINDS),
+        or(isNull(versions.analysis), sql`json_extract(${versions.analysis}, '$.meter') < ${METER}`),
+      ),
+    )
     .orderBy(asc(versions.createdAt))
     .limit(limit)
   let measured = 0

@@ -8,7 +8,8 @@ import { report } from '#/server/log'
 let teamKeys: JWTVerifyGetKey | undefined
 
 /** The team's public signing keys, fetched once per isolate (jose caches and rotates them). A deployment has one team. */
-const accessKeys = (teamDomain: string) => (teamKeys ??= createRemoteJWKSet(new URL('/cdn-cgi/access/certs', teamDomain)))
+const accessKeys = (teamDomain: string) =>
+  (teamKeys ??= createRemoteJWKSet(new URL('/cdn-cgi/access/certs', teamDomain)))
 
 /**
  * The claims of a Cloudflare Access token signed by the team, for this application; null for anything else.
@@ -42,4 +43,5 @@ export async function accessEmail(): Promise<string | null> {
 }
 
 /** The door every server function and /api handler goes through: this deployment's Access token, or `pnpm dev`. */
-export const allowed = async (request: Request) => import.meta.env.DEV || (await isAllowed(request, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD))
+export const allowed = async (request: Request) =>
+  import.meta.env.DEV || (await isAllowed(request, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD))

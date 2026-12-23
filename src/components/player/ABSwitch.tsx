@@ -1,5 +1,14 @@
 import { motion } from 'framer-motion'
-import { createContext, use, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 
 import { useListening } from '../../hooks/ui/use-listening'
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
@@ -52,7 +61,12 @@ function useAudition(onLatched: (side: Side) => void) {
       if (e.altKey || e.ctrlKey || e.metaKey) return true
       const target = e.target as Element | null
       if (!target?.closest) return false
-      if (target.closest('input, textarea, select, [contenteditable="true"], [role="listbox"], [role^="menu"], [role="tablist"]')) return true
+      if (
+        target.closest(
+          'input, textarea, select, [contenteditable="true"], [role="listbox"], [role^="menu"], [role="tablist"]',
+        )
+      )
+        return true
       return Boolean(target.closest('[role="dialog"]') && !target.closest('[data-listening-room]'))
     }
     const onDown = (e: KeyboardEvent) => {
@@ -64,7 +78,7 @@ function useAudition(onLatched: (side: Side) => void) {
       setVia('key')
       const k = keyed.current
       if (key === 'x') return k.start(other(k.live))
-      if (key !== k.live) k.listen(key), k.onLatched(key)
+      if (key !== k.live) (k.listen(key), k.onLatched(key))
     }
     const onUp = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'x' || typing(e)) return
@@ -88,7 +102,8 @@ function useAudition(onLatched: (side: Side) => void) {
       start(side)
     },
     onPointerMove: (e: PointerEvent) => {
-      if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 12) (from.current = null), release(side, true)
+      if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 12)
+        ((from.current = null), release(side, true))
     },
     onPointerUp: () => from.current && ((from.current = null), release(side)),
     onPointerCancel: () => from.current && ((from.current = null), release(side, true)),
@@ -96,7 +111,7 @@ function useAudition(onLatched: (side: Side) => void) {
     onClick: (e: { detail: number }) => {
       if (e.detail !== 0) return
       setVia('key')
-      if (side !== live) player.listen(side), onLatched(side)
+      if (side !== live) (player.listen(side), onLatched(side))
     },
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
   })
@@ -119,7 +134,11 @@ export function AuditionProvider({ children }: { children: ReactNode }) {
   return (
     <AuditionContext value={{ ...audition, said }}>
       {children}
-      {!open && <p aria-live="polite" className="sr-only">{said}</p>}
+      {!open && (
+        <p aria-live="polite" className="sr-only">
+          {said}
+        </p>
+      )}
     </AuditionContext>
   )
 }
@@ -132,7 +151,11 @@ export function useAuditionContext() {
 
 /** The latched side, said inside the listening room. */
 export function Said() {
-  return <p aria-live="polite" className="sr-only">{useAuditionContext().said}</p>
+  return (
+    <p aria-live="polite" className="sr-only">
+      {useAuditionContext().said}
+    </p>
+  )
 }
 
 /**
@@ -141,7 +164,15 @@ export function Said() {
  * hold. Each half is a pressed button with its key in the tip. `room`: the room's, the second control after Play; `bar`:
  * the player bar's and the mini player's, while the room is lowered.
  */
-export function ABSwitch({ size = 'room', className, style }: { size?: 'room' | 'bar'; className?: string; style?: CSSProperties }) {
+export function ABSwitch({
+  size = 'room',
+  className,
+  style,
+}: {
+  size?: 'room' | 'bar'
+  className?: string
+  style?: CSSProperties
+}) {
   const { ab } = usePlayer()
   const { bind, via } = useAuditionContext()
   const { isCompact } = useShellMode()
@@ -163,7 +194,11 @@ export function ABSwitch({ size = 'room', className, style }: { size?: 'room' | 
     >
       <motion.span
         aria-hidden="true"
-        className={cn('glass-edge pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] border [--edge-strength:0.6]', lens, SEGMENT_FILL)}
+        className={cn(
+          'glass-edge pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] border [--edge-strength:0.6]',
+          lens,
+          SEGMENT_FILL,
+        )}
         style={{ '--segment-tone': TONE[live] } as CSSProperties}
         initial={false}
         // A whole transform, not `x`: the compositor runs it, so the glide stays smooth while the room is busy playing
@@ -191,7 +226,12 @@ export function ABSwitch({ size = 'room', className, style }: { size?: 'room' | 
               style={{ '--tone': TONE[side] } as CSSProperties}
             >
               {name}
-              {ab.pending === side && <Fetching side={side} className={cn('absolute text-[var(--tone)]', bar ? 'right-1 size-3' : 'right-1.5 size-4')} />}
+              {ab.pending === side && (
+                <Fetching
+                  side={side}
+                  className={cn('absolute text-[var(--tone)]', bar ? 'right-1 size-3' : 'right-1.5 size-4')}
+                />
+              )}
             </button>
           </Tip>
         )

@@ -1,4 +1,16 @@
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
 import { cn } from '../../lib/utils'
@@ -19,7 +31,14 @@ const clock = (seconds: number) => formatLength(seconds * 1000)
  * In A/B, each side's wave is a `deck`: it reads that deck's playhead, and pressing it seeks there and listens to that
  * side. `axis` (seconds, the longer file's length) puts both on one time axis, so the same moment is the same x.
  */
-export function LoudnessWave({ item, wave: { bars: wave, ms, loudestMs }, size = 'bridge', deck, axis, className }: {
+export function LoudnessWave({
+  item,
+  wave: { bars: wave, ms, loudestMs },
+  size = 'bridge',
+  deck,
+  axis,
+  className,
+}: {
   item: Playable
   wave: Wave
   size?: 'bridge' | 'room' | 'pair'
@@ -56,7 +75,7 @@ export function LoudnessWave({ item, wave: { bars: wave, ms, loudestMs }, size =
 
   const go = (to: number) => {
     const at = Math.min(1, Math.max(0, to))
-    if (deck) return player.seekTo(at * length, deck), player.listen(deck)
+    if (deck) return (player.seekTo(at * length, deck), player.listen(deck))
     if (active) player.seek(at)
     else player.play(item, { at })
   }
@@ -70,49 +89,59 @@ export function LoudnessWave({ item, wave: { bars: wave, ms, loudestMs }, size =
 
   return (
     <div className={cn('flex w-full items-center gap-3', className)}>
-      <span data-numeric className="w-10 shrink-0 text-right text-xs text-ink-muted">{clock(now)}</span>
+      <span data-numeric className="w-10 shrink-0 text-right text-xs text-ink-muted">
+        {clock(now)}
+      </span>
       {/* On a shared axis, the shorter file's wave ends where its sound does */}
       <div ref={box} className="min-w-0 flex-1">
-      <WaveBars
-        wave={{ bars: wave, ms, loudestMs }}
-        size={size}
-        data-active={active || undefined}
-        data-playhead={deck ?? (active || undefined)}
-        style={{ width: axis && length ? `${Math.min(100, (length / axis) * 100)}%` : undefined }}
-        onPointerMove={isTouch ? undefined : (event) => {
-          const r = event.currentTarget.getBoundingClientRect()
-          setHover(Math.min(1, Math.max(0, (event.clientX - r.left) / r.width)))
-        }}
-        onPointerLeave={() => setHover(null)}
-        onDrawn={paint}
-        layers={(bars) => (
-          <>
-            {bars('wave-layer wave-buffered', { read: true })}
-            {hover !== null && bars('wave-layer wave-hover', { read: true })}
-            {bars('wave-layer wave-lit', { lit: true, read: true })}
-          </>
-        )}
-      >
-        {active && <span aria-hidden="true" data-signal data-playhead-read className="wave-playhead" />}
-        {hover !== null && (
-          <span aria-hidden="true" data-playhead-read className="wave-ghost">
-            <span data-numeric className="readout surface-control rounded-full px-1.5 py-0.5 text-ink">{clock(hover * length)}</span>
-          </span>
-        )}
-        <input
-          type="range"
-          min={0}
-          max={1000}
-          value={Math.round(share * 1000)}
-          onChange={(event) => go(Number(event.target.value) / 1000)}
-          onKeyDown={keys}
-          aria-label={`${deck ? `${deck.toUpperCase()} · ` : ''}Playhead, ${item.label.split(' · ')[0]}`}
-          aria-valuetext={`${clock(now)} of ${clock(length)}`}
-          className="wave-range"
-        />
-      </WaveBars>
+        <WaveBars
+          wave={{ bars: wave, ms, loudestMs }}
+          size={size}
+          data-active={active || undefined}
+          data-playhead={deck ?? (active || undefined)}
+          style={{ width: axis && length ? `${Math.min(100, (length / axis) * 100)}%` : undefined }}
+          onPointerMove={
+            isTouch
+              ? undefined
+              : (event) => {
+                  const r = event.currentTarget.getBoundingClientRect()
+                  setHover(Math.min(1, Math.max(0, (event.clientX - r.left) / r.width)))
+                }
+          }
+          onPointerLeave={() => setHover(null)}
+          onDrawn={paint}
+          layers={(bars) => (
+            <>
+              {bars('wave-layer wave-buffered', { read: true })}
+              {hover !== null && bars('wave-layer wave-hover', { read: true })}
+              {bars('wave-layer wave-lit', { lit: true, read: true })}
+            </>
+          )}
+        >
+          {active && <span aria-hidden="true" data-signal data-playhead-read className="wave-playhead" />}
+          {hover !== null && (
+            <span aria-hidden="true" data-playhead-read className="wave-ghost">
+              <span data-numeric className="readout surface-control rounded-full px-1.5 py-0.5 text-ink">
+                {clock(hover * length)}
+              </span>
+            </span>
+          )}
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            value={Math.round(share * 1000)}
+            onChange={(event) => go(Number(event.target.value) / 1000)}
+            onKeyDown={keys}
+            aria-label={`${deck ? `${deck.toUpperCase()} · ` : ''}Playhead, ${item.label.split(' · ')[0]}`}
+            aria-valuetext={`${clock(now)} of ${clock(length)}`}
+            className="wave-range"
+          />
+        </WaveBars>
       </div>
-      <span data-numeric className="w-10 shrink-0 text-xs text-ink-muted">{clock(length)}</span>
+      <span data-numeric className="w-10 shrink-0 text-xs text-ink-muted">
+        {clock(length)}
+      </span>
     </div>
   )
 }
@@ -123,7 +152,16 @@ type Layer = (className: string, as?: { lit?: boolean; read?: boolean }) => Reac
  * The bars alone, with no player and no playhead: the horizon, its mist, the ground and the loudest tick, at the
  * box's own width. `layers` adds bar layers (drawn under the loudest tick), `children` anything above it.
  */
-export function WaveBars({ wave: { bars: wave, ms, loudestMs }, size = 'bridge', className, style, layers, onDrawn, children, ...box }: {
+export function WaveBars({
+  wave: { bars: wave, ms, loudestMs },
+  size = 'bridge',
+  className,
+  style,
+  layers,
+  onDrawn,
+  children,
+  ...box
+}: {
   wave: Wave
   size?: keyof typeof DRAWN
   layers?: (bars: Layer) => ReactNode
@@ -148,7 +186,12 @@ export function WaveBars({ wave: { bars: wave, ms, loudestMs }, size = 'bridge',
   const drawn = DRAWN[size]
   const bars: Layer = (name, as) => <Bars heights={heights} width={width} height={drawn} className={name} {...as} />
   return (
-    <div ref={ref} {...box} className={cn('loudness-wave relative min-w-0', className)} style={{ '--wave-h': `${drawn}px`, ...style } as CSSProperties}>
+    <div
+      ref={ref}
+      {...box}
+      className={cn('loudness-wave relative min-w-0', className)}
+      style={{ '--wave-h': `${drawn}px`, ...style } as CSSProperties}
+    >
       {width > 0 && (
         <>
           {bars('wave-layer wave-rest')}
@@ -158,7 +201,9 @@ export function WaveBars({ wave: { bars: wave, ms, loudestMs }, size = 'bridge',
       )}
       {/* Lit up to the playhead where there is one; --fill is written over by its player */}
       <span aria-hidden="true" data-playhead-read className="wave-ground" style={{ '--fill': '0%' } as CSSProperties} />
-      {loudestMs != null && ms > 0 && <span aria-hidden="true" className="wave-loudest" style={{ left: `${(loudestMs / ms) * 100}%` }} />}
+      {loudestMs != null && ms > 0 && (
+        <span aria-hidden="true" className="wave-loudest" style={{ left: `${(loudestMs / ms) * 100}%` }} />
+      )}
       {children}
     </div>
   )
@@ -166,12 +211,34 @@ export function WaveBars({ wave: { bars: wave, ms, loudestMs }, size = 'bridge',
 
 /** The bars as one SVG, in real pixels so the capsules stay round. Memoized: the playhead moving never redraws them.
  *  `read`: a layer clipped to the playhead (or the pointer), so it's given the playhead's variables. */
-const Bars = memo(function Bars({ heights, width, height, className, lit, read }: { heights: number[]; width: number; height: number; className: string; lit?: boolean; read?: boolean }) {
+const Bars = memo(function Bars({
+  heights,
+  width,
+  height,
+  className,
+  lit,
+  read,
+}: {
+  heights: number[]
+  width: number
+  height: number
+  className: string
+  lit?: boolean
+  read?: boolean
+}) {
   const id = `wave${useId().replace(/\W/g, '')}`
   const pitch = width / heights.length
   const bar = Math.max(1.5, pitch * 0.6)
   return (
-    <svg aria-hidden="true" data-playhead-read={read || undefined} className={className} width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+    <svg
+      aria-hidden="true"
+      data-playhead-read={read || undefined}
+      className={className}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+    >
       {lit && (
         <defs>
           <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
@@ -181,7 +248,15 @@ const Bars = memo(function Bars({ heights, width, height, className, lit, read }
         </defs>
       )}
       {heights.map((h, i) => (
-        <rect key={i} x={i * pitch + (pitch - bar) / 2} y={height * (1 - h)} width={bar} height={height * h} rx={bar / 2} fill={lit ? `url(#${id})` : undefined} />
+        <rect
+          key={i}
+          x={i * pitch + (pitch - bar) / 2}
+          y={height * (1 - h)}
+          width={bar}
+          height={height * h}
+          rx={bar / 2}
+          fill={lit ? `url(#${id})` : undefined}
+        />
       ))}
     </svg>
   )

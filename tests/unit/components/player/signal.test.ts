@@ -11,7 +11,10 @@ describe('signal', () => {
     const silent = levelsOf(new Uint8Array(1024), binHz)
     expect(silent.bands).toEqual([0.15, 0.15, 0.15, 0.15, 0.15])
     expect(silent.bass).toBe(0)
-    const kick = levelsOf(spectrum((hz) => (hz < 150 ? 255 : 0)), binHz)
+    const kick = levelsOf(
+      spectrum((hz) => (hz < 150 ? 255 : 0)),
+      binHz,
+    )
     expect(kick.bass).toBeGreaterThan(0.9)
     expect(kick.bands[0]).toBeGreaterThan(0.9)
     expect(kick.bands[4]).toBe(0.15)

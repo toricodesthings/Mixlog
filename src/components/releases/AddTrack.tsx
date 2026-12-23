@@ -29,8 +29,12 @@ export function AddTrackSlot({ number }: { number: number }) {
       onClick={() => void show()}
       className="drop-slot press group flex min-h-18 w-full items-center gap-3 rounded-3xl px-6 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50"
     >
-      <span className="readout w-6 shrink-0 text-ink-muted group-hover:text-accent">{String(number).padStart(2, '0')}</span>
-      <span className="min-w-0 flex-1 truncate font-display text-xl font-semibold tracking-tight text-ink-muted group-hover:text-ink">Add a track</span>
+      <span className="readout w-6 shrink-0 text-ink-muted group-hover:text-accent">
+        {String(number).padStart(2, '0')}
+      </span>
+      <span className="min-w-0 flex-1 truncate font-display text-xl font-semibold tracking-tight text-ink-muted group-hover:text-ink">
+        Add a track
+      </span>
       <Plus size={18} aria-hidden="true" className="shrink-0 text-accent" />
     </button>
   )
@@ -60,7 +64,12 @@ export function AddTrackDialog({ release, number }: { release: ReleaseRow; numbe
         const link = trackLink(section, release.id, id)
         void navigate({ ...link, search: section === 'upcoming' ? { upload: true } : {}, replace: true })
       })
-      .catch((error) => (setBusy(false), setProblem((error instanceof Error && error.message) || 'Couldn’t add the track. Nothing changed; try again.')))
+      .catch(
+        (error) => (
+          setBusy(false),
+          setProblem((error instanceof Error && error.message) || 'Couldn’t add the track. Nothing changed; try again.')
+        ),
+      )
   }
 
   return (
@@ -74,17 +83,40 @@ export function AddTrackDialog({ release, number }: { release: ReleaseRow; numbe
           Trk {String(number).padStart(2, '0')} · {release.title}
         </>
       }
-      submit={{ label: section === 'upcoming' ? 'Add and upload' : 'Add', icon: Check, onSubmit: save, disabled: !title.trim(), busy, busyLabel: 'Adding…' }}
+      submit={{
+        label: section === 'upcoming' ? 'Add and upload' : 'Add',
+        icon: Check,
+        onSubmit: save,
+        disabled: !title.trim(),
+        busy,
+        busyLabel: 'Adding…',
+      }}
       className="gap-5 sm:max-w-md"
     >
       <form className="flex flex-col gap-2" onSubmit={(e) => (e.preventDefault(), save())}>
         <label className="flex flex-col gap-2">
           <span className="readout text-ink-muted">Title</span>
-          <Input value={title} maxLength={200} autoFocus={!isTouch} disabled={busy} placeholder="Name the track" onChange={(e) => setTitle(e.target.value)} className="font-display text-base font-semibold" />
+          <Input
+            value={title}
+            maxLength={200}
+            autoFocus={!isTouch}
+            disabled={busy}
+            placeholder="Name the track"
+            onChange={(e) => setTitle(e.target.value)}
+            className="font-display text-base font-semibold"
+          />
         </label>
-        <p className="text-sm text-ink-muted">{section === 'upcoming' ? 'It goes after the last track; its bounces go in next.' : 'It goes after the last track, waiting on its final.'}</p>
+        <p className="text-sm text-ink-muted">
+          {section === 'upcoming'
+            ? 'It goes after the last track; its bounces go in next.'
+            : 'It goes after the last track, waiting on its final.'}
+        </p>
       </form>
-      {problem && <p role="alert" className="text-sm text-feedback-error">{problem}</p>}
+      {problem && (
+        <p role="alert" className="text-sm text-feedback-error">
+          {problem}
+        </p>
+      )}
     </Composer>
   )
 }
