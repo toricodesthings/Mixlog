@@ -1,10 +1,17 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest"],
+  "jsPlugins": ["./tools/oxlint-mixlog.mjs"],
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["src/routeTree.gen.ts", "meter/pkg/**", "worker-configuration.d.ts", "dist/**"],
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    "meter/pkg/**",
+    "worker-configuration.d.ts",
+    "dist/**",
+    "tests/fixtures/**"
+  ],
   "rules": {
     "no-unused-vars": [
       "error",
@@ -74,7 +81,31 @@
       {
         "threshold": 0
       }
-    ]
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "sonner",
+            "message": "Toasts only through primitives/Toaster."
+          },
+          {
+            "name": "cloudflare:workers",
+            "message": "env is read only in src/server/."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@radix-ui/*"],
+            "message": "Radix only through components/primitives/."
+          }
+        ]
+      }
+    ],
+    "mixlog/no-and-export": "warn",
+    "mixlog/no-pass-through-export": "warn",
+    "mixlog/shortcut-format": "error"
   },
   "overrides": [
     {
@@ -86,27 +117,6 @@
     {
       "files": ["src/**"],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
-              {
-                "name": "sonner",
-                "message": "Toasts only through primitives/Toaster."
-              },
-              {
-                "name": "cloudflare:workers",
-                "message": "env is read only in src/server/."
-              }
-            ],
-            "patterns": [
-              {
-                "group": ["@radix-ui/*"],
-                "message": "Radix only through components/primitives/."
-              }
-            ]
-          }
-        ],
         "no-restricted-globals": [
           "error",
           {
