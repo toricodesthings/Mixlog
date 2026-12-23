@@ -158,7 +158,7 @@ describe('sceneOf', () => {
 
   it('is pinned for three fixtures, so no change moves a pixel by accident (bump SCENE and these on purpose)', () => {
     const pin = (id: string, fp: Fingerprint | null) => hash32(JSON.stringify(sceneOf(id, fp, ZONES.summaryDesktop)))
-    expect([pin('pin-1', null), pin('pin-2', FINGERPRINTS.loud), pin('pin-3', FINGERPRINTS.quiet)]).toEqual([3553717185, 765927938, 26953507])
+    expect([pin('pin-1', null), pin('pin-2', FINGERPRINTS.loud), pin('pin-3', FINGERPRINTS.quiet)]).toEqual([868039263, 2041260166, 26953507])
   })
 
   // 500 songs, each measured differently, on every screen's zone

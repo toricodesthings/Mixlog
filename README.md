@@ -13,7 +13,7 @@ One TanStack Start app on Cloudflare Workers. Files live in a private R2 bucket 
 
 ## Run it locally
 
-**Requirements:** Node.js 24.21.0 or newer and pnpm (via Corepack).
+**Requirements:** Node.js 26.13.1 or newer and pnpm (via Corepack).
 
 ```bash
 corepack enable
@@ -21,7 +21,7 @@ pnpm install
 pnpm dev
 ```
 
-The app runs at `http://localhost:3000`. See [AGENTS.md](./AGENTS.md) for the layout and conventions.
+The app runs at `http://localhost:3000`.
 
 ## License
 
