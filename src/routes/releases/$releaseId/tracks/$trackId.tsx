@@ -1,18 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { TrackPage } from '#/components/releases/ReleaseTracks'
-import { loadTrack } from '#/components/releases/loaders'
-import { isId } from '#/server/input'
+import { loadTrack, trackHead } from '#/components/releases/loaders'
+import { metersSearch } from '#/components/releases/search'
 
 export const Route = createFileRoute('/releases/$releaseId/tracks/$trackId')({
-  // `?meters=<versionId>` opens a version's meters.
-  validateSearch: (search: Record<string, unknown>): { meters?: string } =>
-    isId(search.meters) ? { meters: search.meters } : {},
+  validateSearch: metersSearch,
   loader: async ({ params, parentMatchPromise }) =>
     loadTrack('released', (await parentMatchPromise).loaderData!, params.trackId),
-  head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.track.title ?? 'Track'} · ${loaderData?.release.title ?? 'Release'} · Mixlog` }],
-  }),
+  head: trackHead,
   component: Track,
 })
 

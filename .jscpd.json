@@ -1,0 +1,8 @@
+{
+  "threshold": 0.7,
+  "minTokens": 35,
+  "mode": "weak",
+  "reporters": ["consoleFull"],
+  "path": ["src", "meter/src", "scripts"],
+  "ignore": ["**/routeTree.gen.ts"]
+}

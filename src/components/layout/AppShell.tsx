@@ -1,9 +1,10 @@
 import { ClientOnly, Outlet, useRouterState } from '@tanstack/react-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { MotionConfig } from 'framer-motion'
 
 import { useAppearance } from '../../hooks/ui/use-appearance'
+import { useBoot } from './use-boot'
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
 import { Toaster } from '../primitives'
 import { AuditionProvider } from '../player/ABSwitch'
@@ -21,9 +22,7 @@ import { PhoneDock } from './PhoneDock'
  * screen sits beside it, not as its fallback, so the same one (in the shell HTML) keeps playing until the first page is
  * ready, then fades. */
 export function AppShell() {
-  const [boot, setBoot] = useState<'on' | 'leaving' | 'off'>('on')
-  const ready = useCallback(() => setBoot((b) => (b === 'on' ? 'leaving' : b)), [])
-  const gone = useCallback(() => setBoot('off'), [])
+  const { boot, ready, gone } = useBoot()
   return (
     <>
       <ClientOnly>

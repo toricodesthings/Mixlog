@@ -1,16 +1,12 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 
 import { ReleaseTracks } from '#/components/releases/ReleaseTracks'
-import { isId } from '#/server/input'
+import { tracksSearch } from '#/components/releases/search'
 
 const release = getRouteApi('/releases/$releaseId')
 
 export const Route = createFileRoute('/releases/$releaseId/tracks/')({
-  // `?meters=<versionId>` opens a version's meters; `?add` Add a track (an EP or album).
-  validateSearch: (search: Record<string, unknown>): { meters?: string; add?: true } => ({
-    ...(isId(search.meters) ? { meters: search.meters } : {}),
-    ...(search.add === true ? { add: true as const } : {}),
-  }),
+  validateSearch: tracksSearch,
   component: Part,
 })
 

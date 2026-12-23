@@ -91,3 +91,12 @@ export function UploadRow({
     </li>
   )
 }
+
+/** A stack's bounces still on their way, one row each. */
+export const uploadRows = (
+  pending: Pending[],
+  uploads: { retry: (key: number) => void; dismiss: (key: number) => void },
+) =>
+  pending.map((p) => (
+    <UploadRow key={p.key} pending={p} onRetry={() => uploads.retry(p.key)} onDismiss={() => uploads.dismiss(p.key)} />
+  ))

@@ -1,15 +1,5 @@
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import {
-  Album,
-  ChevronRight,
-  LayoutGrid,
-  LayoutList,
-  ListMusic,
-  Music,
-  Timer,
-  Upload,
-  type LucideIcon,
-} from 'lucide-react'
+import { Link, useSearch } from '@tanstack/react-router'
+import { Album, ChevronRight, ListMusic, Music, Timer, Upload, type LucideIcon } from 'lucide-react'
 import { useMemo, useState, type PointerEvent } from 'react'
 
 import type { ListedRelease } from '#/server/releases'
@@ -22,6 +12,8 @@ import { Page } from '../layout/Page'
 import { EmptyState } from '../shared/EmptyState'
 import { MetaLine } from '../shared/MetaLine'
 import { SortMenu } from '../shared/SortMenu'
+import { viewOptions } from '../shared/view-options'
+import { useRefineSearch } from '../../hooks/ui/use-refine-search'
 import { DropOverlay } from '../uploads/DropOverlay'
 import { NewReleaseDialog } from '../uploads/NewReleaseDialog'
 import { ReleaseArt } from './ReleaseArt'
@@ -59,32 +51,13 @@ const FORMATS: { value: FormatFilter; label: string }[] = [
   { value: 'album', label: 'Albums' },
 ]
 
-const VIEWS = [
-  {
-    value: 'card',
-    label: <span className="max-sm:sr-only">Card</span>,
-    icon: <LayoutGrid size={16} aria-hidden="true" />,
-  },
-  {
-    value: 'list',
-    label: <span className="max-sm:sr-only">List</span>,
-    icon: <LayoutList size={16} aria-hidden="true" />,
-  },
-] as const
+const VIEWS = viewOptions('card')
 
 /** Upcoming or Releases: search, filter and sort above the releases, as cards or as a list. */
 export function ReleaseList({ section, releases }: { section: Section; releases: ListedRelease[] }) {
   // Everything here lives in the URL (`?q=&format=&sort=&view=&upload`), so a refresh, Back or a link keeps it.
   const search: ListSearch = useSearch({ strict: false })
-  const navigate = useNavigate()
-  // Refining the list replaces the entry (typing shouldn't flood Back); opening the dialog adds one, so Back closes it.
-  const set = (next: Partial<ListSearch>, replace = true) =>
-    void navigate({
-      to: '.',
-      search: (prev: Record<string, unknown>) => listSearch({ ...prev, ...next }),
-      replace,
-      resetScroll: false,
-    })
+  const set = useRefineSearch(listSearch)
   const query = search.q ?? ''
   const view: View = search.view ?? 'card'
   const format: FormatFilter = search.format ?? 'all'

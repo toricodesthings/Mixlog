@@ -11,7 +11,7 @@ import { deviceZone } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { Button, Meter, Tip, useHoverSlide } from '../primitives'
 import * as DropdownMenu from '../primitives/DropdownMenu'
-import { UploadRow } from '../uploads/UploadRow'
+import { uploadRows } from '../uploads/UploadRow'
 import { sortDrop, useLaneUpload, type Target } from '../uploads/use-lane-upload'
 import { TARGET_ICON } from './LaneMenu'
 import type { ReleaseData } from './loaders'
@@ -295,14 +295,7 @@ export function Lane({
       {(pending.length > 0 || shown.length > 0) && (
         <ol className="relative flex flex-col gap-0.5" {...slide.group}>
           {slide.light}
-          {pending.map((p) => (
-            <UploadRow
-              key={p.key}
-              pending={p}
-              onRetry={() => t.uploads.retry(p.key)}
-              onDismiss={() => t.uploads.dismiss(p.key)}
-            />
-          ))}
+          {uploadRows(pending, t.uploads)}
           {shown.map((version) => (
             <VersionRow key={version.id} t={t} version={version} slide={slide.row} compact={size === 'compact'} />
           ))}

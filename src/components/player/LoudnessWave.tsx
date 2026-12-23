@@ -10,6 +10,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type PointerEvent,
 } from 'react'
 
 import { useShellMode } from '../../hooks/ui/use-shell-mode'
@@ -81,7 +82,7 @@ export function LoudnessWave({
   }
   // ←/→ 5 s and PageUp/PageDown 30 s, as a transport's buttons; Home and End are the range's own.
   const keys = (event: KeyboardEvent) => {
-    const by = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 }[event.key]
+    const by = SEEK_KEYS[event.key]
     if (by === undefined || !length) return
     event.preventDefault()
     go((now + by) / length)
@@ -100,15 +101,7 @@ export function LoudnessWave({
           data-active={active || undefined}
           data-playhead={deck ?? (active || undefined)}
           style={{ width: axis && length ? `${Math.min(100, (length / axis) * 100)}%` : undefined }}
-          onPointerMove={
-            isTouch
-              ? undefined
-              : (event) => {
-                  const r = event.currentTarget.getBoundingClientRect()
-                  setHover(Math.min(1, Math.max(0, (event.clientX - r.left) / r.width)))
-                }
-          }
-          onPointerLeave={() => setHover(null)}
+          {...hoverProps(isTouch, setHover)}
           onDrawn={paint}
           layers={(bars) => (
             <>
@@ -147,6 +140,27 @@ export function LoudnessWave({
 }
 
 type Layer = (className: string, as?: { lit?: boolean; read?: boolean }) => ReactNode
+
+/** A transport's buttons: arrows 5 s, PageUp/PageDown 30 s. */
+export const SEEK_KEYS: Record<string, number | undefined> = {
+  ArrowLeft: -5,
+  ArrowDown: -5,
+  ArrowRight: 5,
+  ArrowUp: 5,
+  PageDown: -30,
+  PageUp: 30,
+}
+
+/** Where a mouse points along a wave, 0 to 1; touch has no hover. */
+export const hoverProps = (isTouch: boolean, setHover: (share: number | null) => void) => ({
+  onPointerMove: isTouch
+    ? undefined
+    : (event: PointerEvent<Element>) => {
+        const r = event.currentTarget.getBoundingClientRect()
+        setHover(Math.min(1, Math.max(0, (event.clientX - r.left) / r.width)))
+      },
+  onPointerLeave: () => setHover(null),
+})
 
 /**
  * The bars alone, with no player and no playhead: the horizon, its mist, the ground and the loudest tick, at the

@@ -12,7 +12,7 @@ import { Button, Led, Tip, useHoverSlide } from '../primitives'
 import { WithMeters } from '../meters/MetersPanel'
 import { EmptyState } from '../shared/EmptyState'
 import { UploadDialog, useUploadParam } from '../uploads/UploadDialog'
-import { UploadRow } from '../uploads/UploadRow'
+import { uploadRows } from '../uploads/UploadRow'
 import { AddTrackDialog, AddTrackSlot, useAddTrackParam } from './AddTrack'
 import { formatLength } from './browse'
 import { Lane, useTrack, type TrackState } from './Lane'
@@ -236,14 +236,7 @@ function Alternates({ t }: { t: TrackState }) {
       </header>
       <ol className="relative flex flex-col gap-0.5" {...slide.group}>
         {slide.light}
-        {pending.map((p) => (
-          <UploadRow
-            key={p.key}
-            pending={p}
-            onRetry={() => t.uploads.retry(p.key)}
-            onDismiss={() => t.uploads.dismiss(p.key)}
-          />
-        ))}
+        {uploadRows(pending, t.uploads)}
         {alternates.flatMap(({ kind, top, earlier }) => [
           <VersionRow key={top.id} t={t} version={top} slide={slide.row} />,
           ...(earlier.length

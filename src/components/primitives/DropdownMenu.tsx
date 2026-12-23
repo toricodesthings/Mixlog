@@ -56,21 +56,24 @@ export const Item = ({
   return <RadixDropdownMenu.Item className={`${MENU_ITEM} ${variants[variant]} ${className}`} {...props} />
 }
 
+const CHOICE_ITEM = `relative flex min-h-11 cursor-pointer items-center rounded-lg py-2 pl-9 pr-3 text-sm text-ink-soft outline-hidden transition-colors ${MENU_HOVER} focus:text-accent data-[state=checked]:font-medium data-[state=checked]:text-accent`
+
+const ChoiceTick = () => (
+  <span className="absolute left-3 flex size-4 items-center justify-center">
+    <RadixDropdownMenu.ItemIndicator>
+      <Check size={15} aria-hidden="true" />
+    </RadixDropdownMenu.ItemIndicator>
+  </span>
+)
+
 /** A selected menu choice, with the same focus and touch targets as other items. */
 export const RadioItem = ({
   className = '',
   children,
   ...props
 }: RadixDropdownMenu.DropdownMenuRadioItemProps & { ref?: React.Ref<HTMLDivElement> }) => (
-  <RadixDropdownMenu.RadioItem
-    className={`relative flex min-h-11 cursor-pointer items-center rounded-lg py-2 pl-9 pr-3 text-sm text-ink-soft outline-hidden transition-colors ${MENU_HOVER} focus:text-accent data-[state=checked]:font-medium data-[state=checked]:text-accent ${className}`}
-    {...props}
-  >
-    <span className="absolute left-3 flex size-4 items-center justify-center">
-      <RadixDropdownMenu.ItemIndicator>
-        <Check size={15} aria-hidden="true" />
-      </RadixDropdownMenu.ItemIndicator>
-    </span>
+  <RadixDropdownMenu.RadioItem className={`${CHOICE_ITEM} ${className}`} {...props}>
+    <ChoiceTick />
     {children}
   </RadixDropdownMenu.RadioItem>
 )
@@ -81,15 +84,8 @@ export const CheckboxItem = ({
   children,
   ...props
 }: RadixDropdownMenu.DropdownMenuCheckboxItemProps & { ref?: React.Ref<HTMLDivElement> }) => (
-  <RadixDropdownMenu.CheckboxItem
-    className={`relative flex min-h-11 cursor-pointer items-center rounded-lg py-2 pl-9 pr-3 text-sm text-ink-soft outline-hidden transition-colors ${MENU_HOVER} focus:text-accent data-[state=checked]:font-medium data-[state=checked]:text-accent ${className}`}
-    {...props}
-  >
-    <span className="absolute left-3 flex size-4 items-center justify-center">
-      <RadixDropdownMenu.ItemIndicator>
-        <Check size={15} aria-hidden="true" />
-      </RadixDropdownMenu.ItemIndicator>
-    </span>
+  <RadixDropdownMenu.CheckboxItem className={`${CHOICE_ITEM} ${className}`} {...props}>
+    <ChoiceTick />
     {children}
   </RadixDropdownMenu.CheckboxItem>
 )

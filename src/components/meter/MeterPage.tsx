@@ -7,7 +7,7 @@ import { useShellMode } from '../../hooks/ui/use-shell-mode'
 import { measure } from '../../lib/meter'
 import { cn } from '../../lib/utils'
 import { Reading, ReadingHead, reading } from '../meters/Readings'
-import { WaveBars } from '../player/LoudnessWave'
+import { WaveBars, SEEK_KEYS, hoverProps } from '../player/LoudnessWave'
 import { Boot, Outside } from '../layout/Boot'
 import { MeterAbout } from './MeterAbout'
 import { BrandMark, Button, IconSwitch, Led, Meter, Progress, Scope, Tip } from '../primitives'
@@ -416,7 +416,7 @@ function Listen({ file, a }: { file: File; a: Measured }) {
     paint()
   }
   const keys = (event: KeyboardEvent) => {
-    const by = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 }[event.key]
+    const by = SEEK_KEYS[event.key]
     if (by === undefined) return
     event.preventDefault()
     seekTo((audio.current?.currentTime ?? 0) + by)
@@ -462,15 +462,7 @@ function Listen({ file, a }: { file: File; a: Measured }) {
             size="room"
             data-active
             data-playhead
-            onPointerMove={
-              isTouch
-                ? undefined
-                : (event) => {
-                    const r = event.currentTarget.getBoundingClientRect()
-                    setHover(Math.min(1, Math.max(0, (event.clientX - r.left) / r.width)))
-                  }
-            }
-            onPointerLeave={() => setHover(null)}
+            {...hoverProps(isTouch, setHover)}
             onDrawn={paint}
             layers={(bars) => (
               <>

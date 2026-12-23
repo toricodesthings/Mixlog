@@ -169,6 +169,13 @@ export function ComposerRow({ icon: RowIcon, label, children }: { icon?: Icon; l
 const VALUE_TRIGGER =
   'flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-right text-sm text-ink-soft transition-colors hover:bg-white/[0.06] hover:text-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-40 data-[state=open]:bg-white/[0.06]'
 
+const ValueTrigger = ({ label, disabled, children }: { label: string; disabled?: boolean; children: ReactNode }) => (
+  <DropdownMenu.Trigger aria-label={label} disabled={disabled} className={VALUE_TRIGGER}>
+    <span className="truncate">{children}</span>
+    <ChevronDown size={14} className="shrink-0 text-ink-muted" aria-hidden />
+  </DropdownMenu.Trigger>
+)
+
 /** A row's value that opens a menu of choices (Cadence's): the choice in words and a chevron, the menu under it. */
 export function ValueSelect<T extends string>({
   label,
@@ -185,10 +192,9 @@ export function ValueSelect<T extends string>({
 }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger aria-label={label} disabled={disabled} className={VALUE_TRIGGER}>
-        <span className="truncate">{options.find((o) => o.value === value)?.label}</span>
-        <ChevronDown size={14} className="shrink-0 text-ink-muted" aria-hidden />
-      </DropdownMenu.Trigger>
+      <ValueTrigger label={label} disabled={disabled}>
+        {options.find((o) => o.value === value)?.label}
+      </ValueTrigger>
       <DropdownMenu.Content align="end" className="min-w-40">
         <DropdownMenu.RadioGroup value={value} onValueChange={(next) => onChange(next as T)}>
           {options.map((o) => (
@@ -219,10 +225,9 @@ export function ValuesSelect({
 }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger aria-label={label} className={VALUE_TRIGGER}>
-        <span className="truncate">{values.length ? options.filter((o) => values.includes(o)).join(', ') : empty}</span>
-        <ChevronDown size={14} className="shrink-0 text-ink-muted" aria-hidden />
-      </DropdownMenu.Trigger>
+      <ValueTrigger label={label}>
+        {values.length ? options.filter((o) => values.includes(o)).join(', ') : empty}
+      </ValueTrigger>
       <DropdownMenu.Content align="end" className="min-w-40">
         {options.map((o) => (
           <DropdownMenu.CheckboxItem

@@ -1,5 +1,5 @@
-import { Link, useNavigate, useRouter, useSearch } from '@tanstack/react-router'
-import { ChevronRight, LayoutGrid, LayoutList, ListMusic, UserRoundPlus } from 'lucide-react'
+import { Link, useRouter, useSearch } from '@tanstack/react-router'
+import { ChevronRight, ListMusic, UserRoundPlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import type { ArtistRow } from '#/server/artists'
@@ -13,34 +13,17 @@ import { AddArtistDialog, type ArtistDraft } from './AddArtistDialog'
 import { ArtistAvatar } from './ArtistAvatar'
 import { ARTIST_SORTS, artistSearch, matchArtists, tracksOf, type ArtistSearch } from './browse'
 import { SortMenu } from '../shared/SortMenu'
+import { viewOptions } from '../shared/view-options'
+import { useRefineSearch } from '../../hooks/ui/use-refine-search'
 
-const VIEWS = [
-  {
-    value: 'cards',
-    label: <span className="max-sm:sr-only">Card</span>,
-    icon: <LayoutGrid size={16} aria-hidden="true" />,
-  },
-  {
-    value: 'list',
-    label: <span className="max-sm:sr-only">List</span>,
-    icon: <LayoutList size={16} aria-hidden="true" />,
-  },
-] as const
+const VIEWS = viewOptions('cards')
 
 /** Artists: everyone who can be on a track. Search (name or role), the order and the view above them, as portrait
  *  cards (the default) or a list; all of it in the URL (`?q=&sort=&view=&add`), like Upcoming. */
 export function ArtistList({ artists }: { artists: ArtistRow[] }) {
   const router = useRouter()
-  const navigate = useNavigate()
   const search: ArtistSearch = useSearch({ strict: false })
-  // Refining replaces the entry (typing shouldn't flood Back); opening Add pushes one, so Back closes it.
-  const set = (next: Partial<ArtistSearch>, replace = true) =>
-    void navigate({
-      to: '.',
-      search: (prev: Record<string, unknown>) => artistSearch({ ...prev, ...next }),
-      replace,
-      resetScroll: false,
-    })
+  const set = useRefineSearch(artistSearch)
   const query = search.q ?? ''
   const view = search.view ?? 'cards'
   const sort = search.sort ?? 'name'
