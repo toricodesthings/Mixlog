@@ -4,7 +4,7 @@ The Worker side: `src/server/`, `src/server.ts` (Start's handler + the daily cro
 
 ## Shape
 
-- One file per domain (`releases.ts`, `tracks.ts`, `versions.ts`, `artists.ts`…) holds its server functions and the row types the UI imports. Shared behaviour gets its own named file (`access`, `input`, `log`), never `helpers.ts`/`utils.ts`. Pure rules the browser shares live in their own files (`files.ts`, `lanes.ts`, `shipping.ts`, `loudness.ts`, `details.ts`) and get unit tests.
+- One file per domain (`releases.ts`, `tracks.ts`, `versions.ts`, `artists.ts`…) holds its server functions and the row types the UI imports. Shared behaviour gets its own named file (`access`, `input`, `log`), never a generic `helpers` or `utils` file. Pure rules the browser shares live in their own files (`files.ts`, `lanes.ts`, `shipping.ts`, `loudness.ts`, `details.ts`) and get unit tests.
 - **Server function:** `createServerFn()` (`POST` for writes) → `.validator(readWith(Schema))`, a Zod schema in the artist's words (`idInput` for IDs, never hand-written `typeof` checks) → query → shape. Missing row: `notFound()`; a no: `Refusal`, never a bare `Error`; `redirect()` only from loaders.
 - **HTTP endpoints** exist only for file bytes and non-browser clients: a route under `routes/api/` calling a handler in `server/` that checks `allowed` before anything else (server routes skip function middleware). A public read is never a server function or a flag on `serveFile`.
 - New binding or var: `wrangler.jsonc`, then `pnpm cf-typegen`. Secrets go in `.dev.vars` and `wrangler secret`, never `wrangler.jsonc`. `limits.cpu_ms` is high because the cron measures whole songs (Workers Paid).
