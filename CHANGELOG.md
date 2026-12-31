@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Changed
+
+- Unified logo, favicon, icon and manifest filenames at the root of `public/` and dropped unused PNG sizes.
+
 ## [1.8.4] - 2026-12-23
 
 ### Changed

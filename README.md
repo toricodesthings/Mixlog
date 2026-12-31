@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./public/mixlog-logo-light.svg" />
+    <img src="./public/mixlog-logo.svg" alt="Mixlog logo" width="96" />
+  </picture>
+</p>
+
 <h1 align="center">Mixlog</h1>
 
 <p align="center"><strong>Every version, one place, any room.</strong></p>

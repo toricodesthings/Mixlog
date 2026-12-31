@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 import { cn } from '../../lib/utils'
 
-/** "Mix·log" said aloud: two syllables, the first louder. Same geometry as public/brand/, which adds the glow and the
+/** "Mix·log" said aloud: two syllables, the first louder. Same geometry as public/mixlog-logo.svg, which adds the glow and the
  *  soft shadows where the hold crosses a bar (too fine to see at the sizes the app wears). */
 const BARS = [
   { x: 4, y: 29, h: 18, period: 820, delay: 0 },

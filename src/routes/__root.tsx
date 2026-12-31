@@ -20,14 +20,13 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
-      { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
-      { rel: 'icon', href: '/brand/mixlog-mark.svg', type: 'image/svg+xml' },
-      { rel: 'apple-touch-icon', href: '/brand/mixlog-mark-180.png' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/mixlog-icon.png' },
       // Access sits in front of everything, so the manifest is fetched with the session's cookie. A bare (public) page
       // isn't the installable app.
       ...(matches.some((m) => m.staticData?.bare)
         ? []
-        : [{ rel: 'manifest', href: '/site.webmanifest', crossOrigin: 'use-credentials' as const }]),
+        : [{ rel: 'manifest', href: '/manifest.webmanifest', crossOrigin: 'use-credentials' as const }]),
     ],
     // Before first paint, so a Daylight device never flashes Blue Hour.
     scripts: [{ children: APPEARANCE_BOOT }],

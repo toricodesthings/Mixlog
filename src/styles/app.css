@@ -46,7 +46,7 @@
   /* === PHANTOM — the one unexpected light (+48V lit on the desk). Rare by rule: src/AGENTS.md, "Look". === */
   --color-phantom: #ff6bd6;
 
-  /* === THE BRAND MARK (primitives/BrandMark, public/brand/): its own colours, as its files, one set per theme.
+  /* === THE BRAND MARK (primitives/BrandMark, public/mixlog-logo.svg): its own colours, as its files, one set per theme.
      Ember is the last warm light of blue hour, the mark's warm end and nowhere else. === */
   --color-mark-signal: #6cb4ff;
   --color-mark-haze: #aaa8f2;

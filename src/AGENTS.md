@@ -47,7 +47,7 @@ Musician words, never storage words; an artist is *on* a track (main or featured
 - **Every surface wears an instrument.** Reach for the existing ones first (`app.css` "SIGNAL GIMMICKS"): `Meter` for whatever plays, `Scope` (`flat` = no signal) atop every `EmptyState`, `Led`, `readout` lettering, `signal-rule`, `playhead-sweep`, `glass-edge`. Waiting is `Tuning` (work), `Transfer` (bytes) or `Skeleton` (known shape), never a stock spinner.
 - A reading is laid out once, in `meters/Readings.tsx` (`Reading`), for the bridge and the public meter alike; `WaveBars` (`player/LoudnessWave.tsx`) draws a wave with no player. Meter deltas read in Haze, never green or red. Platform logos (`simple-icons`) in ink, never brand colour.
 - **Phantom:** at most one moment per screen (passing `phantom` to `Led`, `Meter` or `Scope` spends it); never a fill, control or feedback colour. When in doubt, Signal.
-- When `BrandMark` changes, re-render `public/brand/` PNGs (180, 192, 512) and `public/favicon.ico`.
+- When `BrandMark` changes, re-render `public/mixlog-logo.svg`, `public/mixlog-logo-light.svg`, `public/favicon.svg` and `public/mixlog-icon.png`.
 
 ## Motion
 

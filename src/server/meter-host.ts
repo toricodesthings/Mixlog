@@ -6,7 +6,7 @@ import { env } from 'cloudflare:workers'
 export const onMeterHost = (url: URL) => !!env.METER_HOST && url.hostname === env.METER_HOST
 
 /** An allowlist, so a route added later never answers here by accident: the page (`/`, `/meter`) and the built files. */
-const PAGE = /^\/(meter\/?)?$|^\/(assets|brand)\/|^\/favicon\.ico$/
+const PAGE = /^\/(meter\/?)?$|^\/assets\/|^\/(favicon\.svg|mixlog-(?:logo(?:-light)?\.svg|icon\.png))$/
 
 /** What the meter host does with a request: answer it, serve the page shell as a 404 (the meter's own not-found reads
  *  the address), or refuse it outright. */
