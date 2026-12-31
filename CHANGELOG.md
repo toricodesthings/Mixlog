@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+Unified brand logo, favicon, and manifest filenames.
+
 ### Changed
 
 - Unified logo, favicon, icon and manifest filenames at the root of `public/` and dropped unused PNG sizes.
