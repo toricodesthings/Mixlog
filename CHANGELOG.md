@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [1.8.5] - 2026-12-31
+
 Unified brand logo, favicon, and manifest filenames.
 
 ### Changed
