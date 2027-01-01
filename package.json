@@ -17,6 +17,7 @@
     "lint": "oxlint && oxfmt --check && jscpd",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "link:plans": "node tools/link-plans.mjs",
     "cf-typegen": "wrangler types --strict-vars false",
     "release": "release-it",
     "test": "vitest run",
