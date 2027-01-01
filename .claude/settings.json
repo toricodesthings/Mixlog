@@ -54,7 +54,7 @@
     ]
   },
   "enabledPlugins": {
-    "tori-stack@toricodesthings": true,
+    "toris-stack@toricodesthings": true,
     "rust-analyzer-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
