@@ -1,0 +1,29 @@
+# meter/ (Rust) is left out on purpose: its crates are pinned and meter/pkg has to be rebuilt by hand with any bump.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 5
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+    ignore:
+      # Must equal the version react-pdf pins, or the viewer and its worker disagree. Bump it with react-pdf.
+      - dependency-name: 'pdfjs-dist'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 5
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
