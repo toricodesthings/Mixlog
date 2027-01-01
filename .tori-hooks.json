@@ -1,0 +1,9 @@
+{
+  "format": {
+    "{src/routeTree.gen.ts,worker-configuration.d.ts}": null,
+    "{meter/pkg,migrations}/**": null,
+    "*.{ts,tsx,js,mjs,css,json,jsonc,toml,yml,yaml,webmanifest}": "pnpm exec oxfmt",
+    "*.{rs,md,svg,sql,sh,sed,lock}": null
+  },
+  "push": ["pnpm lint", "pnpm typecheck"]
+}
