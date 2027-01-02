@@ -1,6 +1,6 @@
 # Mixlog — repo rules for agents
 
-Music version manager for one artist per deployment (TanStack Start SPA on Cloudflare Workers, D1, private R2, Cloudflare Access). `developer-docs/MANIFESTO.md` holds the golden rules; read it before any breaking or user-visible change, and stop if a request conflicts with it.
+Music version manager for one artist per deployment (TanStack Start SPA on Cloudflare Workers, D1, private R2, Cloudflare Access). `MANIFESTO.md` holds the golden rules; read it before any breaking or user-visible change, and stop if a request conflicts with it.
 
 ## Where to go
 
