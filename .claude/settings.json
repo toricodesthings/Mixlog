@@ -14,9 +14,7 @@
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(git push * --force*)",
-      "Bash(git push * -f*)",
-      "Bash(gh pr merge*)",
-      "Bash(gh api *merge*)"
+      "Bash(git push * -f*)"
     ],
     "ask": [
       "Bash(git push*)",
@@ -26,7 +24,9 @@
       "Bash(pnpm deploy*)",
       "Bash(wrangler deploy*)",
       "Bash(pnpm exec wrangler*)",
-      "Bash(pnpm db:migrate:remote*)"
+      "Bash(pnpm db:migrate:remote*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)"
     ]
   },
   "enabledPlugins": {
