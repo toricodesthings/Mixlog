@@ -1,5 +1,7 @@
 //! Mixlog's meter: bytes in, an analysis out. The wasm-bindgen surface the browser and the Worker call.
 
+#![warn(clippy::cognitive_complexity)]
+
 pub mod analysis;
 pub mod decode;
 pub mod measure;

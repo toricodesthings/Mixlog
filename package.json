@@ -15,6 +15,7 @@
     "deploy": "pnpm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint && oxfmt --check && jscpd",
+    "lint:rust": "cd meter && cargo clippy --locked --all-targets -- -D warnings && cargo fmt --check",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "link:plans": "node tools/link-plans.mjs",

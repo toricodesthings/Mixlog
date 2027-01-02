@@ -33,7 +33,7 @@ Music version manager for one artist per deployment (TanStack Start SPA on Cloud
 - `pnpm dev`: local Worker + Vite dev server. Deploy: a push to `main` ships to production (Workers Builds); `pnpm run deploy` does it by hand.
 - Gates: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm check:time`, `pnpm build`, and the tori-repo `scan.mjs --fail-on major`.
 - Tests sit in root `tests/unit/` or `tests/integration/`, mirroring `src/` (helpers in `tests/support/`), imported via `#/`.
-- After `meter/` changes: `pnpm meter:build` and commit `meter/pkg`; binding changes: `pnpm cf-typegen`; migrations: `pnpm db:generate`.
+- After `meter/` changes: `pnpm lint:rust`, `pnpm meter:test`, then `pnpm meter:build` and commit `meter/pkg`; binding changes: `pnpm cf-typegen`; migrations: `pnpm db:generate`.
 - Version: root `package.json`. Release: `pnpm release`.
 
 ## Working rules
