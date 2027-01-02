@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+Dependency updates and security fixes.
+
+### Fixed
+
+- Updated the packages Mixlog is built on, including its fonts and animations, with security fixes.
+
 ## [1.8.5] - 2026-12-31
 
 Unified brand logo, favicon, and manifest filenames.
