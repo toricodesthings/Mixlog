@@ -30,15 +30,6 @@
     ]
   },
   "enabledPlugins": {
-    "toris-stack@toricodesthings": true,
     "rust-analyzer-lsp@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "toricodesthings": {
-      "source": {
-        "source": "github",
-        "repo": "toricodesthings/toris-stack"
-      }
-    }
   }
 }
