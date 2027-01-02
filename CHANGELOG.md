@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+## [1.8.6] - 2027-01-01
+
 Dependency updates and security fixes.
 
 ### Fixed
