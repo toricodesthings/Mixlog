@@ -44,28 +44,63 @@ pub struct Session {
 
 impl Session {
     pub fn open(source: Box<dyn MediaSource>, hint: &str) -> Result<Session, Fail> {
-        let stream = MediaSourceStream::new(source, MediaSourceStreamOptions { buffer_len: 1 << 20 });
+        let stream = MediaSourceStream::new(
+            source,
+            MediaSourceStreamOptions {
+                buffer_len: 1 << 20,
+            },
+        );
         let mut h = Hint::new();
         h.with_extension(hint);
         let probed = symphonia::default::get_probe()
-            .format(&h, stream, &FormatOptions { enable_gapless: true, ..Default::default() }, &MetadataOptions::default())
+            .format(
+                &h,
+                stream,
+                &FormatOptions {
+                    enable_gapless: true,
+                    ..Default::default()
+                },
+                &MetadataOptions::default(),
+            )
             .map_err(|_| Fail::Unreadable)?;
         let reader = probed.format;
-        let track = reader.tracks().iter().find(|t| t.codec_params.codec != codecs::CODEC_TYPE_NULL).ok_or(Fail::Unreadable)?;
+        let track = reader
+            .tracks()
+            .iter()
+            .find(|t| t.codec_params.codec != codecs::CODEC_TYPE_NULL)
+            .ok_or(Fail::Unreadable)?;
         let p = &track.codec_params;
         let codec = codec_name(p.codec).ok_or(Fail::Unreadable)?;
         let lossless = matches!(codec, "pcm" | "flac" | "alac");
-        let bits = if lossless { p.bits_per_sample.or(p.bits_per_coded_sample) } else { None };
-        let decoder = codecs().make(p, &DecoderOptions::default()).map_err(|_| Fail::Unreadable)?;
+        let bits = if lossless {
+            p.bits_per_sample.or(p.bits_per_coded_sample)
+        } else {
+            None
+        };
+        let decoder = codecs()
+            .make(p, &DecoderOptions::default())
+            .map_err(|_| Fail::Unreadable)?;
         let id = track.id;
-        Ok(Session { reader, decoder, track: id, meter: None, buf: None, codec, rate: 0, bits, channels: 0 })
+        Ok(Session {
+            reader,
+            decoder,
+            track: id,
+            meter: None,
+            buf: None,
+            codec,
+            rate: 0,
+            bits,
+            channels: 0,
+        })
     }
 
     /// Decodes one packet. `false` once the file has ended.
     pub fn step(&mut self) -> Result<bool, Fail> {
         let packet = match self.reader.next_packet() {
             Ok(p) => p,
-            Err(SymError::IoError(e)) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(false),
+            Err(SymError::IoError(e)) if e.kind() == io::ErrorKind::UnexpectedEof => {
+                return Ok(false)
+            }
             Err(SymError::ResetRequired) => return Ok(false),
             Err(e) => return Err(Fail::Other(e.to_string())),
         };
@@ -80,7 +115,9 @@ impl Session {
                     self.channels = spec.channels.count();
                     self.meter = Some(Meter::new(self.rate, self.channels)?);
                 }
-                let buf = self.buf.get_or_insert_with(|| SampleBuffer::new(audio.capacity() as u64, *audio.spec()));
+                let buf = self.buf.get_or_insert_with(|| {
+                    SampleBuffer::new(audio.capacity() as u64, *audio.spec())
+                });
                 if buf.capacity() < audio.capacity() * self.channels {
                     *buf = SampleBuffer::new(audio.capacity() as u64, *audio.spec());
                 }
@@ -97,9 +134,19 @@ impl Session {
     pub fn finish(self, size: u64) -> Result<Analysis, Fail> {
         let readings = self.meter.ok_or(Fail::Unreadable)?.finish()?;
         let lossless = self.bits.is_some() || matches!(self.codec, "pcm" | "flac" | "alac");
-        let kbps = if lossless || readings.ms == 0 { None } else { Some((size * 8 / readings.ms) as u32) };
+        let kbps = if lossless || readings.ms == 0 {
+            None
+        } else {
+            Some((size * 8 / readings.ms) as u32)
+        };
         Ok(Analysis {
-            format: Format { codec: self.codec, rate: self.rate, bits: self.bits, channels: self.channels, kbps },
+            format: Format {
+                codec: self.codec,
+                rate: self.rate,
+                bits: self.bits,
+                channels: self.channels,
+                kbps,
+            },
             readings,
         })
     }
@@ -125,13 +172,22 @@ fn codec_name(c: codecs::CodecType) -> Option<&'static str> {
         CODEC_TYPE_ALAC => "alac",
         CODEC_TYPE_VORBIS => "vorbis",
         CODEC_TYPE_OPUS => "opus",
-        c if codecs().get_codec(c).is_some_and(|d| d.short_name.starts_with("pcm")) => "pcm",
+        c if codecs()
+            .get_codec(c)
+            .is_some_and(|d| d.short_name.starts_with("pcm")) =>
+        {
+            "pcm"
+        }
         _ => return None,
     })
 }
 
 /// Measures a file that can seek, read through `read_at`.
-pub fn measure<S: MediaSource + 'static>(source: S, size: u64, hint: &str) -> Result<Analysis, Fail> {
+pub fn measure<S: MediaSource + 'static>(
+    source: S,
+    size: u64,
+    hint: &str,
+) -> Result<Analysis, Fail> {
     let mut s = Session::open(Box::new(source), hint)?;
     while s.step()? {}
     s.finish(size)
@@ -189,10 +245,18 @@ impl Seek for Shared {
         let target = match to {
             SeekFrom::Start(n) => n,
             SeekFrom::Current(d) => (s.pos as i64 + d) as u64,
-            SeekFrom::End(_) => return Err(io::Error::new(io::ErrorKind::Unsupported, "pump can't seek")),
+            SeekFrom::End(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::Unsupported,
+                    "pump can't seek",
+                ))
+            }
         };
         if target < s.start || target > s.total() {
-            return Err(io::Error::new(io::ErrorKind::Unsupported, "pump can't seek"));
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "pump can't seek",
+            ));
         }
         s.pos = target;
         Ok(target)

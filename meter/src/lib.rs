@@ -20,7 +20,9 @@ const PUMP_AHEAD: u64 = 2 << 20;
 
 fn to_js(result: Result<analysis::Analysis, Fail>) -> Result<JsValue, JsError> {
     match result {
-        Ok(a) => a.serialize(&serde_wasm_bindgen::Serializer::json_compatible()).map_err(|e| JsError::new(&e.to_string())),
+        Ok(a) => a
+            .serialize(&serde_wasm_bindgen::Serializer::json_compatible())
+            .map_err(|e| JsError::new(&e.to_string())),
         Err(Fail::Unreadable) => Err(JsError::new("unreadable")),
         Err(Fail::Other(e)) => Err(JsError::new(&e)),
     }
@@ -44,7 +46,11 @@ impl Read for JsSource {
         }
         let got = self
             .read_at
-            .call2(&JsValue::NULL, &JsValue::from_f64(self.pos as f64), &JsValue::from_f64(n as f64))
+            .call2(
+                &JsValue::NULL,
+                &JsValue::from_f64(self.pos as f64),
+                &JsValue::from_f64(n as f64),
+            )
             .map_err(|_| io::Error::other("read_at threw"))?;
         let bytes = js_sys::Uint8Array::new(&got);
         let len = (bytes.length() as usize).min(n as usize);
@@ -76,9 +82,21 @@ impl MediaSource for JsSource {
 
 /// A source that can seek: `read_at(offset, length) -> Uint8Array`, called synchronously.
 #[wasm_bindgen]
-pub fn measure_seekable(size: f64, read_at: &js_sys::Function, hint: &str) -> Result<JsValue, JsError> {
+pub fn measure_seekable(
+    size: f64,
+    read_at: &js_sys::Function,
+    hint: &str,
+) -> Result<JsValue, JsError> {
     let size = size as u64;
-    to_js(decode::measure(JsSource { read_at: read_at.clone(), size, pos: 0 }, size, hint))
+    to_js(decode::measure(
+        JsSource {
+            read_at: read_at.clone(),
+            size,
+            pos: 0,
+        },
+        size,
+        hint,
+    ))
 }
 
 struct PumpSource(Shared);
@@ -115,7 +133,11 @@ pub struct Pump {
 impl Pump {
     #[wasm_bindgen(constructor)]
     pub fn new(hint: &str) -> Pump {
-        Pump { hint: hint.into(), stream: Rc::default(), session: None }
+        Pump {
+            hint: hint.into(),
+            stream: Rc::default(),
+            session: None,
+        }
     }
 
     pub fn push(&mut self, chunk: &[u8]) -> Result<(), JsError> {
@@ -139,7 +161,10 @@ impl Pump {
             if self.stream.borrow().ahead() < ahead.max(1) {
                 return Ok(());
             }
-            self.session = Some(Session::open(Box::new(PumpSource(Shared(self.stream.clone()))), &self.hint)?);
+            self.session = Some(Session::open(
+                Box::new(PumpSource(Shared(self.stream.clone()))),
+                &self.hint,
+            )?);
         }
         let s = self.session.as_mut().unwrap();
         while self.stream.borrow().ahead() > ahead || (ahead == 0 && self.stream.borrow().ended) {

@@ -2,8 +2,12 @@
 //! runs in the browser and the cron alike. Always 48 kHz, as Opus is. Honours the `OpusHead` pre-skip and output gain,
 //! as every player does; R128 gain tags are metadata and ignored, as the meter ignores ReplayGain.
 
-use symphonia::core::audio::{AsAudioBufferRef, AudioBuffer, AudioBufferRef, Channels, Signal, SignalSpec};
-use symphonia::core::codecs::{CodecDescriptor, CodecParameters, Decoder, DecoderOptions, FinalizeResult, CODEC_TYPE_OPUS};
+use symphonia::core::audio::{
+    AsAudioBufferRef, AudioBuffer, AudioBufferRef, Channels, Signal, SignalSpec,
+};
+use symphonia::core::codecs::{
+    CodecDescriptor, CodecParameters, Decoder, DecoderOptions, FinalizeResult, CODEC_TYPE_OPUS,
+};
 use symphonia::core::errors::{decode_error, unsupported_error, Result};
 use symphonia::core::formats::Packet;
 use symphonia::core::support_codec;
@@ -26,7 +30,11 @@ pub struct OpusDecoder {
 impl Decoder for OpusDecoder {
     fn try_new(params: &CodecParameters, _: &DecoderOptions) -> Result<Self> {
         let head = match params.extra_data.as_deref() {
-            Some(h) if params.codec == CODEC_TYPE_OPUS && h.len() >= 19 && &h[..8] == b"OpusHead" => h,
+            Some(h)
+                if params.codec == CODEC_TYPE_OPUS && h.len() >= 19 && &h[..8] == b"OpusHead" =>
+            {
+                h
+            }
             _ => return unsupported_error("opus: no OpusHead"),
         };
         let channels = head[9] as usize;
@@ -36,8 +44,13 @@ impl Decoder for OpusDecoder {
         }
         let skip = u16::from_le_bytes([head[10], head[11]]) as usize;
         let gain_q8 = i16::from_le_bytes([head[16], head[17]]) as f32;
-        let opus = opus_rs::OpusDecoder::new(RATE as i32, channels).or_else(|_| unsupported_error("opus: decoder"))?;
-        let layout = if channels == 1 { Channels::FRONT_LEFT } else { Channels::FRONT_LEFT | Channels::FRONT_RIGHT };
+        let opus = opus_rs::OpusDecoder::new(RATE as i32, channels)
+            .or_else(|_| unsupported_error("opus: decoder"))?;
+        let layout = if channels == 1 {
+            Channels::FRONT_LEFT
+        } else {
+            Channels::FRONT_LEFT | Channels::FRONT_RIGHT
+        };
         Ok(OpusDecoder {
             params: params.clone(),
             opus,
@@ -74,7 +87,8 @@ impl Decoder for OpusDecoder {
         let skip = self.skip.min(n);
         self.skip -= skip;
         // The Ogg reader trims the end from the granule; the start's pre-skip is ours to drop.
-        self.buf.trim(packet.trim_start as usize + skip, packet.trim_end as usize);
+        self.buf
+            .trim(packet.trim_start as usize + skip, packet.trim_end as usize);
         Ok(self.buf.as_audio_buffer_ref())
     }
 

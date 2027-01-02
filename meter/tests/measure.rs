@@ -38,12 +38,52 @@ fn near(got: Option<f64>, want: f64, tol: f64) {
 
 #[test]
 fn tech_3341_integrated() {
-    near(run(&sine(&[(-23.0, 20.0)], 1000.0, 0.0, 1.0), 2).lufs, -23.0, 0.1);
-    near(run(&sine(&[(-33.0, 20.0)], 1000.0, 0.0, 1.0), 2).lufs, -33.0, 0.1);
+    near(
+        run(&sine(&[(-23.0, 20.0)], 1000.0, 0.0, 1.0), 2).lufs,
+        -23.0,
+        0.1,
+    );
+    near(
+        run(&sine(&[(-33.0, 20.0)], 1000.0, 0.0, 1.0), 2).lufs,
+        -33.0,
+        0.1,
+    );
     // Case 3: the relative gate drops the quiet ends.
-    near(run(&sine(&[(-36.0, 10.0), (-23.0, 60.0), (-36.0, 10.0)], 1000.0, 0.0, 1.0), 2).lufs, -23.0, 0.1);
+    near(
+        run(
+            &sine(
+                &[(-36.0, 10.0), (-23.0, 60.0), (-36.0, 10.0)],
+                1000.0,
+                0.0,
+                1.0,
+            ),
+            2,
+        )
+        .lufs,
+        -23.0,
+        0.1,
+    );
     // Case 4: the absolute gate drops the near-silent ends.
-    near(run(&sine(&[(-72.0, 10.0), (-36.0, 10.0), (-23.0, 60.0), (-36.0, 10.0), (-72.0, 10.0)], 1000.0, 0.0, 1.0), 2).lufs, -23.0, 0.1);
+    near(
+        run(
+            &sine(
+                &[
+                    (-72.0, 10.0),
+                    (-36.0, 10.0),
+                    (-23.0, 60.0),
+                    (-36.0, 10.0),
+                    (-72.0, 10.0),
+                ],
+                1000.0,
+                0.0,
+                1.0,
+            ),
+            2,
+        )
+        .lufs,
+        -23.0,
+        0.1,
+    );
 }
 
 #[test]
@@ -56,14 +96,24 @@ fn tech_3341_momentary_and_short_term() {
 #[test]
 fn tech_3341_true_peak() {
     // Cases 15–18: a −6 dBFS sine at fs/4, fs/6, fs/8 with phase offsets reads −6.0 dBTP (+0.2 / −0.4).
-    for (hz, phase) in [(12_000.0, 0.0), (12_000.0, 45.0), (8_000.0, 60.0), (6_000.0, 67.5)] {
+    for (hz, phase) in [
+        (12_000.0, 0.0),
+        (12_000.0, 45.0),
+        (8_000.0, 60.0),
+        (6_000.0, 67.5),
+    ] {
         // A 50 ms fade at each end: an abrupt start rings in the oversampler, which no real bounce does.
         let mut s = sine(&[(-6.0, 5.0)], hz, phase * PI / 180.0, 1.0);
         let fade = RATE as usize / 20;
         let frames = s.len() / 2;
         for i in 0..fade {
             let g = i as f32 / fade as f32;
-            for j in [2 * i, 2 * i + 1, 2 * (frames - 1 - i), 2 * (frames - 1 - i) + 1] {
+            for j in [
+                2 * i,
+                2 * i + 1,
+                2 * (frames - 1 - i),
+                2 * (frames - 1 - i) + 1,
+            ] {
                 s[j] *= g;
             }
         }
@@ -103,9 +153,17 @@ fn dr_of_two_levels() {
 
 #[test]
 fn correlation() {
-    let same = run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, 1.0), 2).correlation.unwrap();
+    let same = run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, 1.0), 2)
+        .correlation
+        .unwrap();
     assert_eq!((same.mean, same.min), (1.0, 1.0));
-    assert_eq!(run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, -1.0), 2).correlation.unwrap().mean, -1.0);
+    assert_eq!(
+        run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, -1.0), 2)
+            .correlation
+            .unwrap()
+            .mean,
+        -1.0
+    );
 
     let mut seed = 1u64;
     let mut noise = || {
@@ -117,7 +175,10 @@ fn correlation() {
     let independent: Vec<f32> = (0..RATE * 20 * 2).map(|_| noise()).collect();
     assert!(run(&independent, 2).correlation.unwrap().mean.abs() < 0.05);
 
-    let mono: Vec<f32> = sine(&[(-20.0, 5.0)], 440.0, 0.0, 1.0).into_iter().step_by(2).collect();
+    let mono: Vec<f32> = sine(&[(-20.0, 5.0)], 440.0, 0.0, 1.0)
+        .into_iter()
+        .step_by(2)
+        .collect();
     assert!(run(&mono, 1).correlation.is_none());
 }
 
@@ -133,8 +194,14 @@ fn clipping_counts_runs_of_three() {
 
 #[test]
 fn wave_always_has_256_bars() {
-    assert_eq!(run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, 1.0), 2).wave.len(), 256);
-    assert_eq!(run(&sine(&[(-20.0, 600.0)], 440.0, 0.0, 1.0), 2).wave.len(), 256);
+    assert_eq!(
+        run(&sine(&[(-20.0, 10.0)], 440.0, 0.0, 1.0), 2).wave.len(),
+        256
+    );
+    assert_eq!(
+        run(&sine(&[(-20.0, 600.0)], 440.0, 0.0, 1.0), 2).wave.len(),
+        256
+    );
 }
 
 #[test]
@@ -167,14 +234,25 @@ fn a_wav_decodes_and_measures() {
         wav.extend(&(((x as f64) * 8_388_607.0).round() as i32).to_le_bytes()[..3]);
     }
     let a = mixlog_meter::measure_bytes(wav, "wav").unwrap();
-    assert_eq!((a.format.codec, a.format.rate, a.format.bits, a.format.channels), ("pcm", 48_000, Some(24), 2));
+    assert_eq!(
+        (
+            a.format.codec,
+            a.format.rate,
+            a.format.bits,
+            a.format.channels
+        ),
+        ("pcm", 48_000, Some(24), 2)
+    );
     assert_eq!(a.readings.ms, 20_000);
     near(a.readings.lufs, -23.0, 0.1);
 }
 
 #[test]
 fn unknown_bytes_are_unreadable() {
-    assert!(matches!(mixlog_meter::measure_bytes(vec![7; 10_000], "ogg"), Err(mixlog_meter::decode::Fail::Unreadable)));
+    assert!(matches!(
+        mixlog_meter::measure_bytes(vec![7; 10_000], "ogg"),
+        Err(mixlog_meter::decode::Fail::Unreadable)
+    ));
 }
 
 #[test]
@@ -197,8 +275,20 @@ fn opus_decodes_and_measures() {
     // 5 s stereo 1 kHz sine at −20 dBFS, its WAV source made and encoded with:
     //   ffmpeg -f lavfi -i "aevalsrc=0.1*sin(2*PI*1000*t)|0.1*sin(2*PI*1000*t):s=48000:d=5" -c:a pcm_s24le src.wav
     //   ffmpeg -i src.wav -c:a libopus -b:a 128k -map_metadata -1 -fflags +bitexact sine-1k-20dbfs.opus
-    let a = mixlog_meter::measure_bytes(include_bytes!("fixtures/sine-1k-20dbfs.opus").to_vec(), "opus").unwrap();
-    assert_eq!((a.format.codec, a.format.rate, a.format.bits, a.format.channels), ("opus", 48_000, None, 2));
+    let a = mixlog_meter::measure_bytes(
+        include_bytes!("fixtures/sine-1k-20dbfs.opus").to_vec(),
+        "opus",
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            a.format.codec,
+            a.format.rate,
+            a.format.bits,
+            a.format.channels
+        ),
+        ("opus", 48_000, None, 2)
+    );
     // No lost or extra frames: exactly the source's 5 s. Kept pre-skip would read 5006 ms (312 frames of silence).
     assert_eq!(a.readings.ms, 5_000);
     // The WAV source reads −20.0 LUFS (a stereo 1 kHz sine reads its level, Tech 3341); Opus is lossy.

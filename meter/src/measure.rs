@@ -55,7 +55,11 @@ impl Biquad {
         let a0 = 1.0 + alpha;
         let c = w.cos();
         let b1 = (1.0 - c) / a0;
-        Biquad { b: [b1 / 2.0, b1, b1 / 2.0], a: [-2.0 * c / a0, (1.0 - alpha) / a0], z: [0.0; 2] }
+        Biquad {
+            b: [b1 / 2.0, b1, b1 / 2.0],
+            a: [-2.0 * c / a0, (1.0 - alpha) / a0],
+            z: [0.0; 2],
+        }
     }
 
     fn run(&mut self, x: f64) -> f64 {
@@ -89,7 +93,10 @@ impl Meter {
             runs: vec![0; channels],
             clipped: 0,
             sums: vec![0.0; channels],
-            low_pass: [Biquad::low_pass(rate, LOW_HZ, 0.541), Biquad::low_pass(rate, LOW_HZ, 1.307)],
+            low_pass: [
+                Biquad::low_pass(rate, LOW_HZ, 0.541),
+                Biquad::low_pass(rate, LOW_HZ, 1.307),
+            ],
             low_sq: 0.0,
             mid_sq: 0.0,
         })
@@ -146,8 +153,10 @@ impl Meter {
         self.rr += sums[1];
         self.lr += sums[2];
         self.hop_sums.push(sums);
-        self.momentary.push(self.ebu.loudness_momentary().unwrap_or(f64::NEG_INFINITY));
-        self.short_term.push(self.ebu.loudness_shortterm().unwrap_or(f64::NEG_INFINITY));
+        self.momentary
+            .push(self.ebu.loudness_momentary().unwrap_or(f64::NEG_INFINITY));
+        self.short_term
+            .push(self.ebu.loudness_shortterm().unwrap_or(f64::NEG_INFINITY));
         Ok(())
     }
 
@@ -197,7 +206,13 @@ impl Meter {
             return Err("no audio".into());
         }
 
-        let gated = |v: f64| if v.is_finite() && v >= FLOOR { Some(round1(v)) } else { None };
+        let gated = |v: f64| {
+            if v.is_finite() && v >= FLOOR {
+                Some(round1(v))
+            } else {
+                None
+            }
+        };
         let lufs = gated(self.ebu.loudness_global().map_err(|e| e.to_string())?);
         let lra = lufs.and(self.ebu.loudness_range().ok().map(round1));
         let max = |v: &[f64]| v.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
@@ -211,10 +226,17 @@ impl Meter {
         let true_peak = db(true_peak, -200.0);
         let sample_peak = db(sample_peak, -200.0);
 
-        let loudest = lufs.and_then(|_| {
-            let (i, v) = self.short_term.iter().enumerate().fold((0, f64::NEG_INFINITY), |a, (i, &v)| if v > a.1 { (i, v) } else { a });
-            gated(v).map(|lufs| Loudest { at_ms: ((i as i64 + 1) * 100 - 3000).max(0) as u64, lufs })
-        });
+        let loudest =
+            lufs.and_then(|_| {
+                let (i, v) = self.short_term.iter().enumerate().fold(
+                    (0, f64::NEG_INFINITY),
+                    |a, (i, &v)| if v > a.1 { (i, v) } else { a },
+                );
+                gated(v).map(|lufs| Loudest {
+                    at_ms: ((i as i64 + 1) * 100 - 3000).max(0) as u64,
+                    lufs,
+                })
+            });
 
         Ok(Readings {
             ms: self.frames * 1000 / self.rate as u64,
@@ -227,9 +249,17 @@ impl Meter {
             plr: lufs.map(|l| round1((true_peak - l).max(0.0))),
             dr: dr(&self.blocks),
             correlation: self.correlation(),
-            low: if self.mid_sq > 0.0 { Some(round2((self.low_sq / self.mid_sq).min(1.0))) } else { None },
+            low: if self.mid_sq > 0.0 {
+                Some(round2((self.low_sq / self.mid_sq).min(1.0)))
+            } else {
+                None
+            },
             clipped: self.clipped,
-            dc: self.sums.iter().map(|s| db((s / self.frames as f64).abs(), -120.0)).collect(),
+            dc: self
+                .sums
+                .iter()
+                .map(|s| db((s / self.frames as f64).abs(), -120.0))
+                .collect(),
             loudest,
             wave: wave(&self.short_term),
         })
@@ -239,7 +269,13 @@ impl Meter {
         if self.channels < 2 {
             return None;
         }
-        let r = |ll: f64, rr: f64, lr: f64| if ll > 0.0 && rr > 0.0 { Some((lr / (ll * rr).sqrt()).clamp(-1.0, 1.0)) } else { None };
+        let r = |ll: f64, rr: f64, lr: f64| {
+            if ll > 0.0 && rr > 0.0 {
+                Some((lr / (ll * rr).sqrt()).clamp(-1.0, 1.0))
+            } else {
+                None
+            }
+        };
         let mean = r(self.ll, self.rr, self.lr).unwrap_or(0.0);
         let mut low = (mean, 0u64);
         if self.hop_sums.len() >= HOPS_PER_WINDOW {
@@ -262,7 +298,11 @@ impl Meter {
                 }
             }
         }
-        Some(Correlation { mean: round2(mean), min: round2(low.0), min_at_ms: low.1 })
+        Some(Correlation {
+            mean: round2(mean),
+            min: round2(low.0),
+            min_at_ms: low.1,
+        })
     }
 }
 
@@ -270,7 +310,10 @@ impl Meter {
 fn dr(blocks: &[Vec<(f64, f32, u64)>]) -> Option<u32> {
     let mut sum = 0.0;
     for ch in blocks {
-        let mut rms: Vec<f64> = ch.iter().map(|&(sq, _, n)| (2.0 * sq / n as f64).sqrt()).collect();
+        let mut rms: Vec<f64> = ch
+            .iter()
+            .map(|&(sq, _, n)| (2.0 * sq / n as f64).sqrt())
+            .collect();
         let mut peaks: Vec<f64> = ch.iter().map(|b| b.1 as f64).collect();
         rms.sort_by(|a, b| b.total_cmp(a));
         peaks.sort_by(|a, b| b.total_cmp(a));
@@ -292,14 +335,24 @@ fn wave(readings: &[f64]) -> Vec<f64> {
         .map(|i| {
             let from = i * n / WAVE_BARS;
             let to = ((i + 1) * n / WAVE_BARS).max(from + 1).min(n);
-            let v = readings.get(from..to).map_or(f64::NEG_INFINITY, |r| r.iter().cloned().fold(f64::NEG_INFINITY, f64::max));
-            if v.is_finite() { round1(v.clamp(FLOOR, 10.0)) } else { FLOOR }
+            let v = readings.get(from..to).map_or(f64::NEG_INFINITY, |r| {
+                r.iter().cloned().fold(f64::NEG_INFINITY, f64::max)
+            });
+            if v.is_finite() {
+                round1(v.clamp(FLOOR, 10.0))
+            } else {
+                FLOOR
+            }
         })
         .collect()
 }
 
 fn db(linear: f64, floor: f64) -> f64 {
-    if linear > 0.0 { round1((20.0 * linear.log10()).max(floor)) } else { floor }
+    if linear > 0.0 {
+        round1((20.0 * linear.log10()).max(floor))
+    } else {
+        floor
+    }
 }
 
 fn round2(v: f64) -> f64 {
