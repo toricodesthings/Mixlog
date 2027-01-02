@@ -51,7 +51,7 @@
     "jose": "6.3.1",
     "lucide-react": "1.96.0",
     "mammoth": "1.13.1",
-    "pdfjs-dist": "5.4.296",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-pdf": "11.1.0",
