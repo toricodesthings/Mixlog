@@ -298,6 +298,11 @@
     color: var(--color-ink);
   }
 
+  /* A PDF's page is already drawn beneath its text layer: coloured glyphs would print the words twice. */
+  .textLayer ::selection {
+    color: transparent;
+  }
+
   /* Timecodes, version numbers and levels never jitter while playing. */
   time,
   [data-numeric] {

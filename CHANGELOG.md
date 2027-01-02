@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+License viewer update.
+
+### Fixed
+
+- Selected text in a PDF license no longer looks doubled.
+- Updated the PDF reader behind licenses; it now needs Safari 18 or Chrome 125, or newer.
+
 ## [1.8.6] - 2027-01-01
 
 Dependency updates and security fixes.
