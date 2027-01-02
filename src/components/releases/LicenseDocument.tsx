@@ -126,6 +126,7 @@ function PdfPages({ data, version }: { data: Uint8Array; version: VersionRow }) 
         <Document
           file={file}
           options={PDF_OPTIONS}
+          suspense={false}
           onLoadSuccess={(pdf) => void loaded(pdf)}
           onLoadError={() => setFailed(true)}
           loading={null}
