@@ -29,32 +29,8 @@
       "Bash(pnpm db:migrate:remote*)"
     ]
   },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" queue"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-format.mjs\" flush",
-            "statusMessage": "Formatting edited files"
-          }
-        ]
-      }
-    ]
-  },
   "enabledPlugins": {
-    "tori-stack@toricodesthings": true,
+    "toris-stack@toricodesthings": true,
     "rust-analyzer-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {

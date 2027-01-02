@@ -1,4 +1,4 @@
-# Mixlog CI — health signal on every PR and push to main (deploys are by hand; this gates nothing).
+# Mixlog CI — health signal on every PR and push to main (this gates nothing: a push to main also deploys).
 # One install, one step per concern: the red step's name says what broke. Later steps still run after a failure.
 
 name: CI
