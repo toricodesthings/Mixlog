@@ -5,11 +5,26 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # At the default of 5, open majors fill the list and hold back the rest.
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 5
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+      # Majors stay one PR each, except packages that have to match and the fonts, which release together.
+      fontsource:
+        patterns: ['@fontsource-variable/*']
+        update-types: ['major']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+        update-types: ['major']
+      tailwind:
+        patterns: ['tailwindcss', '@tailwindcss/vite']
+        update-types: ['major']
+      tanstack:
+        patterns: ['@tanstack/react-router', '@tanstack/react-start']
+        update-types: ['major']
     ignore:
       # Must equal the version react-pdf pins, or the viewer and its worker disagree. Bump it with react-pdf.
       - dependency-name: 'pdfjs-dist'
